@@ -31,8 +31,8 @@
     </BlockTitle>
     <div ref="previewList" class="cp-disposal-rows" :tabindex="previewRows.length ? 0 : undefined" role="region" :aria-label="`${active.label}事件预览`">
       <div v-if="previewRows.length" class="cp-disposal-track">
-        <div v-for="row in previewRows" :key="row.id" class="cp-disposal-row">
-          <button class="nm" type="button" :title="row.eventTitle" @click="emit('select', row)">{{ row.eventTitle }}</button>
+        <div v-for="(row, index) in previewRows" :key="row.id" class="cp-disposal-row">
+          <button class="nm" type="button" :title="row.eventTitle" @click="emit('select', row, index === 0)">{{ row.eventTitle }}</button>
           <button
             type="button"
             :disabled="!disposalCoordinates(row)"
@@ -52,7 +52,7 @@
       :status="active.label"
       :demo-rows="demoRows"
       :remote="remote"
-      @select="emit('select', $event)"
+      @select="(row, isFirstRow) => emit('select', row, isFirstRow)"
       @locate="moreOpen = false; emit('locate', $event)"
     />
   </div>
@@ -75,7 +75,7 @@ type StatusCard = typeof DISPOSAL_STATES[number]
 const props = defineProps<{ board?: DisposalBoard; detailOpen?: boolean }>()
 const emit = defineEmits<{
   locate: [row: DisposalRow]
-  select: [row: DisposalRow]
+  select: [row: DisposalRow, isFirstRow: boolean]
   points: [rows: DisposalRow[]]
   notify: [message: string]
 }>()

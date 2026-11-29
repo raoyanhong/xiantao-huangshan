@@ -6,6 +6,7 @@ import {
   getDetectionPanelsStats,
   getMarketQuickCheckPanelStats,
   type DetectionPanelStats,
+  type DetectionPanelsResponse,
   type DetectionRangeType,
 } from '@/api/hs-api'
 import { env } from '@/config/env'
@@ -25,6 +26,8 @@ interface RawDetectionRecord {
 
 export type InspectionKind = InspectionOverview['dialog']
 
+const ANNUAL_RANGE = 'year'
+
 export const INSPECTION_RANGE_OPTIONS = [
   { label: '近一周', value: 'week' },
   { label: '近一季度', value: 'quarter' },
@@ -41,6 +44,25 @@ function formatRate(value: number | null | undefined): string {
   const num = Number(value)
   if (!Number.isFinite(num)) return '0'
   return num === 0 ? '0' : Number(num.toFixed(2)).toString()
+}
+
+function buildAnnualSummary(stats: DetectionPanelsResponse) {
+  const panels = [stats.pond, stats.market, stats.marketQuickCheck]
+  const reportCount = panels.reduce((sum, panel) => sum + Number(panel?.reportCount), 0)
+  const failCount = panels.reduce((sum, panel) => sum + Number(panel?.failCount), 0)
+  if (!Number.isFinite(reportCount) || !Number.isFinite(failCount)) return
+
+  // 不合格率按合计份数计算，保留两位有效数字。
+  const rate = reportCount === 0 ? 0 : (failCount / reportCount) * 100
+  const values = {
+    report: formatCount(reportCount),
+    failed: formatCount(failCount),
+    rate: rate === 0 ? '0' : rate.toLocaleString('en-US', {
+      minimumSignificantDigits: 2,
+      maximumSignificantDigits: 2,
+    }),
+  }
+  return SAFETY_FIGMA_DATA.annualSummary.map(item => ({ ...item, value: values[item.icon] }))
 }
 
 function mapPanelStatsToOverview(
@@ -81,12 +103,18 @@ export function useSafetyChain() {
   /** 塘口普检结果：本地兜底不合格明细 */
   const detectionRecords = ref<SafetyDetectionRecord[]>([])
 
+  const annualSummary = ref(SAFETY_FIGMA_DATA.annualSummary.map(item => ({
+    ...item,
+    value: HS_API_ENABLED ? '—' : item.value,
+  })))
+  let annualLoading = false
+
   /** 右侧三板块（塘口普检 / 入市批批检 / 市场抽查）实时统计数据 */
   const inspections = ref<InspectionOverview[]>(cloneBaselineInspections())
   const panelRanges = reactive<Record<InspectionKind, DetectionRangeType>>({
-    detection: 'week',
-    batch: 'week',
-    market: 'week',
+    detection: ANNUAL_RANGE,
+    batch: ANNUAL_RANGE,
+    market: ANNUAL_RANGE,
   })
   const panelLoading = reactive<Record<InspectionKind, boolean>>({
     detection: false,
@@ -103,27 +131,33 @@ export function useSafetyChain() {
     inspections.value = inspections.value.map(item => (item.dialog === dialog ? next : item))
   }
 
-  /** 首屏一次拉取三板块聚合统计 */
+  /** 共用近一年聚合接口，右侧只更新当前仍选中近一年的板块。 */
   async function loadInspectionPanels() {
-    if (!HS_API_ENABLED) return
-    const base = SAFETY_FIGMA_DATA.inspections
+    if (!HS_API_ENABLED || annualLoading) return
+    annualLoading = true
+    const base = SAFETY_FIGMA_DATA.inspections.filter(item =>
+      panelRanges[item.dialog] === ANNUAL_RANGE && !panelLoading[item.dialog],
+    )
     const requests = base.map(item => {
       panelLoading[item.dialog] = true
       return { item, seq: ++panelSeq[item.dialog] }
     })
     try {
-      const res = await getDetectionPanelsStats({ rangeType: 'week' })
+      const res = await getDetectionPanelsStats({ rangeType: ANNUAL_RANGE })
+      // 左侧年度汇总独立于右侧筛选，即使首屏请求期间切换也要更新。
+      const summary = buildAnnualSummary(res)
+      if (summary) annualSummary.value = summary
       const statsByKind = { detection: res.pond, batch: res.market, market: res.marketQuickCheck }
       for (const { item, seq } of requests) {
         // 首屏请求迟到时，保留用户更新的卡片。
         if (seq !== panelSeq[item.dialog]) continue
         const stats = statsByKind[item.dialog]
         replaceInspection(item.dialog, stats ? mapPanelStatsToOverview(stats, item.dialog, item) : item)
-        panelRanges[item.dialog] = 'week'
       }
     } catch {
       // 接口不可用时保留当前展示（Figma 基线），不弹报错
     } finally {
+      annualLoading = false
       for (const { item, seq } of requests) {
         if (seq === panelSeq[item.dialog]) panelLoading[item.dialog] = false
       }
@@ -195,6 +229,7 @@ export function useSafetyChain() {
     loading,
     error,
     detectionRecords,
+    annualSummary,
     inspections,
     panelRanges,
     panelLoading,

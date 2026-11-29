@@ -108,6 +108,7 @@ import '@/styles/embedded-media-tabs.css'
 const props = defineProps<{
   open: boolean
   event?: DisposalRow
+  showFeaturedPhoto?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -191,9 +192,9 @@ watch([() => props.open, () => props.event, retry], async ([open, event], _, onC
   }
 })
 
-watch([() => props.open, () => props.event?.id, eventStatus], ([open, id, status]) => {
+watch([() => props.open, () => props.event?.id, eventStatus, () => props.showFeaturedPhoto], ([open, id, status, showFeaturedPhoto]) => {
   completedTab.value = 'photo'
-  completedPhotos.value = open && id !== undefined && status === '已办结' ? pickCompletedPhotos() : []
+  completedPhotos.value = open && id !== undefined && status === '已办结' ? pickCompletedPhotos(showFeaturedPhoto) : []
 })
 </script>
 

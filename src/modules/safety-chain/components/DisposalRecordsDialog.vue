@@ -42,9 +42,9 @@
         <div class="dt-thead disposal-cols">
           <span>事件时间</span><span>处置事件</span><span>来源板块</span><span>区镇</span><span>处置状态</span><span>操作</span>
         </div>
-        <div v-for="row in displayRows" :key="row.id" class="dt-row disposal-cols">
+        <div v-for="(row, index) in displayRows" :key="row.id" class="dt-row disposal-cols">
           <span>{{ disposalTime(row.eventTime) }}</span>
-          <button class="disposal-title" type="button" :title="row.eventTitle" @click="emit('select', row)">{{ row.eventTitle }}</button>
+          <button class="disposal-title" type="button" :title="row.eventTitle" @click="emit('select', row, page === 1 && index === 0)">{{ row.eventTitle }}</button>
           <span>{{ row.sourceTypeName || '—' }}</span><span>{{ row.district || '—' }}</span><span>{{ row.disposalStatus }}</span>
           <button
             class="cp-topic-more"
@@ -82,7 +82,7 @@ import { disposalCoordinates, disposalTime } from '../disposal'
 
 const open = defineModel<boolean>({ required: true })
 const props = defineProps<{ status: DisposalStatusName; demoRows: DisposalRow[]; remote: boolean }>()
-const emit = defineEmits<{ select: [row: DisposalRow]; locate: [row: DisposalRow] }>()
+const emit = defineEmits<{ select: [row: DisposalRow, isFirstRow: boolean]; locate: [row: DisposalRow] }>()
 const PAGE_SIZE = 10
 const title = computed(() => `${props.status}处置事件`)
 const keyword = ref('')

@@ -9,7 +9,7 @@
 
       <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 276" title="年度检测" body-class="cp-body cp-safetybody">
         <div class="cp-topic-body">
-          <AnnualSummary :items="viewData.annualSummary" />
+          <AnnualSummary :items="annualSummary" />
         </div>
       </PanelShell>
 
@@ -66,6 +66,7 @@
       <DisposalEventDialog
         :open="eventOpen"
         :event="selectedEvent"
+        :show-featured-photo="showFeaturedPhoto"
         @close="eventOpen = false"
       />
     </template>
@@ -97,6 +98,7 @@ const {
   data: apiData,
   loading: safetyLoading,
   detectionRecords,
+  annualSummary,
   inspections,
   panelRanges,
   panelLoading,
@@ -122,6 +124,7 @@ const marketOpen = ref(false)
 const batchOpen = ref(false)
 const eventOpen = ref(false)
 const selectedEvent = ref<DisposalRow>()
+const showFeaturedPhoto = ref(false)
 const emit = defineEmits<{
   notify: [message: string]
   locate: [payload: { lon: number; lat: number; zoom: number; label: string }]
@@ -184,8 +187,9 @@ function onLocate(row: DisposalRow) {
   if (coordinates) emit('locate', { ...coordinates, zoom: 6000, label: row.eventTitle })
 }
 
-function onSelectEvent(row: DisposalRow) {
+function onSelectEvent(row: DisposalRow, isFirstRow = false) {
   selectedEvent.value = row
+  showFeaturedPhoto.value = isFirstRow
   eventOpen.value = true
 }
 
