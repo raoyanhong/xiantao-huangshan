@@ -48,12 +48,13 @@
   <div class="cp-topic-side">
     <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 468" title="金融保险" body-class="cp-body cp-servbody">
       <div class="cp-topic-body">
-        <div class="cp-topic-subhead">
-          <span>金融赋能</span>
-          <button class="cp-topic-more" type="button" @click="notify('金融赋能')">更多&gt;</button>
-        </div>
+        <BlockTitle class="topic-block-title" title="金融赋能">
+          <template #action>
+            <button class="cp-topic-more" type="button" @click="notify('金融赋能')">更多&gt;</button>
+          </template>
+        </BlockTitle>
         <BankTable :banks="viewData.banks" />
-        <div class="cp-topic-subhead"><span>金融赋能</span></div>
+        <BlockTitle class="topic-block-title" title="金融赋能" />
         <InsuranceCards :items="viewData.insurance" />
       </div>
     </PanelShell>
@@ -74,6 +75,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import PhotoPair from '@/components/data-widgets/PhotoPair.vue'
 import TagRows from '@/components/data-widgets/TagRows.vue'
 import ExpertList from '@/modules/seed-chain/components/ExpertList.vue'

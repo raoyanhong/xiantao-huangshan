@@ -237,6 +237,17 @@ body.dark .cp-topic-tabs button {
 body.dark .cp-topic-subhead {
   color: #d8ecff;
 }
+/* 统一二级标题（BlockTitle）在专题面板中的间距与右侧控件尺寸 */
+.topic-block-title {
+  --panel-block-title-margin: 0;
+  flex: none;
+}
+.topic-block-title .cp-topic-pill,
+.topic-block-title .cp-topic-more {
+  min-width: 68px;
+  height: 28px;
+  line-height: 26px;
+}
 
 /* ---------- 图标指标卡（Figma 实测：184×92 / 图标40 / 标题18 Bold / 数值22 Bebas / 单位18 Bold） ---------- */
 .cp-topic-kpis.cp-kpis.cp-kpis-icon {

@@ -14,20 +14,21 @@
         <b>{{ countOf(group) }}<small>条</small></b>
       </button>
     </div>
-    <div class="cp-topic-subhead">
-      <span>{{ active.label }}</span>
-      <div class="cp-disposal-actions">
-        <button v-if="statsFailed" class="cp-topic-more" type="button" @click="loadStats">重试统计</button>
-        <button
-          v-if="remote"
-          class="cp-topic-more"
-          type="button"
-          :aria-pressed="showPoints"
-          @click="showPoints = !showPoints"
-        >{{ showPoints ? '隐藏点位' : '地图点位' }}</button>
-        <button class="cp-topic-more" type="button" @click="moreOpen = true">更多&gt;</button>
-      </div>
-    </div>
+    <BlockTitle class="topic-block-title" :title="active.label">
+      <template #action>
+        <div class="cp-disposal-actions">
+          <button v-if="statsFailed" class="cp-topic-more" type="button" @click="loadStats">重试统计</button>
+          <button
+            v-if="remote"
+            class="cp-topic-more"
+            type="button"
+            :aria-pressed="showPoints"
+            @click="showPoints = !showPoints"
+          >{{ showPoints ? '隐藏点位' : '地图点位' }}</button>
+          <button class="cp-topic-more" type="button" @click="moreOpen = true">更多&gt;</button>
+        </div>
+      </template>
+    </BlockTitle>
     <div ref="previewList" class="cp-disposal-rows" :tabindex="previewRows.length ? 0 : undefined" role="region" :aria-label="`${active.label}事件预览`">
       <div v-if="previewRows.length" class="cp-disposal-track">
         <div v-for="row in previewRows" :key="row.id" class="cp-disposal-row">
@@ -64,6 +65,7 @@ import { HS_API_ENABLED } from '@/api/hs-api'
 import {
   getDisposalOverview, getDisposalPoints, getDisposals, type DisposalOverview, type DisposalRow,
 } from '@/api/modules/detection-disposals'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import type { DisposalBoard } from '../types'
 import { DISPOSAL_STATES, disposalCoordinates } from '../disposal'
 import DisposalRecordsDialog from './DisposalRecordsDialog.vue'

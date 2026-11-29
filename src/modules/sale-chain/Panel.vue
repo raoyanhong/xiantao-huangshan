@@ -8,10 +8,11 @@
         <div class="cp-topic-body">
           <KpiGrid class="cp-topic-kpis" :items="viewData.kpis" :icons="SALE_KPI_ICONS" />
 
-          <div class="cp-topic-subhead">
-            <span>当日销售价格指导</span>
-            <span class="cp-topic-pill">{{ viewData.priceGuide.month }} <i class="cp-caret" /></span>
-          </div>
+          <BlockTitle class="topic-block-title" title="当日销售价格指导">
+            <template #action>
+              <span class="cp-topic-pill">{{ viewData.priceGuide.month }} <i class="cp-caret" /></span>
+            </template>
+          </BlockTitle>
           <PriceGuide :guide="viewData.priceGuide" />
         </div>
       </PanelShell>
@@ -86,6 +87,7 @@
 import { computed, onMounted, ref } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import PhotoPair from '@/components/data-widgets/PhotoPair.vue'
 import TagRows from '@/components/data-widgets/TagRows.vue'
 import TrendLine from '@/components/charts/TrendLine.vue'

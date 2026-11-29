@@ -23,6 +23,7 @@ import type {
   PondRecord,
 } from '@/modules/farm-chain/types';
 import { farmerRecordOf } from '@/modules/farm-chain/farmerRecords';
+import { memberPhotoList } from '@/modules/farm-chain/memberPhotos';
 import {
   PIN_SIZE,
   LABELS,
@@ -55,72 +56,8 @@ type MapEntity = { show: boolean };
  */
 const FARM_MEMBER_CATEGORIES = ['网箱养殖', '稻鳝共作'];
 
-/** 接口图片地址规范化：过滤空值、截断地址与非图片协议 */
-function photoUrl(raw: string): string | undefined {
-  const value = raw.trim();
-  if (!value) return undefined;
-  if (/^data:image\//i.test(value)) return value;
-  if (/^(https?:)?\/\//i.test(value)) {
-    try {
-      const url = new URL(value.startsWith('//') ? `http:${value}` : value);
-      const host = url.hostname;
-      const hostOk = /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || /\.[a-z]{2,}$/i.test(host);
-      // 截断地址（如 https://oss.xiantaohuangsh）主机残缺且没有路径，直接丢弃
-      if (!hostOk) return undefined;
-      if (url.pathname.replace(/\/+$/, '').length < 2) return undefined;
-      return url.toString();
-    } catch {
-      return undefined;
-    }
-  }
-  if (value.startsWith('/')) {
-    try {
-      return new URL(value, env.hsApiBaseUrl).toString();
-    } catch {
-      return undefined;
-    }
-  }
-  // 后端可能存相对文件名：仅在看起来是图片文件时按接口基址解析，加载失败由抽屉回退占位
-  if (/^[\w./-]+\.(png|jpe?g|webp|gif|bmp)$/i.test(value)) {
-    try {
-      const base = env.hsApiBaseUrl.endsWith('/') ? env.hsApiBaseUrl : `${env.hsApiBaseUrl}/`;
-      return new URL(value.replace(/^\.\//, ''), base).toString();
-    } catch {
-      return undefined;
-    }
-  }
-  return undefined;
-}
-
-/** pics / certPic → 多张可用图片；兼容 JSON 数组、逗号/分号分隔，逐张校验并去重 */
-function memberPhotoList(value?: string | null): string[] {
-  const text = (value || '').trim();
-  if (!text) return [];
-  const out: string[] = [];
-  const push = (raw: unknown) => {
-    if (typeof raw !== 'string') return;
-    const url = photoUrl(raw);
-    if (url && !out.includes(url)) out.push(url);
-  };
-  if (text.startsWith('[') || text.startsWith('{')) {
-    try {
-      const parsed = JSON.parse(text) as unknown;
-      const list = Array.isArray(parsed) ? parsed : [parsed];
-      for (const item of list) {
-        if (typeof item === 'string') push(item);
-        else if (item && typeof item === 'object') {
-          const record = item as Record<string, unknown>;
-          push(record.url ?? record.path ?? record.src);
-        }
-      }
-      if (out.length) return out;
-    } catch {
-      // 非 JSON，继续按分隔符解析
-    }
-  }
-  for (const part of text.split(/[,;，；\s]+/)) push(part);
-  return out;
-}
+/* 会员照片地址解析已抽到 @/modules/farm-chain/memberPhotos.ts，
+   地图户档与列表详情共用同一口径（见文件顶部 import）。 */
 
 interface PoiFeature {
   geometry: { type: string; coordinates: number[] | number[][] | number[][][] };
@@ -407,14 +344,10 @@ export function useBusinessLayers(
     applyVisibility();
   }
 
-  /** 繁育主体选中（保持原有调用方式） */
-  function setSelectedSubject(subject: BreedingSubject | null) {
-    if (!subject) {
-      removeSelection();
-      viewer.value?.scene.requestRender();
-      return;
-    }
-    setSelectionPoint(subject.lon, subject.lat, 60, ['seed']);
+  /** 繁育主体选中：按需求不再绘制点位光晕圈，仅清除其它选中态；右侧面板联动由 MapView 负责 */
+  function setSelectedSubject(_subject: BreedingSubject | null) {
+    removeSelection();
+    viewer.value?.scene.requestRender();
   }
 
   /** 正在按 memberId 拉取塘口清单 / 会员详情的户，避免重复请求 */
@@ -749,7 +682,7 @@ export function useBusinessLayers(
     if (!v) return undefined;
     const dark = theme.mode === 'dark';
     const bgSpec = dark && o.preset.bgDark ? o.preset.bgDark : o.preset.bg;
-    const white = sdk.Color.fromCssColorString('#FFFFFF');
+    const textColor = sdk.Color.fromCssColorString(o.preset.textColor || '#FFFFFF');
     const scale = o.iconScale ?? o.preset.scale;
     const width = (o.iconWidth ?? PIN_SIZE.width) * scale;
     const height = (o.iconHeight ?? PIN_SIZE.height) * scale;
@@ -763,15 +696,15 @@ export function useBusinessLayers(
         width,
         height,
         heightReference: sdk.HeightReference.NONE,
-        verticalOrigin: sdk.VerticalOrigin.BOTTOM,
+        // verticalOrigin: sdk.VerticalOrigin.BOTTOM,
         disableDepthTestDistance: 0,
       },
       label: {
         text: o.text,
         font: o.preset.font,
         style: sdk.LabelStyle.FILL_AND_OUTLINE,
-        fillColor: white,
-        outlineColor: white,
+        fillColor: textColor,
+        outlineColor: textColor,
         outlineWidth: 0,
         showBackground: true,
         backgroundColor: sdk.Color.fromCssColorString(bgSpec.color).withAlpha(bgSpec.alpha),

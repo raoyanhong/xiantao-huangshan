@@ -1,8 +1,6 @@
 <template>
   <div class="farm-rank">
-    <div class="farm-rank-hd">
-      <span>乡镇养殖</span><em>面积</em><span>排序 TOP5</span>
-    </div>
+    <BlockTitle class="farm-rank-title">乡镇养殖 <em>面积</em> 排序 TOP5</BlockTitle>
     <div class="farm-rank-list">
       <div v-for="(row, index) in ROWS" :key="row.name" class="farm-rank-row">
         <div class="farm-rank-line">
@@ -17,6 +15,8 @@
 </template>
 
 <script setup lang="ts">
+import BlockTitle from '@/components/panel/BlockTitle.vue'
+
 /** 原型展示口径：乡镇养殖面积（万亩），与地图面积标注同源演示值 */
 const ROWS = [
   { name: '张沟镇', value: 5.6 },
@@ -36,35 +36,14 @@ const ROWS = [
   background: linear-gradient(180deg, #ffffffd9, #e8f5ffb8);
   box-shadow: 0 2px 8px #2b7cc412;
 }
-.farm-rank-hd {
-  display: flex;
-  align-items: baseline;
-  gap: 5px;
-  margin-bottom: 12px;
-  font-size: 18px;
-  font-weight: 700;
-  color: #164387;
+.farm-rank-title {
+  --panel-block-title-margin: 0 0 10px;
 }
-.farm-rank-hd::before {
-  content: '';
-  flex: none;
-  align-self: center;
-  width: 5px;
-  height: 20px;
-  margin-right: 3px;
-  border-radius: 2px;
-  background: #2371f7;
-}
-.farm-rank-hd em {
+.farm-rank-title em {
   font-style: normal;
   color: #2371f7;
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-.farm-rank-hd span:last-child {
-  font-size: 18px;
-  font-weight: 700;
-  color: #164387;
 }
 .farm-rank-row + .farm-rank-row {
   margin-top: 8px;
@@ -128,8 +107,6 @@ body.dark .farm-rank {
   border-color: #1b5a93;
   box-shadow: none;
 }
-body.dark .farm-rank-hd,
-body.dark .farm-rank-hd span:last-child,
 body.dark .farm-rank-name {
   color: #d8ecff;
 }

@@ -53,7 +53,7 @@
 
         <!-- 价格指数 -->
         <section class="price-block" aria-label="价格指数">
-          <h3 class="block-title">价格指数</h3>
+          <BlockTitle title="价格指数" />
           <div class="price-view" @mouseenter="paused = true" @mouseleave="paused = false">
             <ul
               class="price-track"
@@ -82,7 +82,7 @@
 
         <!-- 合作知名品牌 -->
         <section class="logo-block" aria-label="合作知名品牌">
-          <h3 class="block-title t-title">合作知名品牌</h3>
+          <BlockTitle title="合作知名品牌" />
           <ul class="logo-grid">
             <li v-for="brand in brands" :key="brand.name" class="logo-tile">
               <img :src="brand.logo" :alt="brand.name" />
@@ -97,6 +97,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import { get } from '@/api/request'
 import type { BrandData, PriceTickerItem } from '@/modules/brand/types'
 import medalBig from '../../../image/medal.png'
@@ -383,28 +384,6 @@ const brands: BrandLogo[] = [
   padding:0 10px 10px;
   margin-top: 10px;
 
-}
-
-.block-title {
-  position: relative;
-  margin: 0 0 8px;
-  padding-left: 12px;
-  font-size: 18px;
-  line-height: 24px;
-  font-weight: 900;
-  letter-spacing: 1px;
-  color: var(--bc-ink);
-}
-
-.block-title::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 3px;
-  width: 4px;
-  height: 16px;
-  border-radius: 2px;
-  background: #2371F7;
 }
 
 .price-view {

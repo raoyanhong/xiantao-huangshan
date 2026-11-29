@@ -83,7 +83,7 @@ const props = withDefaults(
     /** 弹窗嵌入时由外层工具栏选择单屏通道。 */
     compact?: boolean
     singleCameraIndex?: number
-    /** 按路数自动选布局：1 路单屏、2 路及以上双屏；受控 layout 优先 */
+    /** 自动布局：默认单屏；受控 layout 优先 */
     autoLayout?: boolean
   }>(),
   {
@@ -104,11 +104,9 @@ const emit = defineEmits<{
   summary: [value: WallSummary]
 }>()
 
-/** 自动布局：1 路单屏，2 路及以上双屏 */
-function autoLayoutFor(count: number): Layout {
-  return count <= 1 ? 1 : 2
-}
-const innerLayout = ref<Layout>(props.autoLayout && props.layout === undefined ? autoLayoutFor(props.cameras.length) : 2)
+/** 自动布局默认单屏（企业详情不铺开双屏，用户可手动切换） */
+const AUTO_LAYOUT: Layout = 1
+const innerLayout = ref<Layout>(props.autoLayout && props.layout === undefined ? AUTO_LAYOUT : 2)
 const layout = computed<Layout>({
   get: () => props.layout ?? innerLayout.value,
   set: value => {
@@ -407,11 +405,11 @@ async function toggleFullscreen() {
 
 watch(visible, syncPlayers)
 watch(() => props.cameras, syncPlayers)
-/** 切换企业导致路数变化时重算布局（自动模式、非受控）；同企业内手动切换不覆盖 */
+/** 切换企业时布局回到默认单屏（自动模式、非受控）；同企业内手动切换不覆盖 */
 watch(
   () => props.cameras,
-  cameras => {
-    if (props.autoLayout && props.layout === undefined) innerLayout.value = autoLayoutFor(cameras.length)
+  () => {
+    if (props.autoLayout && props.layout === undefined) innerLayout.value = AUTO_LAYOUT
   },
 )
 

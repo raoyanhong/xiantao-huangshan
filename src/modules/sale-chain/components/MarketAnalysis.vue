@@ -1,9 +1,7 @@
 <template>
   <div class="cp-analysis">
     <StatStrip :items="analysis.stats" />
-    <div class="cp-topic-subhead">
-      <span>市场销售排行TOP 3</span>
-    </div>
+    <BlockTitle class="topic-block-title" title="市场销售排行TOP 3" />
     <div class="cp-topic-rank">
       <div v-for="(row, index) in analysis.rank" :key="row.badge" class="cp-topic-rank-row">
         <div class="cp-topic-rank-head">
@@ -19,6 +17,7 @@
 
 <script setup lang="ts">
 import StatStrip from '@/components/data-widgets/StatStrip.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import type { MarketAnalysis } from '../types'
 
 defineProps<{ analysis: MarketAnalysis }>()

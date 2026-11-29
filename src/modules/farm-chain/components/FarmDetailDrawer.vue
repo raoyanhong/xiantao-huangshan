@@ -1,39 +1,53 @@
 <template>
-  <div id="drawer" ref="drawerEl" :class="{ 'cp-drawer-overlay': overlay }" tabindex="-1">
-    <div class="drawer-head">
-      <button class="x" type="button" title="关闭" @click="emit('close')">×</button>
-      <h2>{{ nameText }}</h2>
-      <p>{{ subtitle }}</p>
-    </div>
-
-    <div class="drawer-body">
-      <div class="farm-hero">
-        <div class="fl">
-          <b>{{ nameText }}<span class="tag">{{ typeText }}</span></b>
-          <em>{{ addrText }}</em>
+  <SidePanel
+    ref="panelRef"
+    :title="nameText"
+    :overlay="overlay"
+    body-class="fd-detail-body"
+    :body-style="{
+      '--sp-body-padding': '2px 16px 18px',
+      '--panel-block-title-margin': '14px 0 9px',
+    }"
+    @close="emit('close')"
+  >
+      <BlockTitle title="基本信息" />
+      <section class="fd-profile">
+        <div class="fd-profile-main">
+          <div class="fd-name-row">
+            <b>{{ nameText }}</b>
+            <span class="fd-tag">{{ typeText }}</span>
+            <span v-if="telText" class="fd-tel">
+              <svg viewBox="0 0 16 16" aria-hidden="true">
+                <path
+                  d="M5.4 2.6H3.5c-.5 0-.9.4-.9.9 0 5.8 4.7 10.5 10.5 10.5.5 0 .9-.4.9-.9v-1.9l-2.6-.8-1.2 1.4c-1.9-.8-3.4-2.3-4.2-4.2l1.4-1.2-.8-2.6z"
+                />
+              </svg>
+              {{ telText }}
+            </span>
+          </div>
+          <p class="fd-addr">{{ addrText }}</p>
         </div>
         <button
-          v-if="isFarmer && certSrc && !failed[certSrc]"
-          class="hero-cert"
+          v-if="heroSrc && !failed[heroSrc]"
+          class="fd-hero"
           type="button"
-          title="查看证件照大图"
-          @click="openPreview(certSrc)"
+          title="查看照片大图"
+          @click="openPreview(heroSrc)"
         >
-          <img :src="certSrc" alt="证件照" @error="markFailed(certSrc)" />
-          <span class="hero-zoom" aria-hidden="true">
+          <img :src="heroSrc" alt="养殖户照片" @error="markFailed(heroSrc)" />
+          <span class="fd-hero-zoom" aria-hidden="true">
             <svg viewBox="0 0 16 16">
               <circle cx="7" cy="7" r="4.6" />
               <path d="M10.5 10.5 14 14M7 5v4M5 7h4" />
             </svg>
           </span>
         </button>
-        <div v-else class="avatar">{{ initial }}</div>
-      </div>
+        <div v-else class="fd-avatar">{{ initial }}</div>
+      </section>
 
-      <div class="farm-grid">
+      <div class="fd-stats">
         <button
-          v-if="isFarmer"
-          class="pond-cell"
+          class="fd-stat is-pond"
           type="button"
           aria-label="查看塘口清单"
           @click="pondsOpen = true"
@@ -41,156 +55,156 @@
           <span>塘口数量</span>
           <b>{{ pondCount }}<i>个</i></b>
         </button>
-        <div v-else><span>塘口数量</span><b>{{ pondCount }}<i>个</i></b></div>
-        <div><span>养殖面积</span><b>{{ areaText }}<i>亩</i></b></div>
-        <div><span>网箱数量</span><b>{{ cageText }}<i>个</i></b></div>
-        <div v-if="isFarmer"><span>塘口销量</span><b class="none">暂无数据</b></div>
-        <div v-else><span>待售网箱</span><b>{{ saleText }}<i>个</i></b></div>
+        <div class="fd-stat">
+          <span>养殖面积</span>
+          <b class="tone-green">{{ areaText }}<i>亩</i></b>
+        </div>
+        <div class="fd-stat">
+          <span>网格数量</span>
+          <b class="tone-orange">{{ cageText }}<i>个</i></b>
+        </div>
       </div>
 
-      <div class="farm-contact"><span>联系信息</span><b>{{ nameText }}</b><em>{{ telText || '—' }}</em></div>
-
-      <template v-if="isFarmer">
-        <h3 class="drawer-h3">相关照片</h3>
-        <div class="photo-wall">
-          <template v-for="(src, i) in visiblePhotos" :key="`${src}-${i}`">
+      <BlockTitle title="相关照片" />
+      <section class="fd-photos">
+        <div
+          v-if="photoItems.length"
+          ref="photoTrack"
+          class="fd-photo-track"
+          @scroll.passive="onPhotoScroll"
+        >
+          <template v-for="(src, i) in photoItems" :key="`${src}-${i}`">
             <button
               v-if="!failed[src]"
-              class="wall-cell"
+              class="fd-photo-cell"
               type="button"
               :title="`查看现场照片 ${i + 1}`"
               @click="openPreview(src)"
             >
               <img :src="src" :alt="`现场照片 ${i + 1}`" @error="markFailed(src)" />
-              <span
-                v-if="hiddenCount > 0 && i === visiblePhotos.length - 1"
-                class="more-mask"
-              >
-                +{{ hiddenCount }}
-              </span>
             </button>
-            <div v-else class="wall-cell is-empty">
-              <span class="wall-note">加载失败</span>
+            <div v-else class="fd-photo-cell is-empty">
+              <span>加载失败</span>
             </div>
           </template>
-
-          <div v-if="!photoItems.length" class="wall-cell empty-photos">
-            <span class="wall-note">暂无现场照片</span>
-          </div>
         </div>
-
-        <h3 class="drawer-h3 drawer-h3-line">
-          销售
-          <button class="sales-more" type="button" @click="salesOpen = true">销售明细 ›</button>
-        </h3>
-        <div class="farm-sales sales-grid">
-          <div><span>本年销量</span><b>¥{{ sales.yearVolume }}<i>万元</i></b></div>
-          <div><span>本年订单量</span><b>{{ sales.yearOrders }}<i>笔</i></b></div>
-          <div><span>往年销量</span><b>¥{{ sales.prevVolume }}<i>万元</i></b></div>
-          <div><span>往年订单量</span><b>{{ sales.prevOrders }}<i>笔</i></b></div>
-        </div>
-
-        <h3 class="drawer-h3 drawer-h3-line">溯源记录</h3>
-        <div class="trace-block">
-          <div class="trace-tabs">
-            <button
-              v-for="item in TRACE_TABS"
-              :key="item.k"
-              type="button"
-              :class="{ on: traceTab === item.k }"
-              @click="selectFarmerTrace(item.k)"
-            >
-              {{ item.n }}
-            </button>
-          </div>
-          <div
-            v-for="(item, i) in farmerRowViews"
-            :key="`${traceTab}-${i}`"
-            class="trace-row"
-            :class="{ 'is-link': !!item.url }"
-            :role="item.url ? 'button' : undefined"
-            :tabindex="item.url ? 0 : undefined"
-            @click="item.url && openTraceReport(item)"
-            @keydown.enter.prevent="item.url && openTraceReport(item)"
-            @keydown.space.prevent="item.url && openTraceReport(item)"
-          >
-            <div class="tr-top">
-              <span class="tr-ic" aria-hidden="true">
-                <svg viewBox="0 0 16 16">
-                  <circle cx="8" cy="8" r="6.3" />
-                  <path d="M8 4.5V8l2.5 1.6" />
-                </svg>
-              </span>
-              <span class="tr-date">{{ item.row.date }}</span>
-              <i
-                class="tr-dot"
-                :class="`is-${item.row.status || 'normal'}`"
-                :title="item.row.statusText"
-              ></i>
-            </div>
-            <div class="tr-body">
-              <b>{{ item.row.type }}</b>
-              <span>{{ item.row.content }}</span>
-              <em v-if="item.url" class="tr-link" aria-hidden="true">查看 ›</em>
-            </div>
-          </div>
+        <div v-else class="fd-photo-empty">暂无现场照片</div>
+        <div v-if="photoItems.length > 1" class="fd-dots">
           <button
-            v-if="showTraceAll"
-            class="trace-more"
+            v-for="(_, i) in photoItems"
+            :key="i"
             type="button"
-            @click="traceAllOpen = true"
-          >
-            查看全部 {{ traceTotal }} 条 ›
-          </button>
+            :class="{ on: photoActive === i }"
+            :title="`第 ${i + 1} 张`"
+            @click="scrollToPhoto(i)"
+          ></button>
         </div>
-      </template>
+      </section>
 
-      <template v-else>
-        <div class="farm-sales">
-          <div><span>本年销量</span><b>¥{{ farm?.sales.yearVolume }}<i>万元</i></b></div>
-          <div><span>本年订单量</span><b>{{ farm?.sales.yearOrders }}<i>笔</i></b></div>
-          <div><span>往年销量</span><b>¥{{ farm?.sales.prevVolume }}<i>万元</i></b></div>
-          <div><span>往年订单量</span><b>{{ farm?.sales.prevOrders }}<i>笔</i></b></div>
+      <BlockTitle title="销售">
+        <template #action>
+          <button class="fd-link" type="button" @click="salesOpen = true">销售明细</button>
+        </template>
+      </BlockTitle>
+      <div class="fd-sales">
+        <div class="fd-sale">
+          <img class="fd-ico" :src="saleAmountIcon" alt="" />
+          <div class="fd-sale-main">
+            <span>本年销量</span>
+            <b>{{ sales.yearVolume }}<i>万元</i></b>
+          </div>
         </div>
-        <div class="farm-contact"><span>销售渠道</span><b>鲜活批发 · 加工企业订单</b></div>
-        <div class="farm-contact"><span>备案编号</span><b>{{ farm?.no }}</b></div>
-        <div class="rule"></div>
+        <div class="fd-sale">
+          <img class="fd-ico" :src="saleOrdersIcon" alt="" />
+          <div class="fd-sale-main">
+            <span>本年订单量</span>
+            <b>{{ sales.yearOrders }}<i>笔</i></b>
+          </div>
+        </div>
+        <div class="fd-sale">
+          <img class="fd-ico" :src="salePrevVolumeIcon" alt="" />
+          <div class="fd-sale-main">
+            <span>往年销量</span>
+            <b>{{ sales.prevVolume }}<i>万元</i></b>
+          </div>
+        </div>
+        <div class="fd-sale">
+          <img class="fd-ico" :src="salePrevOrdersIcon" alt="" />
+          <div class="fd-sale-main">
+            <span>往年订单量</span>
+            <b>{{ sales.prevOrders }}<i>笔</i></b>
+          </div>
+        </div>
+      </div>
 
-        <div class="drawer-trace">
-          <h3 class="drawer-h3">溯源记录</h3>
-          <div class="trace-tabs drawer-subtabs">
+      <BlockTitle title="溯源记录" />
+      <div class="fd-tabs" role="tablist">
+        <button
+          v-for="item in TRACE_TABS"
+          :key="item.k"
+          type="button"
+          role="tab"
+          :aria-selected="traceTab === item.k"
+          :class="{ on: traceTab === item.k }"
+          @click="selectFarmerTrace(item.k)"
+        >
+          {{ item.n }}
+        </button>
+      </div>
+      <div class="fd-timeline">
+        <div
+          v-for="(item, i) in farmerRowViews"
+          :key="`${traceTab}-${i}`"
+          class="fd-trace"
+          :class="{ 'is-on': activeTrace === i, 'is-link': !!item.url }"
+          role="button"
+          tabindex="0"
+          @click="onTraceClick(item, i)"
+          @keydown.enter.prevent="onTraceClick(item, i)"
+          @keydown.space.prevent="onTraceClick(item, i)"
+        >
+          <span
+            class="fd-dot"
+            :class="`is-${item.row.status || 'normal'}`"
+            :title="item.row.statusText"
+          ></span>
+          <div class="fd-tr-top">
+            <time>{{ item.row.date }}</time>
+          </div>
+          <div class="fd-tr-main">
+            <span class="fd-chip">{{ item.row.type }}</span>
+            <p>{{ item.row.content }}</p>
             <button
-              v-for="item in TRACE_TABS"
-              :key="item.k"
+              v-if="item.url"
+              class="fd-view"
               type="button"
-              :class="{ on: traceTab === item.k }"
-              @click="traceTab = item.k"
+              @click.stop="openTraceReport(item)"
             >
-              {{ item.n }}
+              查看
             </button>
           </div>
-          <div v-for="(row, i) in rows" :key="i" class="trace-row">
-            <div class="tr-top">
-              <span class="tr-ic">✎</span>
-              <span class="tr-date">{{ row[0] }}</span>
-              <i class="tr-dot"></i>
-              <span v-if="row[2]" class="tr-badge">{{ row[2] }}</span>
-            </div>
-            <div class="tr-body"><b>{{ row[1] }}</b><span>{{ row[3] }}</span></div>
-          </div>
         </div>
-      </template>
-    </div>
+        <p v-if="!farmerRowViews.length" class="fd-note">暂无相关记录</p>
+        <button
+          v-if="showTraceAll"
+          class="fd-more"
+          type="button"
+          @click="traceAllOpen = true"
+        >
+          查看全部 {{ traceTotal }} 条 ›
+        </button>
+      </div>
 
+    <template #after>
     <SalesDetailDialog
-      v-if="isFarmer && farmer"
+      v-if="farmer"
       :open="salesOpen"
       :farmer-id="farmer.id"
       :farmer-name="farmer.name"
       @close="salesOpen = false"
     />
     <PondListDialog
-      v-if="isFarmer && farmer"
+      v-if="farmer"
       :open="pondsOpen"
       :ponds="pondRefs || []"
       :state="pondState"
@@ -200,7 +214,6 @@
       @locate="onPondLocate"
     />
     <ReportPreviewDialog
-      v-if="isFarmer"
       :open="!!report"
       :url="report?.url || ''"
       :title="report?.title || ''"
@@ -208,7 +221,6 @@
       @close="report = null"
     />
     <TraceListDialog
-      v-if="isFarmer"
       :open="traceAllOpen"
       :title="traceAllTitle"
       :items="traceAllItems"
@@ -254,54 +266,44 @@
         <div class="lb-count">{{ previewIndex + 1 }} / {{ previewList.length }}</div>
       </div>
     </Teleport>
-  </div>
+    </template>
+  </SidePanel>
 </template>
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { FarmRecord, FarmerPondRef, FarmerRecord } from '../types';
+import type { FarmerPondRef, FarmerRecord } from '../types';
 import { fetchFarmerSales, fetchFarmerTrace } from '@/api/modules/farmer-detail';
 import type { FarmerSalesSummary, FarmerTraceRecord } from '../mock/farmerProfile';
 import SalesDetailDialog from './SalesDetailDialog.vue';
 import PondListDialog from './PondListDialog.vue';
 import ReportPreviewDialog from './ReportPreviewDialog.vue';
 import TraceListDialog from './TraceListDialog.vue';
+import BlockTitle from '@/components/panel/BlockTitle.vue';
+import SidePanel from '@/components/panel/SidePanel.vue';
+import saleAmountIcon from '@/assets/image/farm/half-year-sales.png';
+import saleOrdersIcon from '@/assets/image/farm/current-year-orders.png';
+import salePrevVolumeIcon from '@/assets/image/farm/previous-years-sales.png';
+import salePrevOrdersIcon from '@/assets/image/farm/previous-years-orders.png';
 
-const props = withDefaults(
-  defineProps<{
-    /** farm：9 片养殖范围档案；farmer：养殖户会员档案（共用同一抽屉容器） */
-    mode?: 'farm' | 'farmer';
-    farm?: FarmRecord;
-    farmer?: FarmerRecord;
-    /** 专题页：浮在右侧面板之上（贴 #chain-panel 定位） */
-    overlay?: boolean;
-  }>(),
-  { mode: 'farm' },
-);
+const props = defineProps<{
+  /** 养殖户会员档案 */
+  farmer?: FarmerRecord;
+  /** 专题页：浮在右侧面板之上（贴 #chain-panel 定位） */
+  overlay?: boolean;
+}>();
 const emit = defineEmits<{ close: []; 'pond-locate': [pond: FarmerPondRef] }>();
 
-const isFarmer = computed(() => props.mode === 'farmer');
 const farmer = computed(() => props.farmer);
-const farm = computed(() => props.farm);
 
-const nameText = computed(() => (isFarmer.value ? farmer.value?.name : farm.value?.name) || '—');
-const typeText = computed(() => (isFarmer.value ? farmer.value?.type : farm.value?.type) || '未分类');
-const townText = computed(() => (isFarmer.value ? farmer.value?.town : farm.value?.town) || '');
-const addrText = computed(() => (isFarmer.value ? farmer.value?.addr : farm.value?.addr) || '暂无地址');
-const telText = computed(() => (isFarmer.value ? farmer.value?.tel : farm.value?.tel) || '');
+const nameText = computed(() => farmer.value?.name || '—');
+const typeText = computed(() => farmer.value?.type || '养殖户');
+const addrText = computed(() => farmer.value?.addr || '暂无地址');
+const telText = computed(() => farmer.value?.tel || '');
 const initial = computed(() => nameText.value.slice(0, 1) || '鳝');
-
-const subtitle = computed(() => {
-  if (isFarmer.value) {
-    const head = [townText.value, typeText.value].filter(Boolean).join(' · ');
-    return head ? `${head} ｜ 养殖户档案` : '养殖户档案';
-  }
-  return `${farm.value?.town} · ${farm.value?.type} ｜ 养殖范围档案 ｜ 更新 ${farm.value?.updatedAt}`;
-});
 
 /** 塘口数量：接口清单的 total 优先，其次清单条数，最后退回地图点上的数量 */
 const pondCount = computed(() => {
-  if (!isFarmer.value) return Number(farm.value?.pond) || 0;
   const f = farmer.value;
   if (!f) return 0;
   if (f.pondsLoaded) return Number(f.pond) || f.ponds?.length || 0;
@@ -313,6 +315,12 @@ const pondRefs = computed(() => farmer.value?.ponds);
 const pondState = computed<'loading' | 'ready' | 'error'>(() => farmer.value?.pondsState ?? 'ready');
 const pondsError = computed(() => farmer.value?.pondsError ?? '');
 
+const areaText = computed(() => Number(farmer.value?.area) || 0);
+const cageText = computed(() => {
+  const value = Number(farmer.value?.cage);
+  return (Number.isFinite(value) ? value : 0).toLocaleString();
+});
+
 /* ---------- 弹框：销售明细 / 塘口清单 ---------- */
 const salesOpen = ref(false);
 const pondsOpen = ref(false);
@@ -321,36 +329,54 @@ function onPondLocate(pond: FarmerPondRef) {
   emit('pond-locate', pond);
 }
 
-const areaText = computed(() =>
-  isFarmer.value ? Number(farmer.value?.area) || 0 : Number(farm.value?.area) || 0,
-);
-const cageText = computed(() => {
-  const value = isFarmer.value ? Number(farmer.value?.cage) : Number(farm.value?.cage);
-  return (Number.isFinite(value) ? value : 0).toLocaleString();
-});
-const saleText = computed(() => Number(farm.value?.sale) || 0);
-
-/** 证件照与现场照片：来源已过滤无效 / 截断地址，这里只处理加载失败 */
-const certSrc = computed(() => (isFarmer.value ? farmer.value?.certPhoto : undefined));
-const photoItems = computed(() => (isFarmer.value ? farmer.value?.photos ?? [] : []));
+/* ---------- 照片：主图 / 轮播 / 加载失败兜底 ---------- */
 const failed = ref<Record<string, boolean>>({});
 function markFailed(src: string) {
   failed.value = { ...failed.value, [src]: true };
 }
 
+const certSrc = computed(() => farmer.value?.certPhoto);
+const photoItems = computed(() => farmer.value?.photos ?? []);
+
+/** 主图：证件照优先，失败后回退第一张可用的现场照片 */
+const heroSrc = computed(() => {
+  if (certSrc.value && !failed.value[certSrc.value]) return certSrc.value;
+  return photoItems.value.find(src => !failed.value[src]);
+});
+
+const photoTrack = ref<HTMLElement | null>(null);
+const photoActive = ref(0);
+
+/** 轮播与圆点联动：按当前滚动位置换算第一张可见照片 */
+function onPhotoScroll(event: Event) {
+  const el = event.currentTarget as HTMLElement | null;
+  if (!el || !el.children.length) return;
+  const step = (el.children[0] as HTMLElement).offsetWidth + 8;
+  if (!step) return;
+  photoActive.value = Math.min(
+    el.children.length - 1,
+    Math.max(0, Math.round(el.scrollLeft / step)),
+  );
+}
+
+function scrollToPhoto(index: number) {
+  const track = photoTrack.value;
+  const cell = track?.children[index] as HTMLElement | undefined;
+  if (!track || !cell) return;
+  const left =
+    cell.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+  track.scrollTo({ left, behavior: 'smooth' });
+  photoActive.value = index;
+}
+
 /* ---------- 照片预览灯箱 ---------- */
-const drawerEl = ref<HTMLElement | null>(null);
+const panelRef = ref<InstanceType<typeof SidePanel> | null>(null);
 const closeBtn = ref<HTMLButtonElement | null>(null);
 const previewOpen = ref(false);
 const previewList = ref<string[]>([]);
 const previewIndex = ref(0);
 /** 记录触发预览的元素，关闭后把焦点还回该缩略图（仍在抽屉内） */
 let lastFocus: HTMLElement | null = null;
-
-/** 照片墙最多展示 8 张现场照片，其余用末尾「+N」遮罩收口，点击进灯箱看全部 */
-const MAX_VISIBLE_PHOTOS = 8;
-const visiblePhotos = computed(() => photoItems.value.slice(0, MAX_VISIBLE_PHOTOS));
-const hiddenCount = computed(() => Math.max(0, photoItems.value.length - MAX_VISIBLE_PHOTOS));
 
 /** 可预览图片：证件照在前，现场照片依次在后；已加载失败的地址不参与切换 */
 const availablePhotos = computed(() => {
@@ -378,7 +404,10 @@ function closePreview() {
   previewOpen.value = false;
   const target = lastFocus;
   lastFocus = null;
-  void nextTick(() => (target?.isConnected ? target : drawerEl.value)?.focus());
+  void nextTick(() => {
+    if (target?.isConnected) target.focus();
+    else panelRef.value?.focus();
+  });
 }
 
 function stepPreview(delta: number) {
@@ -405,18 +434,7 @@ onBeforeUnmount(() => {
   window.removeEventListener('keydown', onPreviewKey);
 });
 
-watch(
-  () => [props.farmer?.id, props.farm?.id],
-  () => {
-    failed.value = {};
-    previewOpen.value = false;
-    salesOpen.value = false;
-    pondsOpen.value = false;
-    report.value = null;
-    traceAllOpen.value = false;
-  },
-);
-
+/* ---------- 溯源记录 ---------- */
 type TraceKey = 'breed' | 'cert' | 'market' | 'pond' | 'water';
 const TRACE_TABS: Array<{ k: TraceKey; n: string }> = [
   { k: 'breed', n: '养殖记录' },
@@ -426,43 +444,10 @@ const TRACE_TABS: Array<{ k: TraceKey; n: string }> = [
   { k: 'water', n: '水质监测' },
 ];
 
-/** 溯源记录：原型演示数据（index.html TRACE 常量） */
-const TRACE: Record<TraceKey, string[][]> = {
-  breed: [
-    ['2026-10-26', '养殖记录', '', '鱼苗投喂：白鲢 120 斤'],
-    ['2026-10-25', '养殖记录', '', '鱼苗投喂：白鲢 120 斤'],
-    ['2026-10-25', '养殖记录', '', '鱼苗投喂：饲料 40 斤'],
-    ['2026-10-25', '养殖记录', '', '鱼苗投喂：蚯蚓 20 斤'],
-    ['2026-10-23', '养殖记录', '', '网箱巡检：12 口 · 无异常'],
-  ],
-  cert: [
-    ['2026-01-24', '承诺达标合格证', '合格', '查看合格证 · 编号 XT-CN-2601-08'],
-    ['2026-01-24', '承诺达标合格证', '合格', '查看合格证 · 编号 XT-CN-2601-07'],
-    ['2026-01-23', '承诺达标合格证', '合格', '查看合格证 · 编号 XT-CN-2601-06'],
-    ['2025-12-18', '承诺达标合格证', '合格', '查看合格证 · 编号 XT-CN-2512-11'],
-  ],
-  market: [
-    ['2026-01-24', '入市检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-    ['2026-01-23', '入市检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-    ['2026-01-22', '入市检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-    ['2026-01-21', '入市检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-  ],
-  pond: [
-    ['2025-11-29', '塘口检测', '合格', '氟苯尼考检测 检测结果：阴性'],
-    ['2025-11-29', '塘口检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-    ['2025-10-15', '塘口检测', '合格', '氟苯尼考检测 检测结果：阴性'],
-    ['2025-10-15', '塘口检测', '合格', '恩诺沙星&环丙沙星 检测结果：阴性'],
-  ],
-  water: [
-    ['2025-11-29', '水质监测', '达标', 'pH 7.2 · 溶氧 6.1 mg/L · 氨氮 0.32 mg/L'],
-    ['2025-10-15', '水质监测', '达标', 'pH 7.4 · 溶氧 5.8 mg/L · 氨氮 0.35 mg/L'],
-  ],
-};
-
 const traceTab = ref<TraceKey>('breed');
-const rows = computed(() => TRACE[traceTab.value] || []);
+const activeTrace = ref(0);
 
-/* ---------- 养殖户：销售 / 溯源记录（暂无真实接口，数据来源见 mock/farmerProfile） ---------- */
+/* ---------- 销售 / 溯源数据（真实接口优先，失败回退本地 mock） ---------- */
 const sales = ref<FarmerSalesSummary>({
   yearVolume: 0,
   yearOrders: 0,
@@ -475,24 +460,28 @@ let traceSeq = 0;
 
 async function loadFarmerSales() {
   const id = farmer.value?.id;
-  if (!isFarmer.value || !id) return;
+  if (!id) return;
   sales.value = await fetchFarmerSales(id);
 }
 
 async function loadFarmerTrace() {
   const id = farmer.value?.id;
-  if (!isFarmer.value || !id) {
+  if (!id) {
     farmerRows.value = [];
     return;
   }
   const seq = ++traceSeq;
   const list = await fetchFarmerTrace(id, traceTab.value);
-  if (seq === traceSeq) farmerRows.value = list;
+  if (seq === traceSeq) {
+    farmerRows.value = list;
+    activeTrace.value = 0;
+  }
 }
 
 function selectFarmerTrace(key: TraceKey) {
   if (traceTab.value === key) return;
   traceTab.value = key;
+  activeTrace.value = 0;
   traceAllOpen.value = false;
   void loadFarmerTrace();
 }
@@ -552,10 +541,24 @@ function openTraceReport(item: TraceRowView) {
   };
 }
 
+/** 点击记录：选中高亮；有报告地址时同步打开预览 */
+function onTraceClick(item: TraceRowView, index: number) {
+  activeTrace.value = index;
+  if (item.url) openTraceReport(item);
+}
+
 watch(
   () => props.farmer?.id,
   () => {
+    failed.value = {};
+    previewOpen.value = false;
+    salesOpen.value = false;
+    pondsOpen.value = false;
+    report.value = null;
+    traceAllOpen.value = false;
     traceTab.value = 'breed';
+    activeTrace.value = 0;
+    photoActive.value = 0;
     void loadFarmerSales();
     void loadFarmerTrace();
   },
@@ -564,46 +567,110 @@ watch(
 </script>
 
 <style scoped>
-.drawer-subtabs {
-  margin: 2px 0 10px;
-}
+/* 面板外壳（背景 / 头部 / 滚动区）已抽到 @/components/panel/SidePanel.vue，
+   这里只保留会员详情内容样式；body 的间距通过 bodyStyle 注入。 */
 
-/* 证件照：竖向证件比例，点击复用照片灯箱查看大图 */
-.hero-cert {
-  position: relative;
-  width: 58px;
-  height: 74px;
+/* ---------- 基本信息 ---------- */
+.fd-profile {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  padding: 15px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+
+}
+.fd-profile-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 9px;
+  min-width: 0;
+}
+.fd-name-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+}
+.fd-name-row b {
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #174387;
+}
+.fd-tag {
   flex: none;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #ff6f6f, #ef4b4b);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 21px;
+  color: #fff;
+  box-shadow: 0 2px 6px #ef4b4b38;
+}
+.fd-tel {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 14.5px;
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  color: #2471f7;
+}
+.fd-tel svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.fd-addr {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 20px;
+  color: #3a6692;
+}
+.fd-hero {
+  position: relative;
+  flex: none;
+  width: 76px;
+  height: 92px;
   padding: 0;
   overflow: hidden;
-  border: 2px solid #ffffff8c;
-  border-radius: 4px;
-  background: #ffffff24;
+  border: 0;
+  border-radius: 6px;
+  background: #dcebf9;
+  box-shadow: 0 3px 8px #2b7cc433;
   cursor: zoom-in;
 }
-.hero-cert img {
+.fd-hero img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
-.hero-cert:focus-visible {
-  outline: 2px solid var(--teal);
+.fd-hero:focus-visible {
+  outline: 2px solid #2471f7;
   outline-offset: 1px;
 }
-/* 悬停提示：底部放大图标 */
-.hero-zoom {
+.fd-hero-zoom {
   position: absolute;
   inset: 0;
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  padding-bottom: 3px;
-  background: linear-gradient(#04121f00 55%, #04121faa);
+  padding-bottom: 4px;
+  background: linear-gradient(#04121f00 55%, #04121f99);
   opacity: 0;
   transition: opacity 0.15s;
 }
-.hero-zoom svg {
+.fd-hero-zoom svg {
   width: 15px;
   height: 15px;
   fill: none;
@@ -611,68 +678,446 @@ watch(
   stroke-width: 1.3;
   stroke-linecap: round;
 }
-.hero-cert:hover .hero-zoom,
-.hero-cert:focus-visible .hero-zoom {
+.fd-hero:hover .fd-hero-zoom,
+.fd-hero:focus-visible .fd-hero-zoom {
   opacity: 1;
 }
-/* 照片墙：4 列等宽方格，只展示现场照片，统一 1:1 填充 */
-.photo-wall {
+.fd-avatar {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
-}
-.wall-cell {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1;
-  padding: 0;
-  border: 1px solid #8fc7e84d;
-  border-radius: 4px;
-  background: #eef6fc;
-  overflow: hidden;
-  cursor: zoom-in;
-}
-.wall-cell:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: 1px;
-}
-.wall-cell img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-.wall-cell.is-empty {
-  display: grid;
+  flex: none;
   place-items: center;
-  cursor: default;
-}
-.empty-photos {
-  grid-column: span 2;
-  grid-row: span 2;
-  display: grid;
-  place-items: center;
-  cursor: default;
-}
-.wall-note {
-  padding: 0 6px;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--sub);
-  text-align: center;
-}
-.more-mask {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: #04121fb3;
-  font-family: Bebas;
-  font-size: 22px;
-  letter-spacing: 1px;
+  width: 76px;
+  height: 92px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #8fc8f8, #4a8ee0);
+  font-size: 26px;
+  font-weight: 800;
   color: #fff;
 }
-/* 灯箱：挂到 body，层级高于抽屉与地图弹窗 */
+
+/* ---------- 三项指标 ---------- */
+.fd-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+  margin-top: 10px;
+}
+.fd-stat {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 11px 11px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 4px 10px #2b7cc41c, inset 0 -2px 0 #bfe6ffb3;
+  font: inherit;
+  text-align: left;
+  color: inherit;
+}
+.fd-stat > span {
+  font-size: 13.5px;
+  line-height: 18px;
+  font-weight: 800;
+  color: #174387;
+}
+.fd-stat > b {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+  font-size: 26px;
+  line-height: 28px;
+  font-weight: 400;
+  letter-spacing: 0.5px;
+  color: #2471f7;
+}
+.fd-stat > b i {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 13px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #174387;
+}
+.fd-stat > b.tone-green {
+  color: #11ca15;
+}
+.fd-stat > b.tone-orange {
+  color: #ff7b02;
+}
+button.fd-stat {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+button.fd-stat:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 7px 14px #2b7cc42e, inset 0 -2px 0 #bfe6ffb3;
+}
+button.fd-stat:focus-visible {
+  outline: 2px solid #2471f7;
+  outline-offset: 1px;
+}
+
+/* ---------- 相关照片 ---------- */
+.fd-photos {
+  padding: 10px 10px 7px;
+  border-radius: 9px;
+  background: linear-gradient(155deg, #ffffff 0%, #f2faff 58%, #e9f5ff 100%);
+  box-shadow: 0 4px 12px #2b7cc41c, inset 0 0 0 1px #ffffff;
+}
+.fd-photo-track {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.fd-photo-track::-webkit-scrollbar {
+  display: none;
+}
+.fd-photo-cell {
+  flex: 0 0 calc((100% - 16px) / 3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: center;
+  scroll-snap-align: start;
+  cursor: zoom-in;
+}
+.fd-photo-cell img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  background: #dcebf9;
+  object-fit: cover;
+  box-shadow: 0 2px 6px #2b7cc426;
+}
+.fd-photo-cell.is-empty {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  border-radius: 5px;
+  background: #eaf4fd;
+  font-size: 12px;
+  color: #729ec7;
+  cursor: default;
+}
+.fd-photo-empty {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  font-size: 13px;
+  color: #729ec7;
+}
+.fd-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 7px 0 2px;
+}
+.fd-dots button {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #b6d7f4;
+  cursor: pointer;
+  transition: width 0.2s, background 0.2s;
+}
+.fd-dots button.on {
+  width: 16px;
+  background: #2471f7;
+}
+
+/* ---------- 销售 ---------- */
+.fd-link {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 12px;
+  border: 1px solid #cfe5f9;
+  border-radius: 5px;
+  background: #ffffffd9;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 18px;
+  color: #2471f7;
+  box-shadow: 0 2px 6px #2b7cc41a;
+  cursor: pointer;
+}
+.fd-link:hover {
+  border-color: #7fb4f8;
+  color: #0a4f8a;
+}
+.fd-sales {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+.fd-sale {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 10px 9px;
+  border-radius: 8px;
+  background: linear-gradient(155deg, #ffffff 0%, #f2faff 56%, #e9f5ff 100%);
+  box-shadow: 0 4px 10px #2b7cc41c, inset 0 -2px 0 #bfe6ffb3;
+}
+.fd-sale-main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.fd-sale-main span {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 17px;
+  color: #174387;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fd-sale-main b {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 25px;
+  letter-spacing: 0.5px;
+  color: #2471f7;
+  white-space: nowrap;
+}
+.fd-sale-main b i {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 12px;
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0;
+  color: #174387;
+}
+.fd-ico {
+  display: block;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* ---------- 溯源页签：白卡分段 + 选中蓝渐变 + 底部黄条（对齐数据图页签） ---------- */
+.fd-tabs {
+  display: flex;
+  gap: 3px;
+  padding: 1px 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.fd-tabs::-webkit-scrollbar {
+  display: none;
+}
+.fd-tabs button {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 34px;
+  padding: 0 5px;
+  border: 1px solid #ffffffd9;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #cfe7f9 100%);
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 32px;
+  color: #174387;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fd-tabs button:hover {
+  color: #2471f7;
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+}
+.fd-tabs button.on {
+  z-index: 1;
+  border-color: #317ae9;
+  background: linear-gradient(180deg, #77b5fe 0%, #317ae9 100%);
+  color: #fff;
+  box-shadow: 0 2px 6px #317ae94d;
+}
+.fd-tabs button.on::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: #ffad02;
+}
+
+/* ---------- 溯源记录列表：无外框卡片 + 左侧时间线（对齐设计稿） ---------- */
+.fd-timeline {
+  display: flex;
+  flex-direction: column;
+  margin-top: 8px;
+  overflow: visible;
+}
+.fd-trace {
+  position: relative;
+  padding: 12px 10px 12px 30px;
+  border: 1px solid #ffffffd9;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffffb8 0%, #dbeefd8c 100%);
+  cursor: pointer;
+  transition: background 0.16s;
+}
+.fd-trace + .fd-trace {
+  margin-top: 10px;
+}
+/* 时间线竖线：从当前圆点下方连到下一行 */
+.fd-trace::before {
+  content: '';
+  position: absolute;
+  top: 26px;
+  bottom: -10px;
+  left: 15px;
+  width: 1.5px;
+  background: linear-gradient(180deg, #bcd8f6, #7faadc);
+  transform: translateX(-50%);
+}
+.fd-trace:last-of-type::before {
+  display: none;
+}
+.fd-trace:not(.is-on):hover {
+  background: linear-gradient(180deg, #ffffffd9 0%, #e4f2fecc 100%);
+}
+.fd-trace:focus-visible {
+  z-index: 1;
+  outline: 2px solid #2471f7;
+  outline-offset: -2px;
+}
+.fd-dot {
+  position: absolute;
+  top: 22px;
+  left: 15px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #11ca15;
+  transform: translate(-50%, -50%);
+}
+.fd-dot.is-warn {
+  background: #f0a020;
+}
+.fd-dot.is-alert {
+  background: #ef4444;
+}
+.fd-tr-top {
+  display: flex;
+  align-items: center;
+}
+.fd-tr-top time {
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 20px;
+  letter-spacing: 0.3px;
+  color: #174387;
+}
+.fd-tr-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 23px;
+  margin-top: 6px;
+}
+.fd-chip {
+  flex: none;
+  height: 23px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: #11ca15;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 23px;
+  color: #fff;
+  white-space: nowrap;
+}
+.fd-tr-main p {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: #174387;
+}
+.fd-view {
+  flex: none;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 10px;
+  border: 1px solid #2471f7;
+  border-radius: 4px;
+  background: transparent;
+  font-size: 12.5px;
+  line-height: 22px;
+  color: #2471f7;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.fd-view:hover {
+  background: #2471f71a;
+}
+.fd-trace.is-on {
+  border-color: #ffffffb3;
+  background: linear-gradient(180deg, #77b5fe 0%, #317ae9 100%);
+  box-shadow: inset 0 -3px 0 #ffad02;
+}
+.fd-trace.is-on .fd-dot {
+  background: #f5453c;
+}
+.fd-trace.is-on time,
+.fd-trace.is-on .fd-tr-main p {
+  color: #fff;
+}
+.fd-trace.is-on .fd-view {
+  border-color: #ffffffd9;
+  background: transparent;
+  color: #fff;
+}
+.fd-trace.is-on .fd-view:hover {
+  background: #ffffff26;
+}
+.fd-note {
+  margin: 8px 0;
+  font-size: 13px;
+  color: #5a85ad;
+  text-align: center;
+}
+.fd-more {
+  align-self: center;
+  margin-top: 2px;
+  padding: 5px 14px;
+  border: 1px solid #d9ecfb;
+  border-radius: 999px;
+  background: #ffffffb3;
+  font-size: 12.5px;
+  line-height: 18px;
+  color: #2471f7;
+  cursor: pointer;
+}
+.fd-more:hover {
+  border-color: #7fb4f8;
+}
+
+/* ---------- 照片灯箱（保持全屏预览） ---------- */
 .lightbox {
   position: fixed;
   inset: 0;
@@ -681,7 +1126,6 @@ watch(
   background: #04121fd9;
   backdrop-filter: blur(3px);
 }
-/* 可用区域：四边留白，图片在其中等比缩放，任何比例都不裁切 */
 .lb-stage {
   position: absolute;
   inset: 56px 76px;
@@ -755,206 +1199,123 @@ watch(
   letter-spacing: 1px;
   color: #d6f0ff;
 }
-.farm-grid b.none {
-  font-family: 'Microsoft YaHei', sans-serif;
-  font-size: 14px;
-  letter-spacing: 0;
-  color: var(--sub);
-}
-/* 塘口数量格：可点击进入塘口清单，外观与其余数值格一致，仅保留手型指针 */
-.farm-grid > button.pond-cell {
-  display: block;
-  width: 100%;
-  padding: 6px 10px;
-  border: 1px solid #8fc7e866;
-  background: #eaf6ffb3;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
-
-/* ---------- 养殖户：销售 / 溯源记录 ---------- */
-/* 区块标题：蓝色文字 + 左侧竖线标识 */
-.drawer-h3-line {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-}
-.drawer-h3-line::before {
-  content: '';
-  flex: none;
-  width: 3px;
-  height: 15px;
-  border-radius: 2px;
-  background: var(--brand-2);
-}
-
-/* 「销售明细」入口：标题右侧的文字按钮 */
-.sales-more {
-  margin-left: auto;
-  padding: 0;
-  border: 0;
-  background: none;
-  font-size: 12.5px;
-  font-weight: 400;
-  line-height: 18px;
-  color: var(--brand-2);
-  cursor: pointer;
-}
-.sales-more:hover {
-  color: var(--teal);
-  text-decoration: underline;
-}
-
-/* 销售：2×2 四格，白底浅边框，数值蓝色强调 */
-.sales-grid > div {
-  background: #fff;
-  border-color: #8fc7e855;
-}
-
-/* 溯源记录：页签与记录卡片 */
-.trace-block .trace-tabs button:not(.on) {
-  background: #fff;
-  border-color: #8fc7e855;
-}
-.trace-block .trace-row {
-  background: #f7fbff;
-}
-.trace-block .tr-dot {
-  margin-left: auto;
-}
-.trace-block .tr-dot.is-warn {
-  background: #e8a33d;
-}
-.trace-block .tr-dot.is-alert {
-  background: #d9534f;
-}
-.trace-block .tr-ic {
-  display: flex;
-  align-items: center;
-}
-.trace-block .tr-ic svg {
-  display: block;
-  width: 13px;
-  height: 13px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.4;
-  stroke-linecap: round;
-}
-.trace-block .tr-body {
-  align-items: center;
-  gap: 6px;
-  padding: 6px 9px;
-}
-/* 类型标签：浅蓝底小标签，不再占满整列 */
-.trace-block .tr-body b {
-  flex: none;
-  width: auto;
-  padding: 0 6px;
-  border-radius: 2px;
-  background: #dcebf9;
-  font-size: 12px;
-  line-height: 18px;
-  white-space: nowrap;
-}
-.trace-block .tr-body span {
-  padding: 0;
-  font-size: 13px;
-  line-height: 18px;
-}
-
-/* 可查看报告的记录：整卡可点，右侧给一个轻提示 */
-.trace-row.is-link {
-  width: 100%;
-  font: inherit;
-  text-align: left;
-  color: inherit;
-  cursor: pointer;
-}
-.trace-row.is-link:focus-visible {
-  outline: 2px solid var(--teal);
-  outline-offset: -2px;
-}
-.trace-row.is-link:hover .tr-link {
-  text-decoration: underline;
-}
-.tr-link {
-  flex: none;
-  margin-left: auto;
-  padding-left: 8px;
-  font-style: normal;
-  font-size: 12px;
-  line-height: 18px;
-  color: var(--accent);
-  white-space: nowrap;
-}
-
-/* 抽屉内只剩最近 5 条，更多记录进弹框 */
-.trace-more {
-  width: 100%;
-  margin-top: 4px;
-  padding: 6px 0;
-  border: 0;
-  background: transparent;
-  font-size: 12.5px;
-  line-height: 18px;
-  color: var(--accent);
-  cursor: pointer;
-}
-.trace-more:hover {
-  color: var(--teal);
-  text-decoration: underline;
-}
 </style>
 
-<!-- 深色主题覆盖：非 scoped，确保 body.dark 祖先选择器生效 -->
+<!-- 非 scoped：滚动区属于通用外壳组件，需通过全局选择器覆写；深色主题同理 -->
 <style>
-body.dark #drawer .drawer-h3-line::before {
-  background: var(--teal);
-}
-body.dark #drawer .sales-more {
-  color: var(--teal);
+/* 首个小节标题紧贴面板头部（其余小节统一 14px 上间距） */
+#drawer .fd-detail-body > .panel-block-title:first-child {
+  --panel-block-title-margin: 6px 0 9px;
 }
 
-/* 销售四格：深底 + 低对比描边 */
-body.dark #drawer .sales-grid > div {
-  background: var(--edge);
-  border-color: var(--line);
+body.dark #drawer .fd-profile,
+body.dark #drawer .fd-photos,
+body.dark #drawer .fd-sale {
+  background: linear-gradient(155deg, #0d3a6b, #082646);
+  box-shadow: 0 4px 12px #00000033, inset 0 0 0 1px #1b5a93;
 }
-
-/* 塘口数量入口格 */
-body.dark #drawer .farm-grid > button.pond-cell {
-  background: var(--edge);
-  border-color: var(--line);
+body.dark #drawer .fd-stat {
+  background: linear-gradient(#0b2e57dd, #082646cc);
+  box-shadow: 0 4px 12px #00000033, inset 0 0 0 1px #1b5a93;
 }
-
-/* 照片墙占位 */
-body.dark #drawer .wall-cell {
-  background: var(--edge);
-  border-color: var(--line);
+body.dark #drawer .fd-profile {
+  border-radius: 9px;
 }
-body.dark #drawer .wall-note {
-  color: var(--sub);
+body.dark #drawer .fd-name-row b,
+body.dark #drawer .fd-stat > span,
+body.dark #drawer .fd-stat > b i,
+body.dark #drawer .fd-sale-main span,
+body.dark #drawer .fd-sale-main b i,
+body.dark #drawer .fd-tr-top time {
+  color: #d8ecff;
 }
-
-/* 溯源记录：未选中页签改为透明 + 浅色描边 */
-body.dark #drawer .trace-block .trace-tabs button:not(.on) {
+body.dark #drawer .fd-addr,
+body.dark #drawer .fd-tr-main p {
+  color: #8fbee4;
+}
+body.dark #drawer .fd-stat > b {
+  color: #4fc3f7;
+}
+body.dark #drawer .fd-stat > b.tone-green {
+  color: #37d39a;
+}
+body.dark #drawer .fd-stat > b.tone-orange {
+  color: #ffb84d;
+}
+body.dark #drawer .fd-sale-main b {
+  color: #4fc3f7;
+}
+body.dark #drawer .fd-link,
+body.dark #drawer .fd-dots button.on,
+body.dark #drawer .fd-more {
+  color: #7fd0ff;
+}
+body.dark #drawer .fd-photo-cell.is-empty,
+body.dark #drawer .fd-photo-empty,
+body.dark #drawer .fd-note {
+  color: #8fbee4;
+}
+body.dark #drawer .fd-link {
+  border-color: #1b5a93;
+  background: #0d3a6b;
+  box-shadow: none;
+}
+body.dark #drawer .fd-tabs button {
+  border-color: #1b5a93;
+  background: linear-gradient(180deg, #0d3a6b, #0a2a52);
+  color: #bfe7ff;
+}
+body.dark #drawer .fd-tabs button:hover {
+  color: #eaf7ff;
+  background: linear-gradient(180deg, #12508b, #0d3a6b);
+}
+body.dark #drawer .fd-tabs button.on {
+  border-color: #7fdbff;
+  background: linear-gradient(#2e86d8, #0a4f8a);
+  color: #fff;
+}
+body.dark #drawer .fd-timeline {
+  border: 0;
   background: transparent;
-  border-color: var(--line);
-  color: var(--sub);
 }
-/* 记录卡片：深底、浅色描边 */
-body.dark #drawer .trace-block .trace-row {
-  background: var(--edge);
-  border-color: var(--line);
+body.dark #drawer .fd-trace:not(.is-on) {
+  border-color: #1b5a93;
+  background: linear-gradient(180deg, #0f3a66cc, #0a2a52b3);
 }
-/* 类型标签与正文提升对比度 */
-body.dark #drawer .trace-block .tr-body b {
-  background: color-mix(in srgb, var(--line) 26%, transparent);
-  color: var(--ink);
+body.dark #drawer .fd-trace:not(.is-on):hover {
+  background: linear-gradient(180deg, #14456fcc, #0d335fb3);
 }
-body.dark #drawer .trace-block .tr-body span {
-  color: var(--ink);
+body.dark #drawer .fd-trace.is-on {
+  border-color: #7fdbff;
+  background: linear-gradient(#2e86d8, #0a4f8a);
+  box-shadow: inset 0 -3px 0 #ffad02;
+}
+body.dark #drawer .fd-trace.is-on .fd-tr-top time,
+body.dark #drawer .fd-trace.is-on .fd-tr-main p {
+  color: #fff;
+}
+body.dark #drawer .fd-trace::before {
+  background: linear-gradient(180deg, #2a6aa0, #4b8fc9);
+}
+body.dark #drawer .fd-chip {
+  background: #11ca15;
+}
+body.dark #drawer .fd-view {
+  border-color: #3f7fb8;
+  background: transparent;
+  color: #7fd0ff;
+}
+body.dark #drawer .fd-view:hover {
+  background: #7fd0ff1f;
+}
+body.dark #drawer .fd-dot {
+  box-shadow: 0 0 0 2px #0b2e57;
+}
+body.dark #drawer .fd-trace.is-on .fd-dot {
+  background: #f5453c;
+  box-shadow: 0 0 0 2px #ffffff33;
+}
+body.dark #drawer .fd-avatar {
+  background: linear-gradient(135deg, #2f7fbf, #0d3a6b);
 }
 </style>

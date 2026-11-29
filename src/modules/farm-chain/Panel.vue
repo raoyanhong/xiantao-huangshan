@@ -13,6 +13,7 @@
             :active-keys="activeKeys"
             :toggleable="TOGGLE_LAYERS"
             @toggle-layer="onToggleLayer"
+            @member-list="emit('member-list-open')"
           />
           <TownAreaRank />
         </template>
@@ -31,9 +32,14 @@
     </div>
 
     <Teleport to="#stage">
+      <MemberListPanel
+        v-if="memberListOpen && !drawerFarmer"
+        :active-id="memberActiveId"
+        @close="emit('member-list-close')"
+        @select="farmer => emit('member-select', farmer)"
+      />
       <FarmDetailDrawer
-        v-if="drawerFarmer"
-        mode="farmer"
+        v-else-if="drawerFarmer"
         overlay
         :farmer="drawerFarmer"
         @close="emit('farmer-close')"
@@ -92,11 +98,16 @@ import TailWaterTab from './components/TailWaterTab.vue'
 import WeatherTab from './components/WeatherTab.vue'
 import FarmHeaderActions from './components/FarmHeaderActions.vue'
 import FarmDetailDrawer from './components/FarmDetailDrawer.vue'
+import MemberListPanel from './components/MemberListPanel.vue'
 import type { FarmLayerKey, FarmerPondRef, FarmerRecord } from './types'
 
 defineProps<{
   /** 地图点击养殖户后打开的档案，浮在右侧面板之上展示 */
   drawerFarmer?: FarmerRecord | null
+  /** 左侧「养殖会员」统计点击后展示的会员列表 */
+  memberListOpen?: boolean
+  /** 从详情返回列表时保持选中行 */
+  memberActiveId?: string
 }>()
 
 const emit = defineEmits<{
@@ -105,6 +116,9 @@ const emit = defineEmits<{
   'farmer-close': []
   'pond-locate': [pond: FarmerPondRef]
   'water-quality-locate': [payload: { lon: number; lat: number; zoom: number; label: string }]
+  'member-list-open': []
+  'member-list-close': []
+  'member-select': [farmer: FarmerRecord]
 }>()
 
 const { data, error, waterQualityError } = useFarmChain()
@@ -363,7 +377,6 @@ function onToggleLayer(key: string, label: string) {
 }
 
 /* 字号白名单：健康养殖专题仅使用 16 / 18 / 22px */
-.cp-farm-left-col .farm-rank-hd span:last-child,
 .cp-farm-left-col .farm-rank-tag,
 .cp-farm-left-col .farm-rank-name,
 .cp-farm-left-col .farm-rank-value small,
@@ -425,8 +438,6 @@ body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b small {
 body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
   color: #d8ecff;
 }
-.cp-farm-left-col .farm-rank-hd,
-.cp-farm-left-col .farm-rank-hd em,
 .cp-farm-left-col .farm-rank-value,
 #chain-panel .wqs-select b,
 #chain-panel .wqs-hd > span,

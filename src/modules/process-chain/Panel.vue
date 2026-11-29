@@ -13,7 +13,7 @@
             <KpiGrid :items="data.kpis" :icons="PROCESS_KPI_ICONS" />
 
             <section class="cp-proc-sec cp-proc-list">
-              <h3 class="seed-sec">加工企业 · <em class="seed-sec-num">{{ data.companies.length }}</em> 家</h3>
+              <BlockTitle>加工企业 · <em class="seed-sec-num">{{ data.companies.length }}</em> 家</BlockTitle>
               <CompanyTable :companies="data.companies" :active="activeIndex" @select="onSelect" />
             </section>
 
@@ -83,10 +83,10 @@
         </div>
       </div>
 
-      <h3 class="seed-sec">企业介绍</h3>
+      <BlockTitle title="企业介绍" />
       <p class="seed-intro">{{ selected.description }}</p>
 
-      <h3 class="seed-sec">产品介绍</h3>
+      <BlockTitle title="产品介绍" />
       <div class="proc-prod-tags">
         <span v-for="item in companyProducts" :key="item.name" class="proc-prod-tag">{{ item.name }}</span>
       </div>
@@ -99,6 +99,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import SectionHead from '@/components/data-widgets/SectionHead.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import { env } from '@/config/env'
 import type { ProcessCompany } from './types'
@@ -286,19 +287,18 @@ defineExpose({ selectByCompany })
   flex-direction: column;
   min-height: 0;
 }
-.cp-proc-sec > :deep(.cp-h) {
+.cp-proc-sec > .panel-block-title {
   flex: none;
   margin: 0 0 8px;
 }
-/* 「加工企业」标题与种苗繁育「繁育主力方阵」同款（.seed-sec），仅保留表格间距 */
-.cp-proc-list > .seed-sec {
+/* 企业列表标题保留表格间距 */
+.cp-proc-list > .panel-block-title {
   flex: none;
-  margin: 0 0 8px;
 }
 /* 数量单独保留亮蓝（与「繁育主力方阵」数值同色） */
 .seed-sec-num {
   font-style: normal;
-  color: var(--blue);
+  color: #2371f7;
 }
 .cp-proc-scroll-left > :deep(.cp-kpis) {
   flex: none;
@@ -335,7 +335,6 @@ defineExpose({ selectByCompany })
 
 /* 右侧企业详情：与种苗繁育「企业详情」同一套视觉语言 */
 .seed-firm,
-.seed-sec,
 .seed-info,
 .seed-intro {
   --ink: #164387;
@@ -423,23 +422,7 @@ defineExpose({ selectByCompany })
   white-space: nowrap;
 }
 
-.seed-sec {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 800;
-  color: var(--ink);
-}
-.seed-sec::before {
-  content: '';
-  width: 4px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--blue);
-}
+
 
 .seed-intro {
   flex: none;
@@ -586,12 +569,10 @@ body.dark #chain-panel-left .cp-proc-scroll::-webkit-scrollbar-thumb {
 body.dark #chain-panel .seed-firm b,
 body.dark #chain-panel .seed-info span,
 body.dark #chain-panel .seed-info b,
-body.dark #chain-panel .seed-intro,
-body.dark #chain-panel .seed-sec {
+body.dark #chain-panel .seed-intro {
   color: #D8ECFF;
 }
-body.dark #chain-panel .seed-firm-bar,
-body.dark #chain-panel .seed-sec::before {
+body.dark #chain-panel .seed-firm-bar {
   background: #4FC3F7;
 }
 body.dark #chain-panel-left .seed-sec-num {

@@ -33,11 +33,13 @@ export const PIN_ENTERPRISE = iconUrl('pin-enterprise');
 export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-32');
 /** 繁育主体 / 养殖会员打点显示尺寸：较 PIN_SIZE 缩小约 11% */
 export const PIN_SIZE_SMALL = { width: 40, height: 52 } as const;
-/** 企业图标按 70×84 原图比例显示，避免拉伸 */
-export const PIN_ENTERPRISE_SIZE = { width: 40, height: 48 } as const;
+/** 企业图标：3 倍高清 PNG（210×252），显示 45×54，与 70:84 原图同比例不拉伸 */
+export const PIN_ENTERPRISE_SIZE = { width: 45, height: 54 } as const;
 
 export interface LabelPreset {
   font: string;
+  /** 文字颜色；缺省沿用白色 */
+  textColor?: string;
   bg: { color: string; alpha: number };
   bgDark?: { color: string; alpha: number };
   paddingX: number;
@@ -49,7 +51,8 @@ export interface LabelPreset {
 /** 标签规范（设计稿 styleSubj / styleProc / styleFarmer）
  *  图标按原始尺寸 1.5 倍显示后：标签与尖角距离按 1.5 倍取，字号保持接近原始值，避免遮挡邻近点位 */
 export const LABELS = {
-  seed: { font: '700 12px "Microsoft YaHei",sans-serif', bg: { color: '#0A4F8A', alpha: 0.85 }, bgDark: { color: '#0B2E57', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 12, scale: 1 },
+  // 图标中心对齐锚点、显示高 54px（半高 27）；标签顶边下移到 32px，留 5px 间距不遮挡图标
+  seed: { font: '700 18px "Microsoft YaHei",sans-serif', textColor: '#164387', bg: { color: '#DCEEFF', alpha: 0.78 }, paddingX: 8, paddingY: 3, offsetY: 32, scale: 1 },
   proc: { font: '700 12px "Microsoft YaHei",sans-serif', bg: { color: '#04796E', alpha: 0.88 }, bgDark: { color: '#04695E', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 10.5, scale: 1 },
   farmer: { font: '700 11px "Microsoft YaHei",sans-serif', bg: { color: '#0A4F8A', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 7.5, scale: 0.88 },
 } satisfies Record<string, LabelPreset>;

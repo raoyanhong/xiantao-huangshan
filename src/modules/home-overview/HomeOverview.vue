@@ -120,7 +120,7 @@
             :ref="el => setSectionRef(el, item.key)"
             class="heart-section"
           >
-            <h3>{{ item.title }}</h3>
+            <BlockTitle :title="item.title" class="heart-title" />
             <p v-for="(line, li) in item.lines" :key="li" class="heart-line">
               <template v-for="(seg, si) in splitLine(line)" :key="si">
                 <b v-if="seg.hl">{{ seg.t }}</b><span v-else>{{ seg.t }}</span>
@@ -137,6 +137,7 @@ import { computed, nextTick, ref, watch } from 'vue'
 import { get } from '@/api/request'
 import BrandPanel from './BrandPanel.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import dbIcon from '../../../image/产业链产值.png'
 import seedIcon from '../../../image/育苗规模.png'
 import farmerIcon from '../../../image/养殖户.png'
@@ -959,12 +960,8 @@ get<HomeOverviewData>('/home-overview')
   background: linear-gradient(180deg, rgba(255,255,255,.72), rgba(232,245,255,.62));
 }
 
-.heart-section h3 {
-  margin: 0 0 10px;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 900;
-  color: var(--bc-ink);
+.heart-title {
+  --panel-block-title-margin: 0 0 10px;
 }
 
 .heart-line {

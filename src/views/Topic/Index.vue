@@ -32,11 +32,16 @@
       <FarmChainPanel
         v-else-if="key === 'farm'"
         :drawer-farmer="drawerFarmer"
+        :member-list-open="memberListOpen"
+        :member-active-id="memberActiveId"
         @toggle-layer="onPanelLayer"
         @farmer-close="closeFarmerDrawer"
         @pond-locate="onPondLocate"
         @water-quality-locate="locate"
         @notify="toast"
+        @member-list-open="openMemberList"
+        @member-list-close="closeMemberList"
+        @member-select="onMemberSelect"
       />
       <ProcessChainPanel v-else-if="key === 'proc'" ref="procPanelRef" @company-select="onCompanySelect" />
       <SaleChainPanel v-else-if="key === 'sale'" />
@@ -116,6 +121,34 @@ const key = computed<ChainKey>(() => {
 watch(key, () => { disposalPoints.value = []; }, { flush: 'sync' });
 const town = ref('全市');
 const drawerFarmer = ref<FarmerRecord | null>(null);
+/** 右侧浮层：会员列表 ← 会员详情，二者互斥；关闭详情时可回到列表 */
+const memberListOpen = ref(false);
+const memberActiveId = ref('');
+const memberListReturn = ref(false);
+
+function resetMemberPanels() {
+  memberListOpen.value = false;
+  memberActiveId.value = '';
+  memberListReturn.value = false;
+}
+
+function openMemberList() {
+  drawerFarmer.value = null;
+  memberListReturn.value = false;
+  memberListOpen.value = true;
+}
+
+function closeMemberList() {
+  resetMemberPanels();
+}
+
+/** 列表选中会员：切换到详情，返回时恢复列表与选中行 */
+function onMemberSelect(farmer: FarmerRecord) {
+  memberActiveId.value = farmer.id;
+  memberListReturn.value = true;
+  memberListOpen.value = false;
+  drawerFarmer.value = farmer;
+}
 
 function fit() {
   const el = stageRef.value;
@@ -142,6 +175,7 @@ function resetMap() {
   mapRef.value?.clearPopup();
   chain.resetOverlayLayers();
   drawerFarmer.value = null;
+  resetMemberPanels();
   town.value = '全市';
   toast('已复位：仙桃市全域视图');
 }
@@ -202,11 +236,18 @@ function onCompanySelect(company: ProcessCompany, index: number) {
 
 function onFarmerOpen(farmer: FarmerRecord) {
   drawerFarmer.value = farmer;
+  memberListOpen.value = false;
+  memberListReturn.value = false;
 }
 
 function closeFarmerDrawer() {
   drawerFarmer.value = null;
   mapRef.value?.clearSelection();
+  // 从列表进入的详情，关闭后回到列表（保留选中行）
+  if (memberListReturn.value) {
+    memberListReturn.value = false;
+    memberListOpen.value = true;
+  }
 }
 
 function onPondLocate(pond: FarmerPondRef) {
@@ -261,6 +302,7 @@ watch(
   async () => {
     chain.setActive(key.value);
     drawerFarmer.value = null;
+    resetMemberPanels();
     mapRef.value?.clearSelection();
     await nextTick();
     const body = panelRef.value?.querySelector('.cp-body') as HTMLElement | null;

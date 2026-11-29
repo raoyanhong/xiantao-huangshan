@@ -35,6 +35,8 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'toggle-layer': [key: FarmLayerKey, label: string]
+  /** 点击「养殖会员」统计：打开右侧会员列表面板 */
+  'member-list': []
 }>()
 
 /** 指标图标：健康养殖原型提供的 40×40 蓝色切图 */
@@ -50,6 +52,11 @@ function isToggleable(item: FarmKpi) {
 }
 
 function onClick(item: FarmKpi) {
+  // 「养殖会员」是会员列表入口，不再承担图层开关
+  if (item.layerKey === 'farmer') {
+    emit('member-list')
+    return
+  }
   if (!isToggleable(item)) return
   emit('toggle-layer', item.layerKey, item.label)
 }
@@ -57,8 +64,21 @@ function onClick(item: FarmKpi) {
 /** 悬停提示用当前数据值，避免写死原型演示数字 */
 function layerTitle(item: FarmKpi) {
   const value = `${item.value}${item.unit || ''}`
+  if (item.layerKey === 'farmer') return `查看养殖会员列表：${value}`
   return isToggleable(item)
     ? `叠加：${value} ${item.label}图层（再次点击收起）`
     : `${value} ${item.label}`
 }
 </script>
+
+<style scoped>
+/* 会员统计是可点击入口，给一点 hover 反馈（其余 KPI 仍按原样式） */
+.cp-kpi[data-farm-toggle='farmer'] {
+  cursor: pointer;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.cp-kpi[data-farm-toggle='farmer']:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px #2b7cc42e, inset 0 -2px 0 #bfe6ffcc;
+}
+</style>

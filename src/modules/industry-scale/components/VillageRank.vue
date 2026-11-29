@@ -1,7 +1,8 @@
 <template>
-  <div class="rank-title">
-    <span>{{ dimension }} TOP10 户数</span><em>{{ subtitle }}</em>
-  </div>
+  <BlockTitle class="village-rank-title">
+    {{ dimension }} TOP10 户数
+    <template #action><em>{{ subtitle }}</em></template>
+  </BlockTitle>
   <div class="village-rank">
     <div v-for="(row, index) in items.slice(0, 10)" :key="row.village" class="vr">
       <span class="no">{{ index + 1 }}</span>
@@ -14,6 +15,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import type { VillageRankItem } from '../types'
 
 const props = defineProps<{
@@ -29,3 +31,24 @@ function barWidth(households: number) {
   return `${((households / max) * 100).toFixed(1)}%`
 }
 </script>
+
+<style scoped>
+.village-rank-title {
+  --panel-block-title-margin: 6px 0 4px;
+}
+.village-rank-title em {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-style: normal;
+  font-weight: 400;
+  color: var(--gray);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
+
+<style>
+body.dark .village-rank-title em {
+  color: #8fbee4;
+}
+</style>

@@ -14,7 +14,7 @@
             <b class="seed-kpi-val">{{ kpi.value }}<small>{{ kpi.unit }}</small></b>
           </div>
         </div>
-        <h3 class="seed-sec">繁育主力方阵</h3>
+        <BlockTitle title="繁育主力方阵" />
         <SubjectTable :subjects="data.subjects" :active="activeIndex" @select="onSelect" />
       </template>
       <div v-else-if="error" class="cp-note">{{ error }}</div>
@@ -83,7 +83,7 @@
         </div>
       </div>
 
-      <h3 class="seed-sec">企业介绍</h3>
+      <BlockTitle title="企业介绍" />
       <p class="seed-intro">{{ selected.desc }}</p>
     </template>
     <div v-else-if="error" class="cp-note">{{ error }}</div>
@@ -93,6 +93,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
+import BlockTitle from '@/components/panel/BlockTitle.vue'
 import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import { env } from '@/config/env'
 import { companyCameras } from './company-cameras'
@@ -211,7 +212,6 @@ defineExpose({ selectBySubject })
 <style scoped lang="scss">
 /* 设计稿令牌：文字统一 #164387，数字按语义取蓝 / 橙 / 绿 / 红 */
 .seed-kpis,
-.seed-sec,
 .seed-firm,
 .seed-stats,
 .seed-rate,
@@ -264,23 +264,6 @@ defineExpose({ selectBySubject })
   font-size: 18px;
   font-weight: 700;
   color: var(--ink);
-}
-.seed-sec {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin: 2px 0 0;
-  font-size: 18px;
-  line-height: 22px;
-  font-weight: 800;
-  color: var(--ink);
-}
-.seed-sec::before {
-  content: '';
-  width: 4px;
-  height: 18px;
-  border-radius: 2px;
-  background: var(--blue);
 }
 .seed-firm {
   display: flex;
@@ -449,7 +432,6 @@ defineExpose({ selectBySubject })
 <!-- 暗色：限定在种苗繁育面板内，避免影响其他专题 -->
 <style>
 body.dark #chain-panel-left .seed-kpi-label,
-body.dark #chain-panel-left .seed-sec,
 body.dark #chain-panel .seed-firm b,
 body.dark #chain-panel .seed-info span,
 body.dark #chain-panel .seed-info b,
@@ -471,8 +453,7 @@ body.dark #chain-panel-left .seed-kpi {
   border-color: #1B5A93;
   background: linear-gradient(#0B2E57dd, #082646cc);
 }
-body.dark #chain-panel .seed-firm-bar,
-body.dark #chain-panel-left .seed-sec::before {
+body.dark #chain-panel .seed-firm-bar {
   background: #4FC3F7;
 }
 body.dark #chain-panel .seed-intro {

@@ -29,7 +29,6 @@
 
     <FarmDetailDrawer
       v-if="drawerFarmer"
-      mode="farmer"
       :farmer="drawerFarmer"
       @close="closeFarmerDrawer"
       @pond-locate="onPondLocate"
