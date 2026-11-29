@@ -47,7 +47,7 @@ function buildQuery(query?: HsQuery): string {
   return text ? `?${text}` : '';
 }
 
-async function hsGet<T>(path: string, query?: HsQuery): Promise<T> {
+export async function hsGet<T>(path: string, query?: HsQuery): Promise<T> {
   const url = endpoint(`${path}${buildQuery(query)}`);
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), TIMEOUT);
@@ -622,17 +622,95 @@ export function getSalesByFarmer(query?: HsQuery): Promise<PageResult<HsSale>> {
 /* 溯源：质检 / 合格证 / 养殖记录                                       */
 /* ------------------------------------------------------------------ */
 
-/** 质检主表行（溯源「入市检测 / 塘口检测」页签） */
+/** 质检主表行（塘口普检 / 入市批批检列表、详情及溯源页签） */
 export interface HsDetectionReport {
   id: number;
   number?: string | null;
   entrust?: string | null;
   person?: string | null;
-  detItem?: string | null;
+  phone?: string | null;
+  address?: string | null;
+  pondLocationName?: string | null;
+  detOrg?: string | null;
   detDate?: string | null;
-  conclusion?: string | null;
+  samCategory?: string | null;
   samNumber?: string | null;
+  detItem?: string | null;
+  ret?: string | null;
+  conclusion?: string | null;
+  inspector?: string | null;
+  type?: number | null;
+  attUrl?: string | null;
   checkKind?: string | null;
+}
+
+/** 质检报告子项明细（药残分项） */
+export interface HsDetectionReportItem {
+  id?: number;
+  reportId?: number;
+  itemName?: string | null;
+  detItem?: string | null;
+  detValue?: string | null;
+  limitValue?: string | null;
+  ret?: string | null;
+  conclusion?: string | null;
+  unit?: string | null;
+  method?: string | null;
+  [key: string]: unknown;
+}
+
+/** 质量安全统计面板：按日趋势点 */
+export interface DetectionTrendPoint {
+  date: string;
+  label: string;
+  reportCount: number;
+  passCount: number;
+  failCount: number;
+}
+
+/** 质量安全统计面板：单板块 KPI + 趋势折线 */
+export type DetectionRangeType = 'week' | 'quarter' | 'year';
+
+export interface DetectionPanelStats {
+  checkKind: string;
+  title: string;
+  dateFrom?: string | null;
+  dateTo?: string | null;
+  reportCount: number;
+  passCount: number;
+  failCount: number;
+  passRate: number;
+  failRate: number;
+  trend: DetectionTrendPoint[];
+}
+
+/** 三板块首屏聚合统计响应 */
+export interface DetectionPanelsResponse {
+  pond: DetectionPanelStats;
+  market: DetectionPanelStats;
+  marketQuickCheck: DetectionPanelStats;
+}
+
+/** 市场抽查（市场监管局快检）行 */
+export interface HsMarketQuickCheck {
+  id: number;
+  city?: string | null;
+  district?: string | null;
+  detOrg?: string | null;
+  inspectedUnit?: string | null;
+  sampleCategory?: string | null;
+  sampleName?: string | null;
+  supplierName?: string | null;
+  sampleOrigin?: string | null;
+  detDate?: string | null;
+  inspector?: string | null;
+  detItem?: string | null;
+  detValue?: string | null;
+  limitValue?: string | null;
+  detResult?: string | null;
+  isQuickCar?: string | null;
+  isHandled?: string | null;
+  handleInfo?: string | null;
 }
 
 /** 溯源质检 hs_trace_qc 行（入市检测的补充口径） */
@@ -690,4 +768,121 @@ export function getFarmingRecordsByFarmer(
   query?: HsQuery,
 ): Promise<PageResult<HsFarmingFeed>> {
   return hsGet<PageResult<HsFarmingFeed>>(`/farming-records/${kind}/by-farmer`, query);
+}
+
+/* ------------------------------------------------------------------ */
+/* 质量安全检测专题：塘口普检 / 入市批批检 / 市场抽查                   */
+/* ------------------------------------------------------------------ */
+
+/** 三板块首屏聚合统计（塘口普检 + 入市批批检 + 市场抽查） */
+export function getDetectionPanelsStats(query?: {
+  rangeType?: DetectionRangeType;
+  days?: number;
+  anchor?: 'latest' | 'today';
+  dateFrom?: string;
+  dateTo?: string;
+}): Promise<DetectionPanelsResponse> {
+  return hsGet<DetectionPanelsResponse>('/detection-reports/stats/panels', query);
+}
+
+/** 单板块统计面板：checkKind = pond（塘口普检）| market（入市批批检） */
+export function getDetectionPanelStats(query: {
+  checkKind: 'pond' | 'market';
+  rangeType?: DetectionRangeType;
+  days?: number;
+  anchor?: 'latest' | 'today';
+  detDateFrom?: string;
+  detDateTo?: string;
+  keyword?: string;
+  district?: string;
+  detItem?: string;
+}): Promise<DetectionPanelStats> {
+  return hsGet<DetectionPanelStats>('/detection-reports/stats/panel', query);
+}
+
+/** 塘口普检 / 入市批批检「更多>」关键字分页列表 */
+export function getDetectionReports(query?: {
+  checkKind?: 'pond' | 'market';
+  keyword?: string;
+  conclusion?: string;
+  detItem?: string;
+  district?: string;
+  detDateFrom?: string;
+  detDateTo?: string;
+  days?: number;
+  anchor?: 'latest' | 'today';
+  page?: number;
+  pageSize?: number;
+}): Promise<PageResult<HsDetectionReport>> {
+  return hsGet<PageResult<HsDetectionReport>>('/detection-reports', query);
+}
+
+/** 塘口普检 / 入市批批检单条详情 */
+export function getDetectionReport(id: number): Promise<HsDetectionReport> {
+  return hsGet<HsDetectionReport>(`/detection-reports/${encodeURIComponent(String(id))}`);
+}
+
+/** 塘口普检 / 入市批批检检测子项明细（药残分项） */
+export function getDetectionReportItems(
+  id: number,
+  query?: { page?: number; pageSize?: number },
+): Promise<PageResult<HsDetectionReportItem>> {
+  return hsGet<PageResult<HsDetectionReportItem>>(
+    `/detection-reports/${encodeURIComponent(String(id))}/items`,
+    query,
+  );
+}
+
+/** 市场抽查单板块统计面板（后端自动过滤无效供货商） */
+export function getMarketQuickCheckPanelStats(query?: {
+  rangeType?: DetectionRangeType;
+  days?: number;
+  anchor?: 'latest' | 'today';
+  dateFrom?: string;
+  dateTo?: string;
+  keyword?: string;
+  district?: string;
+  detOrg?: string;
+  detItem?: string;
+}): Promise<DetectionPanelStats> {
+  return hsGet<DetectionPanelStats>('/market-quick-checks/stats/panel', query);
+}
+
+/** 市场抽查「更多>」关键字分页列表（默认 validSupplierOnly=true） */
+export function getMarketQuickChecks(query?: {
+  keyword?: string;
+  district?: string;
+  detOrg?: string;
+  detItem?: string;
+  detResult?: string;
+  supplierName?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  days?: number;
+  anchor?: 'latest' | 'today';
+  validSupplierOnly?: boolean;
+  page?: number;
+  pageSize?: number;
+}): Promise<PageResult<HsMarketQuickCheck>> {
+  return hsGet<PageResult<HsMarketQuickCheck>>('/market-quick-checks', query);
+}
+
+/** 市场抽查单条详情 */
+export function getMarketQuickCheck(id: number): Promise<HsMarketQuickCheck> {
+  return hsGet<HsMarketQuickCheck>(`/market-quick-checks/${encodeURIComponent(String(id))}`);
+}
+
+/** 市场抽查筛选项：区县 / 市场监管所列表 */
+export function getMarketQuickCheckDistricts(): Promise<string[]> {
+  return hsGet<string[]>('/market-quick-checks/districts');
+}
+
+/** 市场抽查筛选项：检测项目列表 */
+export function getMarketQuickCheckDetItems(): Promise<string[]> {
+  return hsGet<string[]>('/market-quick-checks/det-items');
+}
+
+/** 市场抽查筛选项：检测结果列表 */
+export function getMarketQuickCheckDetResults(): Promise<string[]> {
+  return hsGet<string[]>('/market-quick-checks/det-results');
 }

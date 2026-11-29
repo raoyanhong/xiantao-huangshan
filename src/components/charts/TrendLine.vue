@@ -32,6 +32,8 @@ const props = withDefaults(defineProps<{
   zeroAtMin?: boolean
   /** 坐标轴与图例字号 */
   axisFontSize?: number
+  /** 按绘图区宽度和文字长度自动间隔显示横轴标签 */
+  autoSpaceLabels?: boolean
   /** 图例在顶部还是底部 */
   legendPosition?: 'top' | 'bottom'
 }>(), {
@@ -110,7 +112,13 @@ const option = computed<EChartsOption>(() => {
       data: props.labels,
       axisLine: { lineStyle: { color: '#B7D4F0', opacity: 0.9 } },
       axisTick: { show: false },
-      axisLabel: { fontSize: props.axisFontSize, color: '#4A6890', margin: 8, interval: 0 },
+      axisLabel: {
+        fontSize: props.axisFontSize,
+        color: '#4A6890',
+        margin: 8,
+        interval: props.autoSpaceLabels ? 'auto' : 0,
+        hideOverlap: props.autoSpaceLabels,
+      },
     },
     yAxis: {
       type: 'value',

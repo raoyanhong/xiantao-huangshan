@@ -23,15 +23,26 @@
 
   <div class="cp-topic-side">
     <PanelShell
-      v-for="item in viewData.inspections"
-      :key="item.title"
+      v-for="item in inspections"
+      :key="item.dialog"
       class="cp-topic-panel cp-ratio"
       style="--panel-ratio: 310"
       :title="item.title"
       body-class="cp-body cp-safetybody"
     >
       <template #header-extra>
-        <span class="cp-topic-pill">近7天 <i class="cp-caret" /></span>
+        <label class="cp-topic-pill is-select" :class="{ 'is-loading': panelLoading[item.dialog] }">
+          <select
+            :value="panelRanges[item.dialog]"
+            :aria-label="`${item.title}时间范围`"
+            @change="onRangeChange(item.dialog, $event)"
+          >
+            <option v-for="opt in INSPECTION_RANGE_OPTIONS" :key="opt.value" :value="opt.value">
+              {{ opt.label }}
+            </option>
+          </select>
+          <i class="cp-caret" />
+        </label>
         <button class="cp-topic-more" type="button" @click="openDialog(item.dialog)">更多&gt;</button>
       </template>
       <div class="cp-topic-body">
@@ -58,7 +69,7 @@ import { computed, onMounted, ref } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import '@/styles/topic-panel.css'
-import { useSafetyChain } from './useSafetyChain'
+import { INSPECTION_RANGE_OPTIONS, useSafetyChain, type InspectionKind } from './useSafetyChain'
 import { SAFETY_KPI_ICONS } from './assets'
 import { SAFETY_FIGMA_DATA } from './figmaData'
 import type { InspectionOverview } from './types'
@@ -70,9 +81,24 @@ import MarketRecordsDialog from './components/MarketRecordsDialog.vue'
 import BatchRecordsDialog from './components/BatchRecordsDialog.vue'
 import DisposalEventDialog from './components/DisposalEventDialog.vue'
 
-/** 保留真实接口与明细弹窗数据口子；面板展示以 Figma 终稿静态数据为主 */
-const { data: apiData, detectionRecords } = useSafetyChain()
+/** 右侧检测面板使用实时统计，本地快照用于明细兜底。 */
+const {
+  data: apiData,
+  detectionRecords,
+  inspections,
+  panelRanges,
+  panelLoading,
+  changePanelRange,
+} = useSafetyChain()
 const viewData = computed(() => SAFETY_FIGMA_DATA)
+
+function onRangeChange(kind: InspectionKind, event: Event) {
+  const select = event.target as HTMLSelectElement
+  const option = INSPECTION_RANGE_OPTIONS.find(option => option.value === select.value)
+  // 等统计数据返回后再更新下拉值，确保它与当前图表一致。
+  select.value = panelRanges[kind]
+  if (option) void changePanelRange(kind, option.value)
+}
 
 const mounted = ref(false)
 onMounted(() => {
