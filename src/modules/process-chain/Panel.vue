@@ -5,7 +5,6 @@
         id="chain-panel-left"
         class="cp-proc-left"
         title="精深加工"
-        sub="加 · 加工流通"
         body-class="cp-body cp-procbody"
       >
         <template v-if="data">
@@ -48,9 +47,13 @@
     id="chain-panel-right"
     class="cp-proc-right"
     title="企业详情"
-    sub="加 · 加工流通"
     body-class="cp-body cp-procbody cp-procbody-detail"
   >
+    <template v-if="hasWorkshopWarning" #header-extra>
+      <button class="proc-warning-button" type="button" aria-haspopup="dialog" @click="warningOpen = true">
+        预警
+      </button>
+    </template>
     <template v-if="data && selected">
       <div class="seed-firm">
         <i class="seed-firm-bar" aria-hidden="true"></i>
@@ -93,6 +96,8 @@
     </template>
     <div v-else-if="error" class="cp-note">{{ error }}</div>
   </PanelShell>
+
+  <WorkshopWarningDialog v-if="hasWorkshopWarning" v-model="warningOpen" />
 </template>
 
 <script setup lang="ts">
@@ -114,6 +119,7 @@ import EnterpriseVideoWall from './components/EnterpriseVideoWall.vue'
 import ProductCarousel from './components/ProductCarousel.vue'
 import RegionPie from './components/RegionPie.vue'
 import AdminWarningList from './components/AdminWarningList.vue'
+import WorkshopWarningDialog from './components/WorkshopWarningDialog.vue'
 
 const emit = defineEmits<{
   'company-select': [company: ProcessCompany, index: number]
@@ -125,6 +131,12 @@ const { items: warningItems, error: warningError } = useAdminWarning()
 /** 默认选中列表第一家，进入专题即展示详情 */
 const activeIndex = ref(0)
 const selected = computed<ProcessCompany | null>(() => data.value?.companies[activeIndex.value] ?? null)
+// 图三的监控事件对应允泰坊，按企业编号限定按钮与事件的归属。
+const hasWorkshopWarning = computed(() => selected.value?.id === 'XT-JG-2026-001')
+const warningOpen = ref(false)
+watch(hasWorkshopWarning, available => {
+  if (!available) warningOpen.value = false
+})
 const photo = computed(() => (selected.value ? COMPANY_PHOTOS[selected.value.id] ?? '' : ''))
 /** 企业视频：仅登记过的企业挂源，其余保持空播放器 */
 const videoSrc = computed(() => {
@@ -228,6 +240,24 @@ function selectByCompany(company: ProcessCompany) {
 
 defineExpose({ selectByCompany })
 </script>
+
+<style scoped>
+.proc-warning-button {
+  width: 80px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: url('@/assets/image/topic/process/warning/panel-button.svg') center no-repeat;
+  color: #eaf6ff;
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.proc-warning-button:hover {
+  filter: brightness(1.1);
+}
+</style>
 
 <style scoped>
 /* 左侧双面板容器：上「精深加工」下「行政预警」，整体定位沿用公共左栏规则 */
