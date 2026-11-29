@@ -1,0 +1,1077 @@
+{
+  "kpis": [
+    {
+      "value": "1,534",
+      "unit": "户",
+      "label": "养殖会员",
+      "layerKey": "farmer"
+    },
+    {
+      "value": "4.30",
+      "unit": "万亩",
+      "label": "养殖面积",
+      "layerKey": "area"
+    },
+    {
+      "value": "96",
+      "unit": "个",
+      "label": "监测塘口",
+      "layerKey": "pond"
+    },
+    {
+      "value": "74.6",
+      "unit": "万口",
+      "label": "养殖网箱",
+      "layerKey": "box"
+    }
+  ],
+  "waterQuality": {
+    "updatedAt": "2026-11-16 13:31",
+    "thresholds": {
+      "phMin": 6.5,
+      "phMax": 8.5,
+      "dissolvedOxygenMin": 3,
+      "waterTemperatureMin": 18,
+      "waterTemperatureMax": 28,
+      "ammoniaNitrogenMax": 0.5
+    },
+    "ponds": [
+      {
+        "id": "TK-0085",
+        "ph": 7.43,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 27.2,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-07-02 17:12",
+        "samples": 32,
+        "passRate": 100.0
+      },
+      {
+        "id": "TK-0086",
+        "ph": 7.46,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 17,
+        "passRate": 100.0
+      },
+      {
+        "id": "TK-0092",
+        "ph": 7.23,
+        "dissolvedOxygen": 6.7,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 17,
+        "passRate": 100.0
+      },
+      {
+        "id": "TK-0087",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 23.7,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 21,
+        "passRate": 81.0
+      },
+      {
+        "id": "TK-0090",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 23.3,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 20,
+        "passRate": 80.0
+      },
+      {
+        "id": "TK-0008",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 112,
+        "passRate": 79.5
+      },
+      {
+        "id": "TK-0088",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 23.7,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 19,
+        "passRate": 78.9
+      },
+      {
+        "id": "TK-0003",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.5,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 126,
+        "passRate": 78.6
+      },
+      {
+        "id": "TK-0010",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.1,
+        "waterTemperature": 26.6,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 99,
+        "passRate": 77.8
+      },
+      {
+        "id": "TK-0006",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.3,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 111,
+        "passRate": 75.7
+      },
+      {
+        "id": "TK-0005",
+        "ph": 7.43,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 31.2,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-07-08 16:29",
+        "samples": 118,
+        "passRate": 73.7
+      },
+      {
+        "id": "TK-0091",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 19,
+        "passRate": 73.7
+      },
+      {
+        "id": "TK-0015",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.2,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 98,
+        "passRate": 72.4
+      },
+      {
+        "id": "TK-0007",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 90,
+        "passRate": 72.2
+      },
+      {
+        "id": "TK-0009",
+        "ph": 7.13,
+        "dissolvedOxygen": 6.5,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-04-23 16:45",
+        "samples": 102,
+        "passRate": 71.6
+      },
+      {
+        "id": "TK-0011",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 89,
+        "passRate": 70.8
+      },
+      {
+        "id": "TK-0021",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 27.5,
+        "ammoniaNitrogen": 0.18,
+        "sampledAt": "2025-04-14 16:13",
+        "samples": 70,
+        "passRate": 70.0
+      },
+      {
+        "id": "TK-0017",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 83,
+        "passRate": 69.9
+      },
+      {
+        "id": "TK-0012",
+        "ph": 7.52,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.5,
+        "ammoniaNitrogen": 0.18,
+        "sampledAt": "2025-04-14 16:13",
+        "samples": 57,
+        "passRate": 64.9
+      },
+      {
+        "id": "TK-0016",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 88,
+        "passRate": 63.6
+      },
+      {
+        "id": "TK-0019",
+        "ph": 7.53,
+        "dissolvedOxygen": 5.4,
+        "waterTemperature": 27.6,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-04-14 16:13",
+        "samples": 79,
+        "passRate": 62.0
+      },
+      {
+        "id": "TK-0013",
+        "ph": 7.25,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-14 16:13",
+        "samples": 55,
+        "passRate": 61.8
+      },
+      {
+        "id": "TK-0081",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 43,
+        "passRate": 60.5
+      },
+      {
+        "id": "TK-0018",
+        "ph": 7.53,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.6,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-14 16:13",
+        "samples": 75,
+        "passRate": 60.0
+      },
+      {
+        "id": "TK-0082",
+        "ph": 7.43,
+        "dissolvedOxygen": 5.3,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-23 16:45",
+        "samples": 39,
+        "passRate": 59.0
+      },
+      {
+        "id": "TK-0084",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 26.7,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 38,
+        "passRate": 52.6
+      },
+      {
+        "id": "TK-0083",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 40,
+        "passRate": 52.5
+      },
+      {
+        "id": "TK-0055",
+        "ph": 7.42,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 27.6,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-09-21 16:35",
+        "samples": 83,
+        "passRate": 51.8
+      },
+      {
+        "id": "TK-0194",
+        "ph": 7.8,
+        "dissolvedOxygen": 6.3,
+        "waterTemperature": 25.0,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-06-09 11:41",
+        "samples": 2,
+        "passRate": 50.0
+      },
+      {
+        "id": "TK-0025",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-15 16:09",
+        "samples": 27,
+        "passRate": 48.1
+      },
+      {
+        "id": "TK-0052",
+        "ph": 7.36,
+        "dissolvedOxygen": 6.5,
+        "waterTemperature": 27.3,
+        "ammoniaNitrogen": 0.14,
+        "sampledAt": "2026-07-08 17:17",
+        "samples": 428,
+        "passRate": 41.6
+      },
+      {
+        "id": "TK-0054",
+        "ph": 7.52,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.14,
+        "sampledAt": "2026-07-08 17:17",
+        "samples": 387,
+        "passRate": 41.6
+      },
+      {
+        "id": "TK-0053",
+        "ph": 7.32,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 27.3,
+        "ammoniaNitrogen": 0.13,
+        "sampledAt": "2026-07-08 17:17",
+        "samples": 427,
+        "passRate": 39.3
+      },
+      {
+        "id": "TK-0023",
+        "ph": 7.25,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.5,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-15 16:09",
+        "samples": 29,
+        "passRate": 34.5
+      },
+      {
+        "id": "TK-0024",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 27.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-15 16:09",
+        "samples": 29,
+        "passRate": 34.5
+      },
+      {
+        "id": "TK-0051",
+        "ph": 7.25,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 22.1,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 18,
+        "passRate": 33.3
+      },
+      {
+        "id": "TK-0062",
+        "ph": 7.54,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 22.3,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 18,
+        "passRate": 33.3
+      },
+      {
+        "id": "TK-0063",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 22.4,
+        "ammoniaNitrogen": 0.19,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 18,
+        "passRate": 33.3
+      },
+      {
+        "id": "TK-0102",
+        "ph": 7.32,
+        "dissolvedOxygen": 5.3,
+        "waterTemperature": 28.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-04-03 16:32",
+        "samples": 3,
+        "passRate": 33.3
+      },
+      {
+        "id": "TK-0064",
+        "ph": 7.43,
+        "dissolvedOxygen": 5.2,
+        "waterTemperature": 22.1,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 19,
+        "passRate": 31.6
+      },
+      {
+        "id": "TK-0056",
+        "ph": 5.44,
+        "dissolvedOxygen": 18.9,
+        "waterTemperature": 17.5,
+        "ammoniaNitrogen": 0.1,
+        "sampledAt": "2026-11-16 11:41",
+        "samples": 3307,
+        "passRate": 28.3
+      },
+      {
+        "id": "TK-0041",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 60,
+        "passRate": 26.7
+      },
+      {
+        "id": "TK-0049",
+        "ph": 7.52,
+        "dissolvedOxygen": 5.4,
+        "waterTemperature": 15.3,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-14 12:40",
+        "samples": 19,
+        "passRate": 26.3
+      },
+      {
+        "id": "TK-0043",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 57,
+        "passRate": 26.3
+      },
+      {
+        "id": "TK-0027",
+        "ph": 7.65,
+        "dissolvedOxygen": 6.7,
+        "waterTemperature": 28.9,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-18 16:20",
+        "samples": 23,
+        "passRate": 26.1
+      },
+      {
+        "id": "TK-0026",
+        "ph": 7.54,
+        "dissolvedOxygen": 6.6,
+        "waterTemperature": 28.7,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-18 16:20",
+        "samples": 24,
+        "passRate": 25.0
+      },
+      {
+        "id": "TK-0050",
+        "ph": 7.53,
+        "dissolvedOxygen": 6.3,
+        "waterTemperature": 22.1,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 20,
+        "passRate": 25.0
+      },
+      {
+        "id": "TK-0080",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 23.5,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 70,
+        "passRate": 24.3
+      },
+      {
+        "id": "TK-0028",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.7,
+        "waterTemperature": 28.7,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-18 16:20",
+        "samples": 21,
+        "passRate": 23.8
+      },
+      {
+        "id": "TK-0058",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.14,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 69,
+        "passRate": 23.2
+      },
+      {
+        "id": "TK-0079",
+        "ph": 7.6,
+        "dissolvedOxygen": 16.5,
+        "waterTemperature": 17.9,
+        "ammoniaNitrogen": 0.1,
+        "sampledAt": "2026-10-22 22:56",
+        "samples": 2894,
+        "passRate": 23.2
+      },
+      {
+        "id": "TK-0061",
+        "ph": 7.43,
+        "dissolvedOxygen": 5.4,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.18,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 75,
+        "passRate": 21.3
+      },
+      {
+        "id": "TK-0044",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.3,
+        "waterTemperature": 26.7,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 54,
+        "passRate": 20.4
+      },
+      {
+        "id": "TK-0042",
+        "ph": 7.34,
+        "dissolvedOxygen": 6.3,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.16,
+        "sampledAt": "2025-04-28 16:51",
+        "samples": 59,
+        "passRate": 18.6
+      },
+      {
+        "id": "TK-0057",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 23.4,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-05-05 16:11",
+        "samples": 109,
+        "passRate": 17.4
+      },
+      {
+        "id": "TK-0022",
+        "ph": 7.31,
+        "dissolvedOxygen": 0.6,
+        "waterTemperature": 23.1,
+        "ammoniaNitrogen": 0.5,
+        "sampledAt": "2026-11-16 12:10",
+        "samples": 3271,
+        "passRate": 15.1
+      },
+      {
+        "id": "TK-0020",
+        "ph": 7.08,
+        "dissolvedOxygen": 0.4,
+        "waterTemperature": 23.5,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2026-11-14 09:04",
+        "samples": 2801,
+        "passRate": 12.9
+      },
+      {
+        "id": "TK-0014",
+        "ph": 7.4,
+        "dissolvedOxygen": 1.4,
+        "waterTemperature": 25.7,
+        "ammoniaNitrogen": 0.0,
+        "sampledAt": "2026-10-09 19:26",
+        "samples": 3136,
+        "passRate": 11.4
+      },
+      {
+        "id": "TK-0059",
+        "ph": 7.42,
+        "dissolvedOxygen": 7.4,
+        "waterTemperature": 31.2,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-08-21 16:10",
+        "samples": 1194,
+        "passRate": 10.3
+      },
+      {
+        "id": "TK-0031",
+        "ph": 7.65,
+        "dissolvedOxygen": 6.7,
+        "waterTemperature": 13.1,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 31,
+        "passRate": 9.7
+      },
+      {
+        "id": "TK-0029",
+        "ph": 7.52,
+        "dissolvedOxygen": 6.8,
+        "waterTemperature": 26.4,
+        "ammoniaNitrogen": 0.15,
+        "sampledAt": "2025-05-12 17:09",
+        "samples": 37,
+        "passRate": 8.1
+      },
+      {
+        "id": "TK-0032",
+        "ph": 7.25,
+        "dissolvedOxygen": 7.4,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 26,
+        "passRate": 7.7
+      },
+      {
+        "id": "TK-0033",
+        "ph": 7.25,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 28,
+        "passRate": 7.1
+      },
+      {
+        "id": "TK-0047",
+        "ph": 7.53,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 13.3,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 28,
+        "passRate": 7.1
+      },
+      {
+        "id": "TK-0004",
+        "ph": 7.48,
+        "dissolvedOxygen": 0.9,
+        "waterTemperature": 28.1,
+        "ammoniaNitrogen": 0.0,
+        "sampledAt": "2026-10-09 21:57",
+        "samples": 3202,
+        "passRate": 6.7
+      },
+      {
+        "id": "TK-0039",
+        "ph": 7.35,
+        "dissolvedOxygen": 7.4,
+        "waterTemperature": 13.3,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 16,
+        "passRate": 6.2
+      },
+      {
+        "id": "TK-0037",
+        "ph": 7.55,
+        "dissolvedOxygen": 0.2,
+        "waterTemperature": 24.2,
+        "ammoniaNitrogen": 0.3,
+        "sampledAt": "2026-11-16 13:31",
+        "samples": 3231,
+        "passRate": 5.7
+      },
+      {
+        "id": "TK-0030",
+        "ph": 7.64,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.18,
+        "sampledAt": "2025-03-14 12:40",
+        "samples": 36,
+        "passRate": 5.6
+      },
+      {
+        "id": "TK-0040",
+        "ph": 7.36,
+        "dissolvedOxygen": 6.5,
+        "waterTemperature": 13.1,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 19,
+        "passRate": 5.3
+      },
+      {
+        "id": "TK-0038",
+        "ph": 7.26,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 13.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 22,
+        "passRate": 4.5
+      },
+      {
+        "id": "TK-0046",
+        "ph": 7.35,
+        "dissolvedOxygen": 5.4,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 26,
+        "passRate": 3.8
+      },
+      {
+        "id": "TK-0034",
+        "ph": 6.42,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 13.4,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 30,
+        "passRate": 3.3
+      },
+      {
+        "id": "TK-0035",
+        "ph": 7.25,
+        "dissolvedOxygen": 6.5,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 30,
+        "passRate": 3.3
+      },
+      {
+        "id": "TK-0036",
+        "ph": 7.35,
+        "dissolvedOxygen": 7.4,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 33,
+        "passRate": 3.0
+      },
+      {
+        "id": "TK-0060",
+        "ph": 7.53,
+        "dissolvedOxygen": 9.4,
+        "waterTemperature": 16.4,
+        "ammoniaNitrogen": 0.23,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 74,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0045",
+        "ph": 7.52,
+        "dissolvedOxygen": 6.2,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 24,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0048",
+        "ph": 7.42,
+        "dissolvedOxygen": 6.5,
+        "waterTemperature": 13.2,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 28,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0065",
+        "ph": 7.43,
+        "dissolvedOxygen": 6.4,
+        "waterTemperature": 13.1,
+        "ammoniaNitrogen": 0.19,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 26,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0066",
+        "ph": 7.54,
+        "dissolvedOxygen": 5.3,
+        "waterTemperature": 13.4,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-16 14:21",
+        "samples": 25,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0067",
+        "ph": 7.36,
+        "dissolvedOxygen": 11.5,
+        "waterTemperature": 16.2,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 48,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0068",
+        "ph": 7.43,
+        "dissolvedOxygen": 12.5,
+        "waterTemperature": 15.7,
+        "ammoniaNitrogen": 0.19,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 45,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0072",
+        "ph": 7.46,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 15.8,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 45,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0073",
+        "ph": 7.34,
+        "dissolvedOxygen": 12.5,
+        "waterTemperature": 15.6,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 45,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0069",
+        "ph": 7.35,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 15.4,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 44,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0070",
+        "ph": 7.64,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 15.7,
+        "ammoniaNitrogen": 0.23,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 41,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0074",
+        "ph": 7.53,
+        "dissolvedOxygen": 12.5,
+        "waterTemperature": 15.7,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 47,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0075",
+        "ph": 7.54,
+        "dissolvedOxygen": 12.3,
+        "waterTemperature": 15.5,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 45,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0076",
+        "ph": 7.52,
+        "dissolvedOxygen": 12.5,
+        "waterTemperature": 15.7,
+        "ammoniaNitrogen": 0.21,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 46,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0077",
+        "ph": 7.52,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 15.4,
+        "ammoniaNitrogen": 0.2,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 43,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0071",
+        "ph": 7.42,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 15.6,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 46,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0078",
+        "ph": 7.52,
+        "dissolvedOxygen": 12.5,
+        "waterTemperature": 15.6,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-25 15:32",
+        "samples": 43,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0089",
+        "ph": 7.53,
+        "dissolvedOxygen": 12.4,
+        "waterTemperature": 11.7,
+        "ammoniaNitrogen": 0.22,
+        "sampledAt": "2025-03-12 16:04",
+        "samples": 26,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0093",
+        "ph": 7.42,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 28.1,
+        "ammoniaNitrogen": 0.18,
+        "sampledAt": "2025-07-03 16:43",
+        "samples": 1,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0094",
+        "ph": 7.43,
+        "dissolvedOxygen": 7.5,
+        "waterTemperature": 28.2,
+        "ammoniaNitrogen": 0.17,
+        "sampledAt": "2025-07-03 16:43",
+        "samples": 1,
+        "passRate": 0.0
+      },
+      {
+        "id": "TK-0096",
+        "ph": null,
+        "dissolvedOxygen": null,
+        "waterTemperature": null,
+        "ammoniaNitrogen": null,
+        "sampledAt": "",
+        "samples": 0,
+        "passRate": null
+      },
+      {
+        "id": "TK-0177",
+        "ph": null,
+        "dissolvedOxygen": null,
+        "waterTemperature": null,
+        "ammoniaNitrogen": null,
+        "sampledAt": "",
+        "samples": 0,
+        "passRate": null
+      }
+    ]
+  },
+  "weather": {
+    "location": "仙桃市 · 张沟镇养殖区",
+    "latitude": 30.3615,
+    "longitude": 113.4539,
+    "source": "Open-Meteo 开放气象接口（免密钥）",
+    "live": false,
+    "current": {
+      "time": "2026-11-13T14:45",
+      "temperature": 14.7,
+      "apparentTemperature": 14.8,
+      "humidity": 91,
+      "precipitation": 0.1,
+      "weatherCode": 51,
+      "pressure": 1014.9,
+      "windSpeed": 6,
+      "windDirection": 183
+    },
+    "daily": [
+      {
+        "date": "2026-11-13",
+        "weatherCode": 55,
+        "tempMax": 14.7,
+        "tempMin": 10.8,
+        "precipitationProbability": 98,
+        "windMax": 6.6
+      },
+      {
+        "date": "2026-11-14",
+        "weatherCode": 51,
+        "tempMax": 18.2,
+        "tempMin": 12.5,
+        "precipitationProbability": 35,
+        "windMax": 6.1
+      },
+      {
+        "date": "2026-11-15",
+        "weatherCode": 3,
+        "tempMax": 20.9,
+        "tempMin": 12.5,
+        "precipitationProbability": 0,
+        "windMax": 11.2
+      },
+      {
+        "date": "2026-11-16",
+        "weatherCode": 80,
+        "tempMax": 19.9,
+        "tempMin": 13.8,
+        "precipitationProbability": 96,
+        "windMax": 18.1
+      },
+      {
+        "date": "2026-11-17",
+        "weatherCode": 80,
+        "tempMax": 14.3,
+        "tempMin": 10.5,
+        "precipitationProbability": 98,
+        "windMax": 19.7
+      },
+      {
+        "date": "2026-11-18",
+        "weatherCode": 2,
+        "tempMax": 14.7,
+        "tempMin": 4.4,
+        "precipitationProbability": 3,
+        "windMax": 20.5
+      },
+      {
+        "date": "2026-11-19",
+        "weatherCode": 3,
+        "tempMax": 12.3,
+        "tempMin": 4.4,
+        "precipitationProbability": 0,
+        "windMax": 7.9
+      }
+    ]
+  }
+}

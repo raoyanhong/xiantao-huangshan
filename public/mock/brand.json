@@ -1,0 +1,114 @@
+{
+  "brandValue": {
+    "value": "306.51",
+    "unit": "亿元",
+    "badge": "中国黄鳝之都"
+  },
+  "honors": [
+    {
+      "badge": "TOP100",
+      "text": "2024 中国地理标志农产品（水产）区域公用品牌"
+    },
+    {
+      "badge": "金奖",
+      "text": "2025 水产地理标志区域公用品牌博览会金奖"
+    }
+  ],
+  "highlights": [
+    {
+      "value": "20",
+      "unit": "多座城市",
+      "label": "全国品牌推广城市",
+      "k": "品牌推广遍布"
+    },
+    {
+      "value": "12",
+      "unit": "场",
+      "label": "参加全国性展会",
+      "k": "参加全国性展会"
+    },
+    {
+      "value": "2026",
+      "label": "亮相联合国新春活动",
+      "text": "亮相 2026 年联合国新春活动"
+    },
+    {
+      "value": "30",
+      "unit": "余个",
+      "label": "合作渠道",
+      "k": "合作渠道"
+    }
+  ],
+  "channels": [
+    {
+      "key": "bestore",
+      "name": "良品铺子",
+      "image": "/mock/brand/bestore.png"
+    },
+    {
+      "key": "yonghui",
+      "name": "永辉超市",
+      "image": "/mock/brand/yonghui.png"
+    },
+    {
+      "key": "sams",
+      "name": "山姆会员商店",
+      "image": "/mock/brand/sams.png"
+    },
+    {
+      "key": "hema",
+      "name": "盒马鲜生",
+      "image": "/mock/brand/hema.png"
+    }
+  ],
+  "priceTicker": [
+    {
+      "spec": "大",
+      "specKey": "s1",
+      "market": "先锋市场",
+      "marketFull": "仙桃先锋黄鳝贸易市场",
+      "price": 27.8,
+      "changePct": 2.96
+    },
+    {
+      "spec": "大",
+      "specKey": "s1",
+      "market": "白沙洲",
+      "marketFull": "武汉白沙洲农副产品大市场",
+      "price": 31.0,
+      "changePct": 1.64
+    },
+    {
+      "spec": "中",
+      "specKey": "s2",
+      "market": "先锋市场",
+      "marketFull": "仙桃先锋黄鳝贸易市场",
+      "price": 30.0,
+      "changePct": 0.0
+    },
+    {
+      "spec": "中",
+      "specKey": "s2",
+      "market": "白沙洲",
+      "marketFull": "武汉白沙洲农副产品大市场",
+      "price": 34.0,
+      "changePct": 0.0
+    },
+    {
+      "spec": "小",
+      "specKey": "s3",
+      "market": "先锋市场",
+      "marketFull": "仙桃先锋黄鳝贸易市场",
+      "price": 33.0,
+      "changePct": 0.0
+    },
+    {
+      "spec": "小",
+      "specKey": "s3",
+      "market": "白沙洲",
+      "marketFull": "武汉白沙洲农副产品大市场",
+      "price": 36.0,
+      "changePct": 0.0
+    }
+  ]
+}

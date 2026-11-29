@@ -1,0 +1,101 @@
+{
+  "type" : "FeatureCollection",
+  "crs" : {
+    "type" : "name",
+    "properties" : {
+      "name" : "EPSG:4490"
+    }
+  },
+  "features" : [
+    {
+      "type" : "Feature",
+      "id" : 0,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.31033010762413,
+          30.245481604582256
+        ]
+      },
+      "properties" : {
+        "FID" : 0,
+        "Id" : 0,
+        "name" : "湖北宁通食品有限公司",
+        "lon" : 113.310330108,
+        "lat" : 30.245481604599998
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 1,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.38825269664312,
+          30.26133853101355
+        ]
+      },
+      "properties" : {
+        "FID" : 1,
+        "Id" : 0,
+        "name" : "湖北同星食品有限公司",
+        "lon" : 113.388252697,
+        "lat" : 30.261338531
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 2,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.36858645142971,
+          30.242745422713927
+        ]
+      },
+      "properties" : {
+        "FID" : 2,
+        "Id" : 0,
+        "name" : "湖北允泰坊食品有限公司",
+        "lon" : 113.368586451,
+        "lat" : 30.242745422700001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 3,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.41751546672339,
+          30.293643124728376
+        ]
+      },
+      "properties" : {
+        "FID" : 3,
+        "Id" : 0,
+        "name" : "湖北迎客源生物科技有限公司",
+        "lon" : 113.417515467,
+        "lat" : 30.293643124700001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 4,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.42245380009476,
+          30.387385322298535
+        ]
+      },
+      "properties" : {
+        "FID" : 4,
+        "Id" : 0,
+        "name" : "湖北顾大嫂食品有限公司",
+        "lon" : 113.4224538,
+        "lat" : 30.387385322299998
+      }
+    }
+  ]
+}

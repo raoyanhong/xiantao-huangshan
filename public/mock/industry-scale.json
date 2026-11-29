@@ -1,0 +1,237 @@
+{
+  "scales": [
+    {
+      "key": "farmers",
+      "label": "养殖会员",
+      "value": "1,534",
+      "unit": "户"
+    },
+    {
+      "key": "area",
+      "label": "养殖面积",
+      "value": "4.30",
+      "unit": "万亩"
+    },
+    {
+      "key": "monitor",
+      "label": "监测塘口",
+      "value": "96",
+      "unit": "个"
+    },
+    {
+      "key": "cages",
+      "label": "网箱",
+      "value": "74.6",
+      "unit": "万口"
+    }
+  ],
+  "applyAudit": {
+    "total": 186,
+    "pending": 42,
+    "approved": 121,
+    "rejected": 23,
+    "categoryCount": 8,
+    "source": "本地 mock / member-applies",
+    "note": "本地兜底展示；开启 useHsApi 后切换为 xthsyzt 会员申请统计口径。",
+    "rows": [
+      { "label": "待审核", "value": 42, "tone": "orange" },
+      { "label": "审核通过", "value": 121, "tone": "green" },
+      { "label": "审核拒绝", "value": 23, "tone": "red" }
+    ]
+  },
+  "meta": {
+    "memberTotal": 1534,
+    "memberDetailRows": 842,
+    "areaMu": 42973.2,
+    "cages": 745594,
+    "source": "hs_member 统计汇总 / 会员表明细",
+    "note": "会员总数 1534 条为统计口径；本附件会员明细仅 842 条。88 个村组中统计汇总列出 30 个（含未归属 312 户），合计 1454 户；塘口数量源表全为 0，已不展示。",
+    "villageTotal": 88,
+    "villageListed": 30,
+    "villageListedHouseholds": 1454,
+    "unassignedHouseholds": 312
+  },
+  "villageRank": [
+    {
+      "village": "张沟镇先锋村",
+      "households": 194,
+      "areaMu": 4115.2,
+      "cages": 76269
+    },
+    {
+      "village": "张沟镇西堤村",
+      "households": 137,
+      "areaMu": 2001.3,
+      "cages": 37679
+    },
+    {
+      "village": "张沟镇三同村",
+      "households": 122,
+      "areaMu": 3008.0,
+      "cages": 45436
+    },
+    {
+      "village": "张沟镇长丰村",
+      "households": 108,
+      "areaMu": 1710.5,
+      "cages": 31595
+    },
+    {
+      "village": "张沟镇朱坊村",
+      "households": 79,
+      "areaMu": 1480.2,
+      "cages": 21508
+    },
+    {
+      "village": "张沟镇凤凰村",
+      "households": 74,
+      "areaMu": 1220.0,
+      "cages": 20008
+    },
+    {
+      "village": "张沟镇庆丰村",
+      "households": 53,
+      "areaMu": 688.0,
+      "cages": 11480
+    },
+    {
+      "village": "张沟镇联潭村",
+      "households": 44,
+      "areaMu": 635.0,
+      "cages": 10562
+    },
+    {
+      "village": "张沟镇接阳村",
+      "households": 40,
+      "areaMu": 543.0,
+      "cages": 10573
+    },
+    {
+      "village": "张沟镇胜利村",
+      "households": 34,
+      "areaMu": 422.7,
+      "cages": 8153
+    },
+    {
+      "village": "张沟镇旭光村",
+      "households": 30,
+      "areaMu": 505.0,
+      "cages": 10163
+    },
+    {
+      "village": "张沟镇旭湾村",
+      "households": 29,
+      "areaMu": 415.0,
+      "cages": 7018
+    },
+    {
+      "village": "张沟镇肖湾村",
+      "households": 27,
+      "areaMu": 610.0,
+      "cages": 10160
+    },
+    {
+      "village": "张沟镇红旗村",
+      "households": 25,
+      "areaMu": 568.0,
+      "cages": 9604
+    },
+    {
+      "village": "张沟镇镇北村",
+      "households": 24,
+      "areaMu": 324.0,
+      "cages": 6240
+    },
+    {
+      "village": "张沟镇红星村",
+      "households": 14,
+      "areaMu": 168.0,
+      "cages": 4080
+    },
+    {
+      "village": "张沟镇新西村",
+      "households": 14,
+      "areaMu": 293.0,
+      "cages": 5280
+    },
+    {
+      "village": "张沟镇东升村",
+      "households": 13,
+      "areaMu": 134.2,
+      "cages": 1615
+    },
+    {
+      "village": "张沟镇红光村",
+      "households": 12,
+      "areaMu": 186.0,
+      "cages": 3180
+    },
+    {
+      "village": "张沟镇杨庄村",
+      "households": 11,
+      "areaMu": 162.0,
+      "cages": 1770
+    },
+    {
+      "village": "张沟镇三利村",
+      "households": 10,
+      "areaMu": 117.0,
+      "cages": 1720
+    },
+    {
+      "village": "张沟镇隆丰村",
+      "households": 9,
+      "areaMu": 100.0,
+      "cages": 1320
+    },
+    {
+      "village": "张沟镇杨桥村",
+      "households": 8,
+      "areaMu": 105.0,
+      "cages": 1880
+    },
+    {
+      "village": "张沟镇联合村",
+      "households": 7,
+      "areaMu": 85.0,
+      "cages": 1670
+    },
+    {
+      "village": "张沟镇新华村",
+      "households": 6,
+      "areaMu": 42.0,
+      "cages": 550
+    },
+    {
+      "village": "张沟镇宋场村",
+      "households": 5,
+      "areaMu": 85.0,
+      "cages": 952
+    },
+    {
+      "village": "张沟镇乡南村",
+      "households": 5,
+      "areaMu": 61.0,
+      "cages": 990
+    },
+    {
+      "village": "张沟镇镇南村",
+      "households": 4,
+      "areaMu": 116.0,
+      "cages": 1900
+    },
+    {
+      "village": "越舟湖农场南对组",
+      "households": 4,
+      "areaMu": 68.0,
+      "cages": 1730
+    },
+    {
+      "village": "未归属村组",
+      "households": 312,
+      "areaMu": 6347.2,
+      "cages": 93335,
+      "unknown": true
+    }
+  ]
+}

@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","name":"xiantao-uav","crs":{"type":"name","properties":{"name":"urn:ogc:def:crs:EPSG::4490"}},"features":[{"type":"Feature","properties":{"id":"UAV-BASE-1","kind":"uav-point","name":"无人机 · 1 号机库 · 张沟","short":"1 号机库","droneId":"uav_1581F8HGX254M00A09SR","live":true},"geometry":{"type":"Point","coordinates":[113.308,30.336]}}]}

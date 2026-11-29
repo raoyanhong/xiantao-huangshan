@@ -1,0 +1,209 @@
+{
+  "type" : "FeatureCollection",
+  "crs" : {
+    "type" : "name",
+    "properties" : {
+      "name" : "EPSG:4490"
+    }
+  },
+  "features" : [
+    {
+      "type" : "Feature",
+      "id" : 0,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.51375339187014,
+          30.414493004859004
+        ]
+      },
+      "properties" : {
+        "FID" : 0,
+        "Id" : 0,
+        "name" : "仙桃市肯卫养殖家庭农场",
+        "lon" : 113.513753392,
+        "lat" : 30.414493004899999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 1,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.62476722362318,
+          30.335514173096918
+        ]
+      },
+      "properties" : {
+        "FID" : 1,
+        "Id" : 0,
+        "name" : "湖北黄鳝产业集团有限公司",
+        "lon" : 113.624767224,
+        "lat" : 30.335514173100002
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 2,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.66815223357624,
+          30.273334891244762
+        ]
+      },
+      "properties" : {
+        "FID" : 2,
+        "Id" : 0,
+        "name" : "仙桃市星东耀水产养殖有限公司",
+        "lon" : 113.668152234,
+        "lat" : 30.273334891200001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 3,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.3734804126896,
+          30.228111009556123
+        ]
+      },
+      "properties" : {
+        "FID" : 3,
+        "Id" : 0,
+        "name" : "仙桃市忠善黄鳝苗种繁育专业合作社",
+        "lon" : 113.373480413,
+        "lat" : 30.228111009599999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 4,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.3682003887176,
+          30.212951860064802
+        ]
+      },
+      "properties" : {
+        "FID" : 4,
+        "Id" : 0,
+        "name" : "仙桃市宏鑫育苗农民专业合作社",
+        "lon" : 113.36820038899999,
+        "lat" : 30.212951860099999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 5,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.15442786340692,
+          30.326060350158716
+        ]
+      },
+      "properties" : {
+        "FID" : 5,
+        "Id" : 0,
+        "name" : "鲸云（仙桃）农业科技有限公司",
+        "lon" : 113.154427863,
+        "lat" : 30.326060350199999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 6,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.30853920752867,
+          30.415847675335975
+        ]
+      },
+      "properties" : {
+        "FID" : 6,
+        "Id" : 0,
+        "name" : "仙桃市顺农水产养殖家庭农场",
+        "lon" : 113.308539208,
+        "lat" : 30.4158476753
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 7,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.41765264280011,
+          30.243941671245803
+        ]
+      },
+      "properties" : {
+        "FID" : 7,
+        "Id" : 0,
+        "name" : "仙桃市张沟镇先锋黄鳝养殖专业合作社",
+        "lon" : 113.417652643,
+        "lat" : 30.243941671200002
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 8,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.59942918687956,
+          30.328775404756186
+        ]
+      },
+      "properties" : {
+        "FID" : 8,
+        "Id" : 0,
+        "name" : "仙桃市聚宝潭养殖有限公司",
+        "lon" : 113.599429187,
+        "lat" : 30.328775404799998
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 9,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.14878237297586,
+          30.284279075352835
+        ]
+      },
+      "properties" : {
+        "FID" : 9,
+        "Id" : 0,
+        "name" : "仙桃市西流河镇鳝苗繁育基地",
+        "lon" : 113.148782373,
+        "lat" : 30.284279075400001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 10,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.46053043098081,
+          30.257755223520846
+        ]
+      },
+      "properties" : {
+        "FID" : 10,
+        "Id" : 0,
+        "name" : "仙桃市彭场镇育苗家庭农场",
+        "lon" : 113.460530431,
+        "lat" : 30.257755223499998
+      }
+    }
+  ]
+}

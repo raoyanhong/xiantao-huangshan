@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>仙桃黄鳝产业监管一张图</title>
+    <script>window.CESIUM_BASE_URL = "%BASE_URL%lib/";</script>
+    <!-- 运行时配置：dist 下可直接编辑，刷新即生效 -->
+    <script src="%BASE_URL%config.js"></script>
+    <link rel="stylesheet" href="%BASE_URL%lib/Widgets/widgets.css" />
+    <script src="%BASE_URL%lib/Cesium.js"></script>
+    <script src="%BASE_URL%lib/Cesium_ext_min.js"></script>
+    <script src="%BASE_URL%lib/ThirdParty/geoglobe-olms.min.js"></script>
+    <script>
+      // 挂载前恢复主题偏好，避免首屏闪白
+      try {
+        const theme = localStorage.getItem('eel:theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.style.colorScheme = theme;
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

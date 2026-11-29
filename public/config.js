@@ -1,0 +1,102 @@
+/**
+ * 运行时配置（生产包默认值）。
+ * 部署后可直接编辑 dist/config.js，刷新页面即生效，无需重新构建。
+ * 所有字段缺失、留空或文件损坏时，应用回落到 src/config/env.ts 里的内置默认值，不会白屏。
+ *
+ * ⚠ HTTPS 部署注意：
+ * 本文件中的地图、直播、接口地址默认仍是 HTTP。若页面以 HTTPS 访问，浏览器会拦截
+ * HTTP 资源（混合内容），需由部署侧配置同源 HTTPS 反代，并把对应地址改成反代地址。
+ * 需要人工确认/填写的项已在注释中标注「部署时确认」，不要直接使用未经确认的地址。
+ */
+window.__APP_CONFIG__ = {
+  /* ─────────── 一、数据与跳转 ─────────── */
+  // 黄鳝一张图只读接口基址
+  hsApiBaseUrl: 'http://59.208.239.156:18018/apihs/v1',
+  // 仅「可映射模块」走真实接口，请求失败自动回退本地数据，不会白屏。
+  useHsApi: true,
+  // 「回到首页」整页跳转地址（省门户）。
+  portalUrl: 'http://59.208.239.156:18018/cockpit/',
+
+  /* ─────────── 二、地图服务 ─────────── */
+  map: {
+    // 地图网关访问 token，自动拼接到瓦片请求。默认同下
+    token: 'tip-token-dba86ed9c647bedef0136dfd5a2ba371',
+    // 全国影像 WMTS 地址
+    imageryUrl:
+      'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/ef6e6c5436bd713bcdc8c11a70db7ab5/ngcc/yx/img_c/wmts',
+    // 全国影像图层名
+    imageryLayer: 'img',
+    // 影像注记 WMTS 地址
+    imageryAnnotationUrl: 'http://59.255.48.160:81/cia_c/wmts?',
+    // 乡镇街道行政区划 WFS（市界、乡镇界线与区划筛选共用）
+    wfsUrl:'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/061adf1e43e39b2727bac4b40ea88c25/XZQH_YJ_A/wfs',
+    // 仙桃 2026 年 0.5m 影像 WMTS 地址
+    xtWmtsUrl:'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/a1210f780ecd2d171aea053601f837a6/server/rest/services/xiantao2026_0d5m/MapServer/WMTS',
+    // 仙桃 0.5m 影像图层名
+    xtLayer: 'xiantao2026_0d5m',
+    // 图层管理「国土空间」分组的目录服务
+    // 地址自带 token 时必须设 useMapToken: false，避免注入 map.token。
+    catalogLayers: [
+      {
+        id: 'catalog-service-423',
+        name: '永久基本农田（国家节点）',
+        color: '#A97142',
+        source: '国家节点',
+        service: {
+          type: 'wmts',
+          url: 'http://hubei.onemap.mnr.cegn.cn/xiantao/tip-gateway/proxy/e5051bc851c8ba5c9a7cafe16ca09416/ngcc/gh/yjjbnt_20251202/{z}/{y}/{x}?token=tip-token-b80a90488a9021507d6c787b4d06b8d8',
+          layer: 'yjjbnt_20251202',
+          matrixSet: 'defaulto28mm',
+          style: 'default',
+          format: 'image/png',
+          maximumLevel: 20,
+        },
+        useMapToken: false,
+      },
+    ],
+    // 矢量底图瓦片模板
+    vectorTileUrl:'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/541b1203ccce8ca0c49d2564147ad2c5/hbslys/wmts/WMTS/1.0.0/GetTile/public.hbslys/public.hbslys_Matrix_1/{z}/{y}/{x}.pbf',
+    // 矢量底图 sprite 符号地址
+    vectorSpriteUrl:'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/541b1203ccce8ca0c49d2564147ad2c5/hbslys/wmts/WMTS/1.0.0/GetSymbol/hbqp.hbslys/sprite',
+    // 矢量底图 glyphs 字体地址
+    vectorGlyphsUrl:'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/541b1203ccce8ca0c49d2564147ad2c5/hbztk/fls/{fontstack}/{range}.pbf',
+    // 矢量注记 WMTS 地址
+    vectorAnnotationUrl:'http://59.255.48.160:81/cva_c/wmts?',
+    // 矢量瓦片尺寸
+    vectorTileSize: 512,
+    // 矢量瓦片矩阵层级偏移
+    vectorMatrixOffset: 0,
+    /* ── 相机初始视角── */
+    camera: {
+      longitude: 113.4,
+      latitude: 30.19,
+      height: 130000,
+    },
+  },
+
+  /* ─────────── 三、无人机实时直播 ─────────── */
+  video: {
+    // 无人机 HTTP-FLV 实时流地址（绝对地址或同源路径均可）。
+    uavLiveUrl:'https://www.threebluebird.com:6080/live/uav_1581F8HGX254M00A09SR.live.flv?vhost=__defaultVhost__',
+    uavLiveProxy: '',
+
+    // ── 视频监控（企业详情 HLS 取流）────────────────────────────
+    baseUrl: 'http://59.208.239.156:18018',
+    treeCode: '0',
+  },
+
+  /* ─────────── 四、尾水监测 IoT 平台 ─────────── */
+  iotTailWater: {
+    baseUrl: 'https://iot.whxph.com:44300/XPHapiv2',
+    // 尾水监测账号
+    username: '仙桃尾水监测',
+    password: '123456',
+  },
+
+  /* ─────────── 五、水质监测（物联水站设备） ─────────── */
+  iotWaterQuality: {
+    baseUrl: 'http://59.208.239.156:18018',
+    productName: '水站监测设备',
+    enabled: true,
+  },
+};

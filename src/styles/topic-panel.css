@@ -1,0 +1,539 @@
+/* 市场销售 / 质量安全 / 产业服务 三个专题左右面板共用样式。
+   字号严格限定为 16px、18px、22px 三档；外壳仍复用系统 PanelShell。 */
+
+/* ---------- 版式骨架 ---------- */
+.cp-topic-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  height: 100%;
+}
+/* 左翼由 #chain-panel-left 的 top/bottom 定位决定高度，不能被 height:100% 顶出视口 */
+#chain-panel-left.cp-topic-side {
+  height: auto;
+}
+.cp-topic-side > .card.panel-shell {
+  flex: 0 0 auto;
+}
+.cp-topic-side > .card.panel-shell.cp-topic-grow {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+#chain-panel.cp-panel-host > .cp-topic-side {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  gap: 8px;
+}
+
+/* ---------- 面板外壳：沿用 titbg/contentbg，仅收紧标题栏 ---------- */
+.cp-topic-panel .panel-header {
+  height: 44px;
+}
+.cp-topic-panel .panel-header__txt {
+  padding-left: 42px;
+}
+.cp-topic-panel .panel-header h2 {
+  font-size: 18px;
+  line-height: 44px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+.cp-topic-panel .panel-header h2 em {
+  margin-left: 6px;
+  font-size: 16px;
+  line-height: 22px;
+}
+.cp-topic-panel .panel-body {
+  overflow: hidden;
+  padding: 8px 8px 14px;
+}
+.cp-topic-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-height: 0;
+  height: 100%;
+}
+.cp-topic-panel .panel-header__extra {
+  right: 10px;
+}
+
+/* ---------- 标题栏右侧控件 ---------- */
+.cp-topic-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 8px;
+  border: 1px solid #b9dcf3;
+  border-radius: 4px;
+  background: #f4fbff;
+  color: var(--brand);
+  font-size: 16px;
+  line-height: 22px;
+  white-space: nowrap;
+}
+.cp-topic-pill.is-active {
+  border-color: #2e86d8;
+  background: linear-gradient(135deg, #2e86d8, #0a4f8a);
+  color: #fff;
+}
+.cp-topic-pill.is-plain {
+  border-color: transparent;
+  background: transparent;
+  color: var(--brand);
+}
+.cp-topic-tabs {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #b9dcf3;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #f4fbff;
+}
+.cp-topic-tabs button {
+  padding: 1px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: 16px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.cp-topic-tabs button.is-active {
+  background: linear-gradient(135deg, #2e86d8, #0a4f8a);
+  color: #fff;
+}
+.cp-topic-more {
+  padding: 0 6px;
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: 16px;
+  line-height: 22px;
+  cursor: pointer;
+}
+.cp-topic-more:hover {
+  color: #0a6ed1;
+  text-decoration: underline;
+}
+
+/* ---------- 区块小标题（左侧竖线） ---------- */
+.cp-topic-subhead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: none;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--brand);
+  font-weight: 700;
+}
+.cp-topic-subhead > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.cp-topic-subhead > span::before {
+  content: '';
+  width: 3px;
+  height: 16px;
+  flex: none;
+  background: #2e86d8;
+  border-radius: 2px;
+}
+
+/* ---------- 图标指标卡（复用 KpiGrid，仅覆盖版式与字号） ---------- */
+.cp-topic-kpis.cp-kpis.cp-kpis-icon {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi {
+  height: 74px;
+  gap: 8px;
+  padding: 0 10px;
+  justify-content: flex-start;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi-ico {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi-main {
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0;
+  justify-content: center;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi span {
+  font-size: 16px;
+  line-height: 20px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi b {
+  font-size: 22px;
+  line-height: 26px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi b small {
+  margin-left: 2px;
+  font: 400 16px/20px "Microsoft YaHei", "PingFang SC", sans-serif;
+}
+/* 年度检测：首项通栏，后两项并排 */
+.cp-topic-kpis.is-lead.cp-kpis.cp-kpis-icon {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.cp-topic-kpis.is-lead.cp-kpis.cp-kpis-icon .cp-kpi:first-child {
+  grid-column: 1 / -1;
+  height: 56px;
+}
+body.dark .cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi-ico {
+  border: 0;
+  background: transparent;
+}
+
+/* ---------- 三格统计（成交额 / 处置状态 / 检测概览） ---------- */
+.cp-topic-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  flex: none;
+}
+.cp-topic-stat {
+  min-width: 0;
+  padding: 5px 4px 6px;
+  border: 1px solid #cfe6f7;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff, #e9f5ff);
+  text-align: center;
+  box-shadow: inset 0 -6px 10px -8px #2e86d855;
+}
+.cp-topic-stat > span {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--sub);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-topic-stat > b {
+  display: block;
+  font-family: Bebas, "Microsoft YaHei", sans-serif;
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 400;
+  color: var(--brand);
+  white-space: nowrap;
+}
+.cp-topic-stat > b small {
+  margin-left: 1px;
+  font: 400 16px/20px "Microsoft YaHei", sans-serif;
+  color: var(--sub);
+}
+.cp-topic-stat.tone-red > b {
+  color: var(--red);
+}
+.cp-topic-stat.tone-orange > b {
+  color: #d98200;
+}
+.cp-topic-stat.tone-purple > b {
+  color: #7b4bc4;
+}
+.cp-topic-stat.tone-green > b {
+  color: var(--green);
+}
+body.dark .cp-topic-stat {
+  background: linear-gradient(180deg, #0e3562, #0a2a52);
+  border-color: #1b5a93;
+}
+body.dark .cp-topic-stat > span,
+body.dark .cp-topic-stat > b small {
+  color: #8fbee4;
+}
+body.dark .cp-topic-stat > b {
+  color: #d8ecff;
+}
+
+/* ---------- 带标签的明细行（市场推广 / 协作赋能） ---------- */
+.cp-topic-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: none;
+}
+.cp-topic-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding: 4px 7px;
+  border: 1px solid #d8eaf8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff, #eef8ff);
+  font-size: 16px;
+  line-height: 22px;
+}
+.cp-topic-row::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: #f5a623;
+}
+.cp-topic-row .nm {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-topic-row .vl {
+  flex: none;
+  color: var(--red);
+  font-size: 16px;
+  white-space: nowrap;
+}
+.cp-topic-row .tg {
+  flex: none;
+  padding: 0 6px;
+  border: 1px solid #e3a4a4;
+  border-radius: 10px;
+  color: var(--red);
+  font-size: 16px;
+  line-height: 20px;
+  white-space: nowrap;
+}
+.cp-topic-row .tg.tone-blue {
+  border-color: #8fbee4;
+  color: #1a6fb5;
+}
+.cp-topic-row .tg.tone-green {
+  border-color: #8ed6bc;
+  color: #0e8b5e;
+}
+.cp-topic-row .tg.tone-purple {
+  border-color: #c2abe8;
+  color: #7b4bc4;
+}
+body.dark .cp-topic-row {
+  background: linear-gradient(180deg, #0e3562, #0a2a52);
+  border-color: #1b5a93;
+}
+body.dark .cp-topic-row .nm {
+  color: #d8ecff;
+}
+
+/* ---------- 折线图容器 ---------- */
+.cp-topic-chart {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  padding: 2px;
+  border: 1px solid #d8eaf8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #f9fdff, #e9f5ff);
+}
+body.dark .cp-topic-chart {
+  background: linear-gradient(180deg, #0d3663, #092c54);
+  border-color: #1b5a93;
+}
+
+/* ---------- 预警 / 排行等列表项 ---------- */
+.cp-topic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 0;
+}
+.cp-topic-warn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid #d8eaf8;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff, #eff8ff);
+  min-width: 0;
+}
+.cp-topic-warn img {
+  width: 34px;
+  height: 34px;
+  flex: none;
+}
+.cp-topic-warn .tx {
+  min-width: 0;
+}
+.cp-topic-warn .tx b {
+  display: block;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-topic-warn .tx span {
+  display: block;
+  font-size: 16px;
+  line-height: 20px;
+  color: var(--sub);
+}
+body.dark .cp-topic-warn {
+  background: linear-gradient(180deg, #0e3562, #0a2a52);
+  border-color: #1b5a93;
+}
+body.dark .cp-topic-warn .tx b {
+  color: #d8ecff;
+}
+
+.cp-topic-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: none;
+}
+.cp-topic-rank-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.cp-topic-rank-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 16px;
+  line-height: 22px;
+  color: var(--ink);
+}
+.cp-topic-rank-head .badge {
+  flex: none;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: #e8552d;
+  color: #fff;
+  font-size: 16px;
+  line-height: 20px;
+}
+.cp-topic-rank-head .nm {
+  flex: 1 1 auto;
+}
+.cp-topic-rank-head .vl {
+  flex: none;
+  color: #1a6fb5;
+  font-family: Bebas, "Microsoft YaHei", sans-serif;
+  font-size: 22px;
+  line-height: 24px;
+}
+.cp-topic-rank-head .vl small {
+  margin-left: 2px;
+  font: 400 16px/20px "Microsoft YaHei", sans-serif;
+}
+.cp-topic-rank-bar {
+  position: relative;
+  height: 7px;
+  border-radius: 4px;
+  background: #d7eaf8;
+  overflow: hidden;
+}
+.cp-topic-rank-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #2e86d8, #00a3c8);
+}
+body.dark .cp-topic-rank-head {
+  color: #d8ecff;
+}
+body.dark .cp-topic-rank-bar {
+  background: #17436f;
+}
+
+/* ---------- 通用照片（市场推广 / 协作赋能） ---------- */
+.cp-topic-photo {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.cp-topic-photo .cp-photos,
+.cp-topic-photo .cp-photos.is-single {
+  height: 100%;
+  grid-template-columns: 1fr;
+  grid-auto-rows: minmax(0, 1fr);
+}
+.cp-topic-photo .cp-photo {
+  min-height: 0;
+  height: 100%;
+}
+.cp-topic-photo .cp-photo-jpg {
+  height: 100%;
+  object-fit: cover;
+}
+.cp-topic-photo .cp-photo span {
+  display: none;
+}
+
+/* ---------- 复用组件的字号统一到 16/18/22 ---------- */
+.cp-topic-panel .cp-h,
+.cp-topic-panel .cp-h em {
+  font-size: 16px;
+  line-height: 22px;
+}
+.cp-topic-panel .cp-flowrow,
+.cp-topic-panel .cp-flowhead {
+  font-size: 16px;
+  line-height: 22px;
+}
+.cp-topic-panel .cp-ex-n {
+  font-size: 18px;
+  line-height: 22px;
+}
+.cp-topic-panel .cp-ex-k,
+.cp-topic-panel .cp-ex-c,
+.cp-topic-panel .cp-ex-t,
+.cp-topic-panel .cp-ex-d {
+  font-size: 16px;
+  line-height: 20px;
+}
+.cp-topic-panel .cp-bank-box {
+  height: auto;
+  flex: 1 1 auto;
+}
+/* 专家卡片固定高度，避免面板变高时头像与文字被拉大 */
+.cp-topic-panel .cp-exscroll {
+  flex: 1 1 auto;
+  height: auto;
+  min-height: 0;
+}
+.cp-topic-panel .cp-extrack {
+  height: auto;
+}
+.cp-topic-panel .cp-ex {
+  flex: 0 0 118px;
+  height: 118px;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: 8px;
+  padding: 4px 8px 6px;
+}
+.cp-topic-panel .cp-ex-av {
+  width: 76px;
+  height: 96px;
+}
+.cp-topic-panel .cp-ex-d {
+  font-size: 16px;
+  line-height: 20px;
+  -webkit-line-clamp: 2;
+}

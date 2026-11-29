@@ -1,0 +1,103 @@
+/* 通用面板外壳：首页三块面板与专题页面板共用 */
+/* 首页左右翼定位（仅 home-wing 使用，其它页面自带容器定位） */
+#left-wing.home-wing,
+#right-wing.home-wing {
+  position: absolute;
+  top: 120px;
+  bottom: 24px;
+  z-index: 9;
+  width: 400px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#left-wing.home-wing { left: 26px; }
+#right-wing.home-wing { right: 26px; }
+
+.card.panel-shell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border: 0;
+  border-radius: 0;
+  clip-path: none;
+  background: transparent;
+  box-shadow: 0 10px 30px rgba(18, 70, 116, 0.18);
+}
+
+.panel-header {
+  position: relative;
+  height: 52px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  background: url('../../image/titbg.png') center / 100% 100% no-repeat;
+}
+
+.panel-header__txt {
+  padding-left: 52px;
+}
+
+.panel-header h2 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 52px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #073d7a;
+  white-space: nowrap;
+}
+
+/* 可选副标题，供专题页复用（<PanelShell title sub />） */
+.panel-header h2 em {
+  margin-left: 7px;
+  font-style: normal;
+  font-size: 15px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--sub, #4b83b4);
+}
+
+.panel-header__extra {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.panel-body {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  /* 底部装饰图高 27px，留 1px 余量即可；34px 会让内容多出 5-6px 触发假滚动条 */
+  padding: 10px 10px 20px;
+  background:
+    url('../../image/bottombg.png') left bottom / 100% 27px no-repeat,
+    url('../../image/contentbg.png') left top / 100% calc(100% - 27px) no-repeat, #E2F2FF66;
+}
+
+body.dark .panel-header h2 {
+  color: #c8edff;
+}
+
+/* 专题页左右面板统一由 PanelShell 承载：宿主只做定位，不再叠加玻璃外框 */
+#chain-panel.cp-panel-host,
+body.dark #chain-panel.cp-panel-host {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  overflow: visible;
+}
+#chain-panel.cp-panel-host > .card.panel-shell {
+  flex: 1;
+  min-height: 0;
+}
+/* 专题 body 复用既有 .cp-body 类名时，按 PanelShell 底板内边距覆盖通用 .cp-body 规则 */
+#chain-panel .panel-body.cp-body,
+#chain-panel-left .panel-body.cp-body {
+  padding: 10px 10px 20px;
+}

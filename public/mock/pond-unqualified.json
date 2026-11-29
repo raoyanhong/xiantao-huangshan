@@ -1,0 +1,2958 @@
+{
+  "source": "不合格信息表(6).et",
+  "note": "近期池塘检测不合格养殖户名单；前端按电话与会员数据匹配，并按最新检测日期取前 30 户标黄",
+  "totalRecords": 183,
+  "validPhoneRecords": 182,
+  "uniqueValidPhones": 151,
+  "flagLimit": 30,
+  "phones": [
+    "15002705064",
+    "13407277836",
+    "13451126982",
+    "15027278399",
+    "18071972808",
+    "13886981141",
+    "13545946014",
+    "15027335807",
+    "15027270774",
+    "13545984149",
+    "15342890088",
+    "13907227506",
+    "13277280613",
+    "13593968826",
+    "15671176099",
+    "13035364360",
+    "13997992656",
+    "17371739528",
+    "13593932053",
+    "13593974111",
+    "15027319963",
+    "13100731800",
+    "13035361488",
+    "19371100536",
+    "13972944029",
+    "13972637364",
+    "13972176773",
+    "13477059478",
+    "15007155467",
+    "15027313803",
+    "15027332023",
+    "13886983711",
+    "13597402670",
+    "15346645908",
+    "15027259647",
+    "15327867078",
+    "19086755598",
+    "17707277753",
+    "15271140628",
+    "15342905511",
+    "19972470589",
+    "15507225697",
+    "13986929543",
+    "13407271246",
+    "18771152988",
+    "13047136282",
+    "13886978220",
+    "13886983260",
+    "18737374828",
+    "15271154528",
+    "15587884558",
+    "13407294122",
+    "18672823599",
+    "15827955831",
+    "19086736558",
+    "15972280180",
+    "18982923971",
+    "13720342352",
+    "13593993084",
+    "13477481283",
+    "13545989432",
+    "13429995689",
+    "15027339673",
+    "13235558153",
+    "15871855184",
+    "16671060979",
+    "18826295008",
+    "15871877881",
+    "15871910392",
+    "13886984168",
+    "15827999931",
+    "13377950080",
+    "15342905612",
+    "19971600639",
+    "18727337224",
+    "15871919452",
+    "13451156007",
+    "13377938820",
+    "13886989270",
+    "13545988255",
+    "18307283153",
+    "13545973657",
+    "18771175522",
+    "19287299728",
+    "13880984309",
+    "18307280629",
+    "13986927598",
+    "18086290288",
+    "13429992278",
+    "13789915296",
+    "15871851368",
+    "13617280235",
+    "15171578059",
+    "13451129932",
+    "13429998198",
+    "15926074060",
+    "13396011852",
+    "18307288698",
+    "15871878413",
+    "15027321453",
+    "13907226984",
+    "15327848536",
+    "13972949295",
+    "15027288238",
+    "13972178837",
+    "15827967036",
+    "15717222260",
+    "15972287569",
+    "15171516159",
+    "13597416514",
+    "13277288250",
+    "18872320121",
+    "13094251826",
+    "13545942488",
+    "13451155634",
+    "15827962105",
+    "18872328375",
+    "15827932248",
+    "15926086613",
+    "13451157169",
+    "13677294043",
+    "13789911539",
+    "18372877900",
+    "13264973938",
+    "15327391360",
+    "13697398729",
+    "15827995561",
+    "13407293152",
+    "13407275137",
+    "13407230397",
+    "13135993288",
+    "13407171850",
+    "13972171881",
+    "13477512413",
+    "15926071853",
+    "13407273249",
+    "15827930352",
+    "13545984310",
+    "13872971586",
+    "13407221416",
+    "15271195782",
+    "13407223536",
+    "15826938824",
+    "18672679799",
+    "15171573754",
+    "13927947707",
+    "13407229036",
+    "13997995581",
+    "15671157178",
+    "15827999064",
+    "15871877458"
+  ],
+  "records": [
+    {
+      "name": "彭习中",
+      "phone": "15002705064",
+      "town": "张沟镇",
+      "address": "张沟镇朱坊村9组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1435"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "肖仁银",
+      "phone": "13407277836",
+      "town": "张沟镇",
+      "address": "张沟镇肖湾村4组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2114"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "肖银海",
+      "phone": "13451126982",
+      "town": "张沟镇",
+      "address": "张沟镇肖湾村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2131"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "刘又平",
+      "phone": "15027278399",
+      "town": "张沟镇",
+      "address": "张沟镇旭湾村1组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1216"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "肖火军",
+      "phone": "18071972808",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2072"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "光友松",
+      "phone": "13886981141",
+      "town": "剅河镇",
+      "address": "光湾村十二组",
+      "ponds": [
+        "2号池",
+        "3号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "511",
+        "512"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "胡庆辉",
+      "phone": "13545946014",
+      "town": "剅河镇",
+      "address": "光湾村九组",
+      "ponds": [
+        "1号池",
+        "2号池",
+        "5号池",
+        "4号池",
+        "3号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "596",
+        "597",
+        "600",
+        "599",
+        "598"
+      ],
+      "result": "双不合格",
+      "recordCount": 5,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "马五洲",
+      "phone": "15027335807",
+      "town": "沙湖原种场",
+      "address": "奎阁分场六组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1338"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "周梦祥",
+      "phone": "15027270774",
+      "town": "沙湖原种场",
+      "address": "奎阁分场五组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2890"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "许灯明",
+      "phone": "13545984149",
+      "town": "郭河镇",
+      "address": "阳光村九组",
+      "ponds": [
+        "2.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2253"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "王利荣",
+      "phone": "15342890088",
+      "town": "通海口镇",
+      "address": "大合村六组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1805"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "林银成",
+      "phone": "13907227506",
+      "town": "通海口镇",
+      "address": "柳李村四组",
+      "ponds": [
+        "2号池",
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "970",
+        "969"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "陶军峰",
+      "phone": "13277280613",
+      "town": "通海口镇",
+      "address": "马套村二组",
+      "ponds": [
+        "2号池",
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1608",
+        "1607"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "邵雄飞",
+      "phone": "13593968826",
+      "town": "郭河镇",
+      "address": "红星村二组",
+      "ponds": [
+        "2.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1505"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "周从怀",
+      "phone": "15671176099",
+      "town": "胡场镇",
+      "address": "潭湖村6组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "2877"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "刘永炎",
+      "phone": "13035364360",
+      "town": "胡场镇",
+      "address": "新河口村8组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1205"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "吴银汉",
+      "phone": "13997992656",
+      "town": "西流河镇",
+      "address": "华严阁村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1951"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "刘又元",
+      "phone": "17371739528",
+      "town": "西流河镇",
+      "address": "神坛",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1217"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "李相军",
+      "phone": "13593932053",
+      "town": "剅河镇",
+      "address": "光湾村六组",
+      "ponds": [
+        "1号池",
+        "3号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "839",
+        "841"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "李海平",
+      "phone": "13593974111",
+      "town": "杨林尾镇",
+      "address": "马口村一组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "751"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "向德洪",
+      "phone": "15027319963",
+      "town": "杨林尾镇",
+      "address": "翻身村五组",
+      "ponds": [
+        "3.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1995"
+      ],
+      "result": "双不合格",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "田海军",
+      "phone": "13100731800",
+      "town": "西流河镇",
+      "address": "义礼村一组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1626"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "陈新台",
+      "phone": "13035361488",
+      "town": "剅河镇",
+      "address": "张马村二组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "281"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "张寒松",
+      "phone": "19371100536",
+      "town": "杨林尾镇",
+      "address": "段湾村四组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "2618",
+        "2617"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "杜小林",
+      "phone": "13972944029",
+      "town": "剅河镇",
+      "address": "光湾村十组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "423"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "武和平",
+      "phone": "13972637364",
+      "town": "杨林尾镇",
+      "address": "段湾村六组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "1976"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "李西鹏",
+      "phone": "13972176773",
+      "town": "杨林尾镇",
+      "address": "马口村一组",
+      "ponds": [
+        "3.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "838"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "陈雄洲",
+      "phone": "13477059478",
+      "town": "沙湖镇",
+      "address": "新河村1组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.1"
+      ],
+      "samples": [
+        "295"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1101
+    },
+    {
+      "name": "张远军",
+      "phone": "15007155467",
+      "town": "郭河镇",
+      "address": "阳光村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2743"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "万信美",
+      "phone": "15027313803",
+      "town": "郭河镇",
+      "address": "阳光村五组",
+      "ponds": [
+        "1.0",
+        "2.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1744",
+        "1745"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "付纪武",
+      "phone": "15027332023",
+      "town": "郭河镇",
+      "address": "阳光村三组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "468",
+        "467"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "刘后汤",
+      "phone": "13886983711",
+      "town": "彭场镇",
+      "address": "金剅村二组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1031"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "邓爱军",
+      "phone": "13597402670",
+      "town": "彭场镇",
+      "address": "金剅村八组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "395",
+        "394"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "陈乔廷",
+      "phone": "15346645908",
+      "town": "郭河镇",
+      "address": "苏阳村二组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "207"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "罗传武",
+      "phone": "",
+      "town": "郭河镇",
+      "address": "阳光村",
+      "ponds": [],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "4008"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "王百川",
+      "phone": "15027259647",
+      "town": "彭场镇",
+      "address": "杨步村二组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1759"
+      ],
+      "result": "都不合格",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "熊秋成",
+      "phone": "15327867078",
+      "town": "杨林尾镇",
+      "address": "翻身村五组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2193",
+        "2192"
+      ],
+      "result": "都不合格",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "刘美姣",
+      "phone": "19086755598",
+      "town": "杨林尾镇",
+      "address": "翻身村六组",
+      "ponds": [
+        "3.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "1086"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "定光霞",
+      "phone": "17707277753",
+      "town": "沔城",
+      "address": "沔城镇二羊村一组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "415"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "朱敦峰",
+      "phone": "15271140628",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "2974"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "刘永祥",
+      "phone": "15342905511",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1199"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "朱梅香",
+      "phone": "19972470589",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "3031"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "朱兰香",
+      "phone": "15507225697",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "3030"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "彭元甫",
+      "phone": "13986929543",
+      "town": "张沟镇",
+      "address": "张沟镇朱坊村8组",
+      "ponds": [
+        "4号池",
+        "6号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1447",
+        "1449"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "许伟红",
+      "phone": "13407271246",
+      "town": "张沟镇",
+      "address": "张沟镇联潭村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "2323"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "林家强",
+      "phone": "18771152988",
+      "town": "张沟镇",
+      "address": "张沟镇联潭村2组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "946"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "平功炎",
+      "phone": "13047136282",
+      "town": "张沟镇",
+      "address": "张沟镇联潭村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1457"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "田九兵",
+      "phone": "13886978220",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1639"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "朱银成",
+      "phone": "13886983260",
+      "town": "张沟镇",
+      "address": "张沟镇朱坊村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "3078"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "刘培富",
+      "phone": "18737374828",
+      "town": "张沟镇",
+      "address": "张沟镇旭湾村1组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1094"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "肖洪涛",
+      "phone": "15271154528",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村3组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "2070"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "张泽云",
+      "phone": "15587884558",
+      "town": "张沟镇",
+      "address": "张沟镇三同村6组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "2774"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "刘小兵",
+      "phone": "13407294122",
+      "town": "张沟镇",
+      "address": "张沟镇联潭村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1146"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "刘意",
+      "phone": "18672823599",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村4组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1184"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "陈方云",
+      "phone": "15827955831",
+      "town": "张沟镇",
+      "address": "张沟镇先锋村6组",
+      "ponds": [
+        "6号池"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "119"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "谭先林",
+      "phone": "19086736558",
+      "town": "彭场镇",
+      "address": "大岭村四组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1579"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "冯常贵",
+      "phone": "15972280180",
+      "town": "杨林尾镇",
+      "address": "段湾村一组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "452"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "赵四权",
+      "phone": "18982923971",
+      "town": "杨林尾镇",
+      "address": "翻身村四组",
+      "ponds": [
+        "1.0",
+        "3.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "2830",
+        "2832"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "王永红",
+      "phone": "13720342352",
+      "town": "彭场镇",
+      "address": "杨步村二组",
+      "ponds": [
+        "2.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1893"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "张又团",
+      "phone": "13593993084",
+      "town": "杨林尾镇",
+      "address": "马口村五组",
+      "ponds": [
+        "2.0",
+        "3.0"
+      ],
+      "dates": [
+        "11.11"
+      ],
+      "samples": [
+        "2737",
+        "2738"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1111
+    },
+    {
+      "name": "邵生喜",
+      "phone": "13477481283",
+      "town": "郭河镇",
+      "address": "新合村六组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "1496"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "田义兵",
+      "phone": "13545989432",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1701"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "田昌耀",
+      "phone": "13429995689",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村1组",
+      "ponds": [
+        "2号池",
+        "1号池",
+        "3号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "1614",
+        "1613",
+        "1615"
+      ],
+      "result": "",
+      "recordCount": 3,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "程兴江",
+      "phone": "15027339673",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村3组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "370"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "许元海",
+      "phone": "13235558153",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "3号池",
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2341",
+        "2340"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "陈姣芝",
+      "phone": "15871855184",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "1号池",
+        "5号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "153",
+        "157"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "许伦坤",
+      "phone": "16671060979",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2289"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "熊小超",
+      "phone": "18826295008",
+      "town": "张沟镇",
+      "address": "张沟镇接阳村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2194"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "周万强",
+      "phone": "15871877881",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "2号池",
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2897",
+        "2896"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "陈炎新",
+      "phone": "15871910392",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "297"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "陈木新",
+      "phone": "13886984168",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "197"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "丁生金",
+      "phone": "15827999931",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "1号池",
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "408",
+        "409"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "彭文涛",
+      "phone": "13377950080",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村3组",
+      "ponds": [
+        "5号池",
+        "4号池",
+        "3号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "1428",
+        "1427",
+        "1426"
+      ],
+      "result": "",
+      "recordCount": 3,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "陈又喜",
+      "phone": "15342905612",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "304"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "梁继海",
+      "phone": "19971600639",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "882"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "胡志虎",
+      "phone": "18727337224",
+      "town": "彭场镇",
+      "address": "杨步村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "614"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "彭红章",
+      "phone": "15871919452",
+      "town": "杨林尾镇",
+      "address": "翻身村七组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1395"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "李燕兵",
+      "phone": "13451156007",
+      "town": "杨林尾镇",
+      "address": "段湾村二组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "862",
+        "861"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "尹宝清",
+      "phone": "13377938820",
+      "town": "杨林尾镇",
+      "address": "车墩村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "2445"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "郭常银",
+      "phone": "13886989270",
+      "town": "彭场镇",
+      "address": "杨步村八组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "517"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "尹作明",
+      "phone": "13545988255",
+      "town": "杨林尾镇",
+      "address": "车墩村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "2449"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "李雄祥",
+      "phone": "18307283153",
+      "town": "杨林尾镇",
+      "address": "段湾村二组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "853"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "胡北",
+      "phone": "13545973657",
+      "town": "杨林尾镇",
+      "address": "济台村三组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.12"
+      ],
+      "samples": [
+        "576"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1112
+    },
+    {
+      "name": "严来",
+      "phone": "18771175522",
+      "town": "陈场镇",
+      "address": "陈场镇张滩村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "2345"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "陈道德",
+      "phone": "19287299728",
+      "town": "陈场镇",
+      "address": "陈场镇王岭村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "105"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "任德怀",
+      "phone": "13880984309",
+      "town": "郭河镇",
+      "address": "玉带村五组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1482"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "苏国平",
+      "phone": "18307280629",
+      "town": "郭河镇",
+      "address": "苏阳村六组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1549"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "李启军",
+      "phone": "13986927598",
+      "town": "陈场镇",
+      "address": "陈场镇张滩村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "795"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "荣华",
+      "phone": "18086290288",
+      "town": "陈场镇",
+      "address": "陈场镇王岭村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.13"
+      ],
+      "samples": [
+        "1484"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1113
+    },
+    {
+      "name": "刘艾青",
+      "phone": "13429992278",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村3组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "974"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "许爱华",
+      "phone": "13789915296",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2231"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "沈爱军",
+      "phone": "15871851368",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "1526"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "刘长春",
+      "phone": "13617280235",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "1249"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "陈新洲",
+      "phone": "15171578059",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "293"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "罗十三",
+      "phone": "13451129932",
+      "town": "西流河镇",
+      "address": "苟美湖村",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "1321"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "许烈洪",
+      "phone": "13429998198",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村5组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2283"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "刘爱红",
+      "phone": "15926074060",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "977"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "许波阳",
+      "phone": "13396011852",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村5组",
+      "ponds": [
+        "8号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2245"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "林美中",
+      "phone": "18307288698",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "951"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "郭远涛",
+      "phone": "15871878413",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村4组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "541"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "余生兵",
+      "phone": "15027321453",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.14"
+      ],
+      "samples": [
+        "2470"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1114
+    },
+    {
+      "name": "刘少平",
+      "phone": "13907226984",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "1103"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "林传云",
+      "phone": "15327848536",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "916"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "许伦想",
+      "phone": "13972949295",
+      "town": "张沟镇",
+      "address": "张沟镇庆丰村3组",
+      "ponds": [
+        "3号池",
+        "4号池",
+        "2号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "2296",
+        "2297",
+        "2295"
+      ],
+      "result": "",
+      "recordCount": 3,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "余文海",
+      "phone": "15027288238",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "2476"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "邹爱华",
+      "phone": "13972178837",
+      "town": "张沟镇",
+      "address": "张沟镇接阳村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "3141"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "张兴前",
+      "phone": "15827967036",
+      "town": "张沟镇",
+      "address": "张沟镇胜利村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "2716"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "杨平",
+      "phone": "15717222260",
+      "town": "张沟镇",
+      "address": "张沟镇接阳村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "2397"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "李国兵",
+      "phone": "15972287569",
+      "town": "张沟镇",
+      "address": "张沟镇接阳村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "745"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "吴中祥",
+      "phone": "15171516159",
+      "town": "张沟镇",
+      "address": "张沟镇联潭村5组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1968"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "张爱军",
+      "phone": "13597416514",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村4组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "2582"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "王建波",
+      "phone": "13277288250",
+      "town": "张沟镇",
+      "address": "张沟镇旭光村1组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1789"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "田运红",
+      "phone": "18872320121",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1715"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "田华彩",
+      "phone": "13094251826",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村3组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1638"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "杨保庆",
+      "phone": "13545942488",
+      "town": "杨林尾镇",
+      "address": "翻身村八组",
+      "ponds": [
+        "1.0"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "2372"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "杨保才",
+      "phone": "13451155634",
+      "town": "杨林尾镇",
+      "address": "翻身村八组",
+      "ponds": [
+        "2.0",
+        "1.0"
+      ],
+      "dates": [
+        "11.15"
+      ],
+      "samples": [
+        "2364",
+        "2363"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1115
+    },
+    {
+      "name": "赵明飞",
+      "phone": "15827962105",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村6组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "2818"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "刘国艾",
+      "phone": "18872328375",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村6组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1010"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "熊泽浩",
+      "phone": "15827932248",
+      "town": "张沟镇",
+      "address": "张沟镇胜利村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "2201"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "邵炎发",
+      "phone": "15926086613",
+      "town": "张沟镇",
+      "address": "张沟镇胜利村1组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.16"
+      ],
+      "samples": [
+        "1507"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1116
+    },
+    {
+      "name": "董天才",
+      "phone": "13451157169",
+      "town": "张沟镇",
+      "address": "张沟镇旭光村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "416"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "罗仁坤",
+      "phone": "13677294043",
+      "town": "沙嘴街道",
+      "address": "周家榨村四组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1319"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "刘良鹏",
+      "phone": "13789911539",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1071"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "刘兴红",
+      "phone": "18372877900",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1164"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "赵江银",
+      "phone": "13264973938",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "1号池",
+        "2号池"
+      ],
+      "dates": [
+        "11.17",
+        "11.21"
+      ],
+      "samples": [
+        "2813",
+        "2814"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1121
+    },
+    {
+      "name": "王爱平",
+      "phone": "15327391360",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1758"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "刘长生",
+      "phone": "13697398729",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1258"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "王银山",
+      "phone": "15827995561",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1889"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "刘长军",
+      "phone": "13407293152",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1257"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "王伟",
+      "phone": "13407275137",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.17"
+      ],
+      "samples": [
+        "1855"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1117
+    },
+    {
+      "name": "张木才",
+      "phone": "13407230397",
+      "town": "张沟镇",
+      "address": "张沟镇三同村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "2687"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "陈木新",
+      "phone": "13135993288",
+      "town": "张沟镇",
+      "address": "张沟镇三同村4组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "194"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "朱中喜",
+      "phone": "13407171850",
+      "town": "张沟镇",
+      "address": "张沟镇朱坊村7组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "3137"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "胡火焰",
+      "phone": "13972171881",
+      "town": "张沟镇",
+      "address": "张沟镇三同村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "590"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "杨祖望",
+      "phone": "13477512413",
+      "town": "陈场镇",
+      "address": "依湾村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "2427"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "张正军",
+      "phone": "15926071853",
+      "town": "张沟镇",
+      "address": "张沟镇越舟湖南队组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.18"
+      ],
+      "samples": [
+        "2779"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1118
+    },
+    {
+      "name": "张四平",
+      "phone": "13407273249",
+      "town": "张沟镇",
+      "address": "张沟镇三同村9组",
+      "ponds": [
+        "3号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2698"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "汪在洪",
+      "phone": "15827930352",
+      "town": "张沟镇",
+      "address": "张沟镇三同村9组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "1754"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "田心龙",
+      "phone": "13545984310",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村3组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "1686"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "田茂林",
+      "phone": "13872971586",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村3组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "1648"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "张长城",
+      "phone": "13407221416",
+      "town": "张沟镇",
+      "address": "张沟镇三同村13组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2778"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "姚百清",
+      "phone": "15271195782",
+      "town": "张沟镇",
+      "address": "张沟镇三同村6组",
+      "ponds": [
+        "3号池",
+        "2号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2430",
+        "2429"
+      ],
+      "result": "",
+      "recordCount": 2,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "向美红",
+      "phone": "13407223536",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村3组",
+      "ponds": [
+        "4号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "1999"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "赵保国",
+      "phone": "15826938824",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2796"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "陈兵仿",
+      "phone": "18672679799",
+      "town": "张沟镇",
+      "address": "张沟镇三同村5组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "52"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "许汉洲",
+      "phone": "15171573754",
+      "town": "张沟镇",
+      "address": "张沟镇肖湾村3组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2271"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "杨志高",
+      "phone": "13927947707",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村4组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.19"
+      ],
+      "samples": [
+        "2426"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1119
+    },
+    {
+      "name": "田炳银",
+      "phone": "13407229036",
+      "town": "张沟镇",
+      "address": "张沟镇西堤村8组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.2"
+      ],
+      "samples": [
+        "4042"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1102
+    },
+    {
+      "name": "黄爱国",
+      "phone": "13997995581",
+      "town": "张沟镇",
+      "address": "张沟镇镇南村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.2"
+      ],
+      "samples": [
+        "616"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1102
+    },
+    {
+      "name": "张梅红",
+      "phone": "15671157178",
+      "town": "张沟镇",
+      "address": "张沟镇红旗村2组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.21"
+      ],
+      "samples": [
+        "4066"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1121
+    },
+    {
+      "name": "陈伟",
+      "phone": "15827999064",
+      "town": "张沟镇",
+      "address": "张沟镇前丰村5组",
+      "ponds": [
+        "1号池"
+      ],
+      "dates": [
+        "11.21"
+      ],
+      "samples": [
+        "262"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1121
+    },
+    {
+      "name": "王洪春",
+      "phone": "15871877458",
+      "town": "张沟镇",
+      "address": "张沟镇长丰村8组",
+      "ponds": [
+        "2号池"
+      ],
+      "dates": [
+        "11.21"
+      ],
+      "samples": [
+        "1778"
+      ],
+      "result": "",
+      "recordCount": 1,
+      "latestDateKey": 1121
+    }
+  ]
+}

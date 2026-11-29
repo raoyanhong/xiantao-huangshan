@@ -1,0 +1,47 @@
+{
+  "kpis": [
+    { "value": "10", "unit": "家", "label": "合作金融机构" },
+    { "value": "20", "unit": "亿元", "label": "发放黄鳝贷款" },
+    { "value": "5,151", "unit": "个", "label": "入户会员" },
+    { "value": "8,663", "unit": "户", "label": "带动农户" }
+  ],
+  "policyKpis": [
+    { "value": "<<鳝七条>>", "label": "省级农业出台" },
+    { "value": "22", "unit": "条", "label": "市政府制定鳝" },
+    { "value": "超1", "unit": "亿元", "label": "省市安排资金" },
+    { "value": "6", "unit": "个", "label": "重点项目" }
+  ],
+  "policy": [
+    { "label": "省委农办出台「鳝七条」", "value": "鳝22条", "note": "市政府制定" },
+    { "label": "省市每年安排资金", "value": "超 1 亿元", "note": "重点项目 6 个" }
+  ],
+  "photos": [
+    { "imageKey": "service-meeting", "caption": "2026 黄鳝产业品牌发展大会" },
+    { "imageKey": "service-class", "caption": "黄鳝健康养殖技术培训" }
+  ],
+  "banks": [
+    { "name": "中国银行", "customerValue": 19, "count": 19, "total": 1245 },
+    { "name": "中国邮政银行", "customerValue": 419, "count": 49, "total": 8663 },
+    { "name": "中国工商银行", "customerValue": 48, "count": 48, "total": 4950 },
+    { "name": "中国农业银行", "customerValue": 625, "count": 625, "total": 17540 }
+  ],
+  "insurance": [
+    { "label": "养殖保险承保金额", "value": "1.93 亿元", "note": "承保网箱 32.16 万口" },
+    { "label": "收入保险承保金额", "value": "2.40 亿元", "note": "承保网箱 11.98 万口" }
+  ],
+  "tech": [
+    { "name": "统防统治", "sessions": "58 场", "participants": "5,698 人次" },
+    { "name": "电商直播培训", "sessions": "18 场", "participants": "738 人次" },
+    { "name": "绿色养殖", "sessions": "25 场", "participants": "2,990 人次" },
+    { "name": "信息员培训", "sessions": "15 场", "participants": "1,125 人次" }
+  ],
+  "association": {
+    "photo": { "imageKey": "service-assoc", "caption": "中国渔业协会黄鳝产业分会 · 5 省市 8 县市主产区协同发展" },
+    "details": [
+      { "label": "入户会员", "value": "5,151 个", "note": "核心会员 51 个" },
+      { "label": "协同发展", "value": "8 县市", "note": "5 省市联动" },
+      { "label": "带动农户", "value": "8,663 户", "note": "全市推广" },
+      { "label": "培训人次", "value": "14,800 人次", "note": "四类培训合计" }
+    ]
+  }
+}

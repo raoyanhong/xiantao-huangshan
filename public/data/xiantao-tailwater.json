@@ -1,0 +1,227 @@
+{
+  "type" : "FeatureCollection",
+  "crs" : {
+    "type" : "name",
+    "properties" : {
+      "name" : "EPSG:4490"
+    }
+  },
+  "features" : [
+    {
+      "type" : "Feature",
+      "id" : 0,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.31430795522478,
+          30.233671668459799
+        ]
+      },
+      "properties" : {
+        "FID" : 0,
+        "Id" : 0,
+        "name" : "郭河镇红星村",
+        "lon" : 113.314307955,
+        "lat" : 30.233671668500001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 1,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.32546983684506,
+          30.240559578772228
+        ]
+      },
+      "properties" : {
+        "FID" : 1,
+        "Id" : 0,
+        "name" : "郭河镇建华村",
+        "lon" : 113.325469837,
+        "lat" : 30.240559578799999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 2,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.63332103100004,
+          30.196927491000054
+        ]
+      },
+      "properties" : {
+        "FID" : 2,
+        "Id" : 0,
+        "name" : "沙湖镇皮条洲村",
+        "lon" : 113.63332103099999,
+        "lat" : 30.196927491
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 3,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.64747409703202,
+          30.198586029567075
+        ]
+      },
+      "properties" : {
+        "FID" : 3,
+        "Id" : 0,
+        "name" : "沙湖镇余场村",
+        "lon" : 113.647474097,
+        "lat" : 30.198586029600001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 4,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.02185514422186,
+          30.390920470449107
+        ]
+      },
+      "properties" : {
+        "FID" : 4,
+        "Id" : 0,
+        "name" : "毛嘴镇小桥口村1",
+        "lon" : 113.021855144,
+        "lat" : 30.390920470400001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 5,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.0110211608289,
+          30.391957915447783
+        ]
+      },
+      "properties" : {
+        "FID" : 5,
+        "Id" : 0,
+        "name" : "毛嘴镇小桥口村2",
+        "lon" : 113.011021161,
+        "lat" : 30.391957915399999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 6,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.53340802136972,
+          30.30013680020728
+        ]
+      },
+      "properties" : {
+        "FID" : 6,
+        "Id" : 0,
+        "name" : "西流河镇义礼村1",
+        "lon" : 113.533408021,
+        "lat" : 30.300136800200001
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 7,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.52833762791195,
+          30.303684100675063
+        ]
+      },
+      "properties" : {
+        "FID" : 7,
+        "Id" : 0,
+        "name" : "西流河镇义礼村2",
+        "lon" : 113.528337628,
+        "lat" : 30.3036841007
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 8,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.18819021654384,
+          30.242945401996685
+        ]
+      },
+      "properties" : {
+        "FID" : 8,
+        "Id" : 0,
+        "name" : "通海口镇永长河村",
+        "lon" : 113.188190217,
+        "lat" : 30.242945402
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 9,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.16147878386681,
+          30.229731858453508
+        ]
+      },
+      "properties" : {
+        "FID" : 9,
+        "Id" : 0,
+        "name" : "通海口镇缪家台",
+        "lon" : 113.161478784,
+        "lat" : 30.229731858499999
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 10,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.23788798612139,
+          30.296718320766001
+        ]
+      },
+      "properties" : {
+        "FID" : 10,
+        "Id" : 0,
+        "name" : "排湖排北分场2",
+        "lon" : 113.237887986,
+        "lat" : 30.2967183208
+      }
+    },
+    {
+      "type" : "Feature",
+      "id" : 11,
+      "geometry" : {
+        "type" : "Point",
+        "coordinates" : [
+          113.22253332424933,
+          30.293237565890969
+        ]
+      },
+      "properties" : {
+        "FID" : 11,
+        "Id" : 0,
+        "name" : "排湖排北分场1",
+        "lon" : 113.222533324,
+        "lat" : 30.2932375659
+      }
+    }
+  ]
+}

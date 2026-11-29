@@ -1,0 +1,306 @@
+{
+  "kpis": [
+    {
+      "value": "31",
+      "unit": "个省市",
+      "label": "销售覆盖"
+    },
+    {
+      "value": "2000+",
+      "unit": "家门店",
+      "label": "终端渠道"
+    },
+    {
+      "value": "38,198",
+      "unit": "吨",
+      "label": "上半年销量"
+    },
+    {
+      "value": "24.83",
+      "unit": "亿 USD",
+      "label": "上半年交易额"
+    }
+  ],
+  "priceGuide": {
+    "month": "11月26",
+    "purchase": { "label": "当日托底收购价", "value": "30.3", "unit": "元/斤" },
+    "quotes": [
+      { "label": "批发价格", "value": "32.8", "unit": "元/斤", "changeLabel": "环比", "change": "-1.50 %", "tone": "green" },
+      { "label": "零售价格", "value": "36.1", "unit": "元/斤", "changeLabel": "环比", "change": "-0.28 %", "tone": "green" },
+      { "label": "中等规模", "value": "37.6", "unit": "元/斤", "changeLabel": "环比", "change": "+0.53 %", "tone": "red", "badge": "376 × 92" },
+      { "label": "大规模", "value": "34.6", "unit": "元/斤", "changeLabel": "环比", "change": "-1.14 %", "tone": "green" }
+    ]
+  },
+  "priceTrend": {
+    "range": "近7天",
+    "labels": ["11-20", "11-21", "11-22", "11-23", "11-24", "11-25", "11-26"],
+    "values": [16.5, 22, 29.5, 15, 25.5, 19, 12]
+  },
+  "warnings": [
+    { "icon": "red", "title": "白沙洲报价偏离基准", "time": "2026/11/26 15:50" },
+    { "icon": "yellow", "title": "北京市批发价连续3天上涨，上浮 +18.8%", "time": "2026/11/26 15:50" },
+    { "icon": "blue", "title": "深圳市批发价2日内上涨，累计 +2.7%", "time": "2026/11/26 15:50" }
+  ],
+  "marketAnalysis": {
+    "stats": [
+      { "label": "成交额", "value": "14.8", "unit": "亿", "tone": "red" },
+      { "label": "交易量", "value": "20.1", "unit": "吨", "tone": "orange" },
+      { "label": "成交笔数", "value": "1803", "unit": "笔", "tone": "purple" }
+    ],
+    "rank": [
+      { "badge": "TOP1", "name": "四川省", "value": "5.6", "unit": "吨", "percent": 100 },
+      { "badge": "TOP2", "name": "浙江省", "value": "3.25", "unit": "吨", "percent": 58 },
+      { "badge": "TOP3", "name": "广东省", "value": "2.16", "unit": "吨", "percent": 39 }
+    ]
+  },
+  "promotion": {
+    "tabs": ["市场拓展", "品牌推广"],
+    "rows": [
+      { "label": "新拓展新疆、西藏等省区市场", "value": "6省区" },
+      { "label": "北京 / 上海等 12 城高端直供", "value": "3,000万元", "tag": "品牌直营", "tone": "red" },
+      { "label": "出口拓展国家和地区", "value": "11个", "tag": "上半年125.6吨", "tone": "green" }
+    ]
+  },
+  "trade": {
+    "labels": [
+      "2025-01",
+      "2025-02",
+      "2025-03",
+      "2025-04",
+      "2025-05",
+      "2025-06",
+      "2025-07",
+      "2025-08",
+      "2025-09",
+      "2025-10",
+      "2025-11",
+      "2025-12",
+      "2026-01",
+      "2026-02",
+      "2026-03",
+      "2026-04",
+      "2026-05",
+      "2026-06",
+      "2026-07",
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "values": [
+      32.0,
+      34.43,
+      35.96,
+      34.81,
+      34.82,
+      34.09,
+      33.92,
+      38.62,
+      36.34,
+      32.23,
+      32.31,
+      34.09,
+      33.68,
+      34.5,
+      33.63,
+      34.2,
+      null,
+      null,
+      null,
+      31.94,
+      32.03,
+      29.98,
+      30.64
+    ],
+    "axis": [
+      "2025-01",
+      "2025-05",
+      "2025-09",
+      "2026-01",
+      "2026-05",
+      "2026-11"
+    ],
+    "summaries": [
+      {
+        "label": "区间均价",
+        "value": "33.71",
+        "note": "元/斤"
+      },
+      {
+        "label": "最高月",
+        "value": "38.62",
+        "note": "2025-08"
+      },
+      {
+        "label": "最低月",
+        "value": "29.98",
+        "note": "2026-10"
+      }
+    ],
+    "totals": {
+      "monthLabel": "2026-11",
+      "monthAmount": 1683,
+      "yearAmount": 467172,
+      "yearOrders": 20931,
+      "dayAmount": 56,
+      "dayOrders": 42
+    }
+  },
+  "marketExpansion": {
+    "photos": [
+      {
+        "imageKey": "sale-video",
+        "caption": "养殖户采访 · 「鳝鱼比较脆嫩」"
+      },
+      {
+        "imageKey": "sale-store",
+        "caption": "仙桃黄鳝 · 重庆直营店"
+      }
+    ],
+    "details": [
+      {
+        "label": "新拓展新疆、西藏等省区市场",
+        "value": "6 省区",
+        "note": "持续开拓"
+      },
+      {
+        "label": "北京 / 上海等 12 城高端直供",
+        "value": "3,000 万元",
+        "note": "品牌直营"
+      },
+      {
+        "label": "出口拓展国家和地区",
+        "value": "11 个",
+        "note": "上半年 125.6 吨"
+      },
+      {
+        "label": "上半年出口创汇",
+        "value": "1,185 万元",
+        "note": "同比攀升"
+      }
+    ]
+  },
+  "epi": [
+    {
+      "name": "批发价格指数",
+      "value": 32.8,
+      "changePct": -1.5
+    },
+    {
+      "name": "零售价格指数",
+      "value": 36.1,
+      "changePct": -0.28
+    },
+    {
+      "name": "#中等规格",
+      "value": 37.6,
+      "changePct": 0.53
+    },
+    {
+      "name": "#大规格",
+      "value": 34.6,
+      "changePct": -1.14
+    }
+  ],
+  "marketPrices": [
+    {
+      "market": "先锋市场",
+      "price": 30.27,
+      "changePct": 0.89
+    },
+    {
+      "market": "武汉白沙洲",
+      "price": 33.67,
+      "changePct": 0.5
+    }
+  ],
+  "exports": [
+    {
+      "date": "2025-05-23",
+      "product": "鳝鱼段",
+      "quantity": 5263,
+      "valueUsd": 69444,
+      "country": "美国"
+    },
+    {
+      "date": "2025-05-08",
+      "product": "冷冻调理鳝鱼罐头",
+      "quantity": 3636,
+      "valueUsd": 55556,
+      "country": "法国"
+    },
+    {
+      "date": "2025-04-22",
+      "product": "冷冻鳝鱼片",
+      "quantity": 4020,
+      "valueUsd": 56944,
+      "country": "新西兰"
+    },
+    {
+      "date": "2025-04-07",
+      "product": "鳝鱼丝",
+      "quantity": 3469,
+      "valueUsd": 47222,
+      "country": "澳大利亚"
+    },
+    {
+      "date": "2025-03-21",
+      "product": "冷鲜调理鳝鱼丝",
+      "quantity": 3429,
+      "valueUsd": 50000,
+      "country": "美国"
+    }
+  ],
+  "exportCountries": [
+    {
+      "country": "新加坡",
+      "tons": 15,
+      "color": "#35D6C6"
+    },
+    {
+      "country": "马来西亚",
+      "tons": 14,
+      "color": "#3ECF8E"
+    },
+    {
+      "country": "日本",
+      "tons": 11,
+      "color": "#4A90E2"
+    },
+    {
+      "country": "韩国",
+      "tons": 9,
+      "color": "#F5C242"
+    },
+    {
+      "country": "香港",
+      "tons": 8,
+      "color": "#E8863B"
+    }
+  ],
+  "brandPromotion": {
+    "photos": [
+      {
+        "imageKey": "sale-expo",
+        "caption": "「仙桃黄鳝」省域区域公用品牌推介会 · 湖北武汉"
+      }
+    ],
+    "details": [
+      {
+        "label": "品牌推广遍布城市",
+        "value": "20 多座",
+        "note": "全国巡回"
+      },
+      {
+        "label": "参加全国性展会",
+        "value": "12 场",
+        "note": "火锅博览会等"
+      },
+      {
+        "label": "良品铺子 / 盒马鲜生 / 山姆超市等合作",
+        "value": "30 余个",
+        "note": "品牌渠道"
+      }
+    ]
+  }
+}

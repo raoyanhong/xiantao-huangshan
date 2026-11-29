@@ -1,0 +1,499 @@
+<template>
+  <div class="twm">
+    <div ref="siteRef" class="twm-site">
+      <button
+        class="twm-select-btn"
+        type="button"
+        :aria-expanded="selectorOpen"
+        aria-label="切换尾水村站"
+        @click.stop="toggleSelector"
+      >
+        <b>{{ currentDevice.name }}</b><i class="twm-caret" />
+      </button>
+      <span class="twm-updated">{{ latest?.time ? `更新 ${formatAxisTime(latest.time)}` : '等待数据' }}</span>
+
+      <div v-if="selectorOpen" class="twm-select" @click.stop>
+        <div v-for="group in townGroups" :key="group.town" class="twm-group">
+          <em>{{ group.town }}</em>
+          <button
+            v-for="device in group.devices"
+            :key="device.id"
+            type="button"
+            class="twm-opt"
+            :class="{ on: device.id === currentId }"
+            @click="chooseDevice(device)"
+          >
+            {{ device.name }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <MetricStrip :metrics="tailMetrics" />
+
+    <div class="twm-hd">
+      <i class="twm-bar" aria-hidden="true" />
+      <span>监测数据</span>
+      <div class="twm-views" role="group" aria-label="监测数据展示方式">
+        <button type="button" :class="{ on: view === 'chart' }" :aria-pressed="view === 'chart'" @click="view = 'chart'">数据图</button>
+        <button type="button" :class="{ on: view === 'table' }" :aria-pressed="view === 'table'" @click="view = 'table'">数据表</button>
+      </div>
+    </div>
+
+    <div class="twm-body" :class="{ 'is-table': showTable }">
+      <div v-if="historyLoading" class="twm-state">历史数据加载中…</div>
+      <div v-else-if="historyError && !historyRows.length" class="twm-state">数据获取失败</div>
+      <div v-else-if="!historyRows.length" class="twm-state">该时段暂无历史数据</div>
+      <FarmTrendChart
+        v-else-if="view === 'chart'"
+        :points="trendPoints"
+        :legend="TAIL_LEGEND"
+        :active-key="activeMetric"
+        @select="key => activeMetric = key as TailMetricKey"
+      />
+      <div v-else class="twm-table">
+        <div class="twm-tr twm-th">
+          <span>时间</span><span>溶解氧</span><span>水温</span><span>PH</span><span>氨氮</span><span>浊度</span>
+        </div>
+        <div class="twm-tbody">
+          <div v-for="row in pageRows" :key="row.time" class="twm-tr">
+            <span>{{ formatAxisTime(row.time) }}</span>
+            <span v-for="metric in TAIL_METRICS" :key="metric.key" :class="{ on: metric.key === activeMetric }">
+              {{ cell(row, metric) }}
+            </span>
+          </div>
+        </div>
+        <div class="twm-pager">
+          <button type="button" :disabled="page <= 1" @click="page -= 1">上一页</button>
+          <em>{{ page }} / {{ pageCount }} 页 · 共 {{ historyRows.length }} 条</em>
+          <button type="button" :disabled="page >= pageCount" @click="page += 1">下一页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import {
+  TAIL_DEVICES,
+  TAIL_METRICS,
+  emptyTailValues,
+  fetchDeviceHistory,
+  fetchDeviceLatest,
+  type TailDevice,
+  type TailHistoryRow,
+  type TailLatestReading,
+  type TailMetricKey,
+  type TailMetricMeta,
+  type TailValues,
+} from '@/api/iot-tailwater'
+import MetricStrip from './MetricStrip.vue'
+import FarmTrendChart, { type FarmTrendPoint } from './FarmTrendChart.vue'
+import { tailWaterSelection } from '../tailWaterSelection'
+import { TAIL_LEGEND, type FarmMetricItem, type FarmTone } from '../designTokens'
+
+/** 设计稿展示口径：PH 大写、单位按设计稿、配色按指标 */
+const DISPLAY: Record<TailMetricKey, { label: string; unit: string; tone: FarmTone }> = {
+  dissolvedOxygen: { label: '溶解氧', unit: 'mg/l', tone: 'green' },
+  waterTemperature: { label: '水温', unit: '℃', tone: 'red' },
+  ph: { label: 'PH', unit: '', tone: 'blue' },
+  ammoniaNitrogen: { label: '氨氮', unit: 'mg/l', tone: 'purple' },
+  turbidity: { label: '浊度', unit: 'ntu', tone: 'orange' },
+}
+
+const currentId = ref(TAIL_DEVICES[0]!.id)
+const currentDevice = computed(() => TAIL_DEVICES.find(device => device.id === currentId.value) ?? TAIL_DEVICES[0]!)
+
+const latest = ref<TailLatestReading | null>(null)
+const latestValues = computed<TailValues>(() => latest.value?.values ?? emptyTailValues())
+
+const siteRef = ref<HTMLElement | null>(null)
+const selectorOpen = ref(false)
+const view = ref<'chart' | 'table'>('chart')
+const activeMetric = ref<TailMetricKey>('dissolvedOxygen')
+const rangeStart = ref<Date | null>(new Date(Date.now() - 24 * 60 * 60 * 1000))
+const rangeEnd = ref<Date | null>(new Date())
+const historyRows = ref<TailHistoryRow[]>([])
+const historyLoading = ref(false)
+const historyError = ref('')
+
+const PAGE_SIZE = 20
+const page = ref(1)
+const tableRows = computed(() => [...historyRows.value].reverse())
+const pageCount = computed(() => Math.max(1, Math.ceil(tableRows.value.length / PAGE_SIZE)))
+const pageRows = computed(() =>
+  tableRows.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
+)
+const showTable = computed(
+  () => view.value === 'table' && historyRows.value.length > 0 && !historyError.value,
+)
+
+const tailMetrics = computed<FarmMetricItem[]>(() => TAIL_METRICS.map(meta => ({
+  label: DISPLAY[meta.key].label,
+  value: metricText(meta),
+  unit: DISPLAY[meta.key].unit,
+  tone: DISPLAY[meta.key].tone,
+})))
+
+const trendPoints = computed<FarmTrendPoint[]>(() => historyRows.value.map(row => ({
+  time: formatAxisTime(row.time),
+  value: row.values[activeMetric.value],
+})))
+
+const townGroups = computed(() => {
+  const groups: Array<{ town: string; devices: TailDevice[] }> = []
+  for (const device of TAIL_DEVICES) {
+    const group = groups.find(item => item.town === device.town)
+    if (group) group.devices.push(device)
+    else groups.push({ town: device.town, devices: [device] })
+  }
+  return groups
+})
+
+/** 11-26 09:30 → 11-26 9:30，与设计稿轴标签一致 */
+function formatAxisTime(value: string): string {
+  return value.slice(5, 16).replace(' 0', ' ')
+}
+
+function metricValue(key: TailMetricKey): number | null {
+  return latestValues.value[key]
+}
+
+function metricText(metric: TailMetricMeta): string {
+  const value = metricValue(metric.key)
+  return value == null ? '—' : value.toFixed(metric.digits)
+}
+
+function cell(row: TailHistoryRow, metric: TailMetricMeta): string {
+  const value = row.values[metric.key]
+  return value == null ? '—' : value.toFixed(metric.digits)
+}
+
+function resetRange(): void {
+  const now = new Date()
+  rangeEnd.value = now
+  rangeStart.value = new Date(now.getTime() - 24 * 60 * 60 * 1000)
+}
+
+let latestSeq = 0
+async function loadLatest(deviceId: number): Promise<void> {
+  const seq = ++latestSeq
+  try {
+    const reading = await fetchDeviceLatest(deviceId)
+    if (seq !== latestSeq) return
+    latest.value = reading
+  } catch {
+    if (seq !== latestSeq) return
+    latest.value = null
+  }
+}
+
+let historySeq = 0
+async function loadHistory(deviceId: number, from: Date, to: Date): Promise<void> {
+  const seq = ++historySeq
+  historyLoading.value = true
+  historyError.value = ''
+  try {
+    const result = await fetchDeviceHistory(deviceId, from, to)
+    if (seq !== historySeq) return
+    historyRows.value = result.rows
+    page.value = 1
+  } catch (error) {
+    if (seq !== historySeq) return
+    historyRows.value = []
+    historyError.value = error instanceof Error ? error.message : '历史数据加载失败'
+  } finally {
+    if (seq === historySeq) historyLoading.value = false
+  }
+}
+
+function toggleSelector(): void {
+  selectorOpen.value = !selectorOpen.value
+}
+
+function chooseDevice(device: TailDevice): void {
+  selectorOpen.value = false
+  if (device.id === currentId.value) return
+  currentId.value = device.id
+  latest.value = null
+  view.value = 'chart'
+  resetRange()
+  void loadLatest(device.id)
+  if (rangeStart.value && rangeEnd.value) void loadHistory(device.id, rangeStart.value, rangeEnd.value)
+}
+
+/** 地图尾水点位点击 → 右侧页签切到该村站 */
+watch(
+  () => tailWaterSelection.value?.nonce,
+  () => {
+    const id = tailWaterSelection.value?.deviceId
+    if (id === undefined || id === currentId.value) return
+    const device = TAIL_DEVICES.find(item => item.id === id)
+    if (device) chooseDevice(device)
+  },
+)
+
+function onDocumentClick(event: MouseEvent): void {
+  if (!selectorOpen.value) return
+  if (siteRef.value && !siteRef.value.contains(event.target as Node)) selectorOpen.value = false
+}
+
+onMounted(() => {
+  document.addEventListener('click', onDocumentClick)
+  void loadLatest(currentId.value)
+  if (rangeStart.value && rangeEnd.value) {
+    void loadHistory(currentId.value, rangeStart.value, rangeEnd.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('click', onDocumentClick)
+})
+
+defineExpose({
+  openSelector: () => {
+    selectorOpen.value = true
+  },
+})
+</script>
+
+<style scoped>
+.twm {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.twm-site {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.twm-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  color: #164387;
+  cursor: pointer;
+}
+.twm-select-btn b { font-weight: 700; }
+.twm-caret {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #2371f7;
+}
+.twm-updated {
+  margin-left: auto;
+  font-size: 16px;
+  color: #4b83b4;
+  white-space: nowrap;
+}
+.twm-select {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 268px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid #2e86d8;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 18px #0a4f8a33;
+}
+.twm-group + .twm-group {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dashed #8fc7e8;
+}
+.twm-group > em {
+  display: block;
+  padding: 1px 4px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 22px;
+  color: #4b83b4;
+}
+.twm-opt {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
+  text-align: left;
+  cursor: pointer;
+}
+.twm-opt:hover,
+.twm-opt.on { background: #d8eeff; }
+.twm-hd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.twm-bar {
+  flex: none;
+  width: 5px;
+  height: 20px;
+  border-radius: 2px;
+  background: #2371f7;
+}
+.twm-hd > span {
+  font-size: 18px;
+  font-weight: 700;
+  color: #164387;
+}
+.twm-views {
+  display: flex;
+  margin-left: auto;
+}
+.twm-views button {
+  position: relative;
+  border: 1px solid #8fc7e8;
+  background: #ffffffcc;
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 24px;
+  color: #164387;
+  cursor: pointer;
+}
+.twm-views button:first-child { border-radius: 4px 0 0 4px; }
+.twm-views button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.twm-views button.on {
+  border-color: #0a4f8a;
+  background: linear-gradient(#2e86d8, #0a4f8a);
+  color: #fff;
+}
+.twm-views button.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 3px;
+  background: #ffcf3f;
+}
+.twm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+.twm-body.is-table { overflow: hidden; }
+.twm-state {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: #4b83b4;
+  border: 1px dashed #8fc7e8aa;
+  border-radius: 6px;
+}
+.twm-table {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #8fc7e866;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.twm-tbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.twm-tr {
+  display: grid;
+  grid-template-columns: 1.25fr repeat(5, 1fr);
+  padding: 0 5px;
+  height: 28px;
+  min-height: 28px;
+  border-top: 1px solid #8fc7e844;
+  font-size: 16px;
+  line-height: 28px;
+  color: #164387;
+}
+.twm-tbody .twm-tr:nth-child(even) { background: #eaf6ff80; }
+.twm-tr span {
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twm-tr span:first-child { text-align: left; }
+.twm-tr span.on { color: #2371f7; font-weight: 700; }
+.twm-th {
+  flex: none;
+  border-top: 0;
+  background: #dceeff;
+  font-weight: 700;
+}
+.twm-pager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 5px;
+  border-top: 1px solid #8fc7e866;
+  background: #eaf6ffb3;
+}
+.twm-pager em {
+  flex: 1;
+  font-style: normal;
+  font-size: 16px;
+  color: #4b83b4;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twm-pager button {
+  flex: none;
+  border: 1px solid #2e86d8;
+  border-radius: 3px;
+  background: #eaf6ff;
+  padding: 0 7px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 20px;
+  color: #164387;
+  cursor: pointer;
+}
+.twm-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
+body.dark .twm-select,
+body.dark .twm-state { background: #0b2e57; border-color: #1b5a93; }
+body.dark .twm-opt { color: #d7ecff; }
+body.dark .twm-opt:hover,
+body.dark .twm-opt.on { background: #12508b; }
+body.dark .twm-select-btn,
+body.dark .twm-hd > span,
+body.dark .twm-tr { color: #d8ecff; }
+body.dark .twm-updated,
+body.dark .twm-group > em,
+body.dark .twm-pager em { color: #8fbee4; }
+body.dark .twm-th { background: #0d3a6b; }
+body.dark .twm-views button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
+body.dark .twm-views button.on { background: linear-gradient(#2e86d8, #0a4f8a); color: #fff; }
+body.dark .twm-pager { background: #0a2a52cc; }
+body.dark .twm-pager button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
+</style>
