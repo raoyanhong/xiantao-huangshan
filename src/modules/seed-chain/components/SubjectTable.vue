@@ -1,21 +1,23 @@
 <template>
-  <div class="cp-th">
-    <span>序号</span><span>企业名称</span><span>繁育量</span><span>存活量</span><span>存活率</span>
-  </div>
-  <div class="cp-subjlist">
-    <div
-      v-for="(subject, index) in subjects"
-      :key="subject.id"
-      class="cp-tr"
-      :class="{ active: index === active }"
-      :data-subj-locate="index"
-      @click="emit('select', subject, index)"
-    >
-      <span class="no">{{ index + 1 }}</span>
-      <span class="nm" :title="subject.name">{{ subject.name }}</span>
-      <span class="q">{{ subject.breedingQty.toLocaleString() }}</span>
-      <span class="s">{{ subject.survivalQty.toLocaleString() }}</span>
-      <span class="r" :class="rateClass(rate(subject))">{{ rate(subject).toFixed(1) }}%</span>
+  <div class="cp-proc">
+    <div class="cp-th">
+      <span>序号</span><span>企业名称</span><span>繁育量</span><span>存活量</span><span>存活率</span>
+    </div>
+    <div class="cp-subjlist">
+      <div
+        v-for="(subject, index) in subjects"
+        :key="subject.id"
+        class="cp-tr"
+        :class="{ active: index === active }"
+        :data-subj-locate="index"
+        @click="emit('select', subject, index)"
+      >
+        <span class="no">{{ index + 1 }}</span>
+        <span class="nm" :title="subject.name">{{ subject.name }}</span>
+        <span class="q">{{ subject.breedingQty.toLocaleString() }}</span>
+        <span class="s">{{ subject.survivalQty.toLocaleString() }}</span>
+        <span class="r" :class="rateClass(rate(subject))">{{ rate(subject).toFixed(1) }}%</span>
+      </div>
     </div>
   </div>
 </template>
@@ -39,33 +41,56 @@ function rate(subject: BreedingSubject) {
 
 /**
  * 存活率按设计稿三档着色：
- * 低于 50% 警示橙、50%~70% 主题蓝、70% 及以上达标绿。
+ * 30%~50% 警示橙、70% 及以上达标绿、其余主题蓝。
  */
 function rateClass(value: number) {
-  if (value < 50) return 'low'
-  if (value < 70) return 'mid'
-  return 'high'
+  if (value >= 30 && value < 50) return 'low'
+  if (value >= 70) return 'high'
+  return 'mid'
 }
 </script>
 
 <style scoped>
-/* 表头：浅色色带 + 加粗深字 + 底部分隔线；与数据行共用同一栅格与内边距，列严格对齐 */
+.cp-proc {
+  border: 1px solid #8DCEFF;
+  border-radius: 4px;
+  overflow: hidden;
+}
+/* 表头：浅蓝色带 + 加粗深字 + 底部分隔线；与数据行共用同一栅格，列严格对齐 */
 .cp-th {
-  padding: 6px;
-  background: linear-gradient(90deg, #E1F1FF, #F5FBFF);
-  border: 1px solid #8FC7E866;
-  border-bottom: 1px solid #8FC7E8CC;
-  border-radius: 6px 6px 0 0;
+  padding: 15px 10px;
   font-weight: 700;
+  font-size: 16px;
   color: #164387;
+}
+
+.cp-subjlist {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  scrollbar-width: thin;
+  scrollbar-color: #8FC7E855 transparent;
+}
+.cp-subjlist::-webkit-scrollbar {
+  width: 4px;
+}
+.cp-subjlist::-webkit-scrollbar-thumb {
+  background: #8FC7E855;
+  border-radius: 2px;
 }
 /* 数据行与表头同内边距，避免列错位 */
 .cp-subjlist .cp-tr {
-  padding: 0 6px;
+  flex: 0 0 auto;
+  padding: 10px;
+  border-bottom: 1px solid #EAF6FF;
+  color: #164387;
 }
-/* 淡斑马纹辅助阅读；悬停与选中态优先 */
-.cp-subjlist .cp-tr:nth-child(even):not(.active):not(:hover) {
-  background: #F4FAFF;
+.cp-subjlist .cp-tr .no,
+.cp-subjlist .cp-tr .nm {
+  color: #164387;
+  font-weight: 400;
+  text-align: left;
 }
 /* 繁育量 / 存活量：主题蓝；存活率按档位橙 / 蓝 / 绿 */
 .cp-tr .q,
@@ -79,39 +104,25 @@ function rateClass(value: number) {
 .cp-tr .r.high {
   color: #11CA14;
 }
-/* 选中态：与右侧企业详情当前企业保持一致（沿用「精深加工」企业列表样式） */
-.cp-tr.active {
-  background: linear-gradient(90deg, #00A39922, #EAF6FF88);
-  box-shadow: inset 3px 0 var(--teal);
-}
-.cp-tr.active .nm {
-  font-weight: 700;
-  color: #164387;
-}
-.cp-tr.active .no {
-  color: var(--teal);
-}
+/* 选中态沿用设计稿：不做额外底色或左侧色条，仅保留交互选中行为 */
 </style>
 
 <style>
-body.dark .cp-subjlist .cp-tr.active {
-  background: #0D3A6B;
-  box-shadow: inset 3px 0 var(--teal);
-}
-body.dark .cp-subjlist .cp-tr.active .nm {
-  color: #EAF7FF;
-}
-/* 深色表头：冷光蓝色带，保持与浅色同一层级 */
-body.dark .cp-seed-listsec .cp-th {
+/* 深色主题：沿用同一层级的表头与底板，不做斑马纹 / 选中底色 */
+body.dark #chain-panel-left .cp-th {
   background: linear-gradient(90deg, #0D3A6B, #123F6E);
-  border-color: #1B5A93;
   border-bottom-color: #2F7FC2;
   color: #D8ECFF;
 }
-body.dark .cp-seed-listsec .cp-subjlist .cp-tr:nth-child(even):not(.active):not(:hover) {
-  background: #0A2A52;
+body.dark #chain-panel-left .cp-proc {
+  border-color: #1B5A93;
 }
-body.dark .cp-seed-listsec .cp-subjlist .cp-tr:hover {
-  background: #0D3A6B;
+body.dark #chain-panel-left .cp-subjlist {
+  background: linear-gradient(91.86deg, #0B2E57dd, #082646cc);
+}
+body.dark #chain-panel-left .cp-tr,
+body.dark #chain-panel-left .cp-tr .no,
+body.dark #chain-panel-left .cp-tr .nm {
+  color: #D8ECFF;
 }
 </style>

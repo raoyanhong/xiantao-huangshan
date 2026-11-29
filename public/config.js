@@ -99,4 +99,13 @@ window.__APP_CONFIG__ = {
     productName: '水站监测设备',
     enabled: true,
   },
+
+  /* ─────────── 六、气象服务 ─────────── */
+  weather: {
+    // 实时预报接口；浏览器无法直连外网时改为内网同源反代地址。
+    baseUrl: 'https://api.open-meteo.com/v1/forecast',
+    location: '仙桃市 · 张沟镇养殖区',
+    latitude: 30.3615,
+    longitude: 113.4539,
+  },
 };

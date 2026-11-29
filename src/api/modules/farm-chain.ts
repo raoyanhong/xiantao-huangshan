@@ -1,6 +1,7 @@
 /** 六环节「养」业务域接口映射。 */
 import { get } from '@/api/request';
 import { HS_API_ENABLED, getFarmBreedingStats } from '@/api/hs-api';
+import { emptyWeather } from '@/api/modules/weather';
 import type {
   FarmChainData,
   FarmKpi,
@@ -20,7 +21,7 @@ interface MockWaterQualityPond {
   passRate?: number | null;
 }
 
-interface MockFarmChainData extends Omit<FarmChainData, 'waterQuality'> {
+interface MockFarmChainData extends Omit<FarmChainData, 'waterQuality' | 'weather'> {
   waterQuality: {
     updatedAt: string;
     thresholds: WaterQualityThresholds;
@@ -66,7 +67,8 @@ interface KpiValues {
 let lastKpi: KpiValues | null = null;
 
 /**
- * 健康养殖面板基础数据：四项 KPI 取 /farm-breeding/stats，水质 / 尾水 / 气象来自本地快照。
+ * 健康养殖面板基础数据：四项 KPI 取 /farm-breeding/stats，水质 / 尾水来自本地快照。
+ * 气象由 useFarmChain 并行调用实时接口后覆盖本函数的空 weather；不保留写死气象数值。
  * 水站设备水质由 useFarmChain 并行调用物联接口后覆盖本函数的 waterQuality。
  *
  * 口径说明：
@@ -78,7 +80,11 @@ let lastKpi: KpiValues | null = null;
 export async function getFarmChain(): Promise<FarmChainData> {
   const loadBase = async (): Promise<FarmChainData> => {
     const mock = await get<MockFarmChainData>('/farm-chain');
-    return { ...mock, waterQuality: normalizeMockWaterQuality(mock.waterQuality) };
+    return {
+      ...mock,
+      waterQuality: normalizeMockWaterQuality(mock.waterQuality),
+      weather: emptyWeather(),
+    };
   };
   if (!HS_API_ENABLED) return loadBase();
 

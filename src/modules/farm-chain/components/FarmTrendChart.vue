@@ -102,8 +102,8 @@ const option = computed<EChartsOption>(() => ({
       color: {
         type: 'linear', x: 0, y: 0, x2: 0, y2: 1,
         colorStops: [
-          { offset: 0, color: 'rgba(46,134,216,0.38)' },
-          { offset: 1, color: 'rgba(46,134,216,0.02)' },
+          { offset: 0, color: 'rgba(46,155,240,0.36)' },
+          { offset: 1, color: 'rgba(46,155,240,0.02)' },
         ],
       },
     },
@@ -119,10 +119,9 @@ const option = computed<EChartsOption>(() => ({
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  padding: 6px 8px 8px;
-  border: 1px solid #8fc7e866;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #eaf6ffcc, #dceeffaa);
+  padding: 10px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
 }
 .farm-trend-legend {
   flex: none;
@@ -144,7 +143,7 @@ const option = computed<EChartsOption>(() => ({
   font-family: inherit;
   font-size: 16px;
   line-height: 22px;
-  color: #4b83b4;
+  color: #6f90ad;
   cursor: pointer;
   white-space: nowrap;
 }

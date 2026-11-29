@@ -1,35 +1,36 @@
 <template>
   <div class="twm">
-    <div ref="siteRef" class="twm-site">
-      <button
-        class="twm-select-btn"
-        type="button"
-        :aria-expanded="selectorOpen"
-        aria-label="切换尾水村站"
-        @click.stop="toggleSelector"
-      >
-        <b>{{ currentDevice.name }}</b><i class="twm-caret" />
-      </button>
-      <span class="twm-updated">{{ latest?.time ? `更新 ${formatAxisTime(latest.time)}` : '等待数据' }}</span>
+    <div class="twm-meta">
+      <div ref="siteRef" class="twm-site">
+        <button
+          class="twm-select-btn"
+          type="button"
+          :aria-expanded="selectorOpen"
+          aria-label="切换尾水村站"
+          @click.stop="toggleSelector"
+        >
+          <b>{{ currentDevice.name }}</b><i class="twm-caret" />
+        </button>
+        <span class="twm-updated">{{ latest?.time ? `更新 ${formatAxisTime(latest.time)}` : '等待数据' }}</span>
 
-      <div v-if="selectorOpen" class="twm-select" @click.stop>
-        <div v-for="group in townGroups" :key="group.town" class="twm-group">
-          <em>{{ group.town }}</em>
-          <button
-            v-for="device in group.devices"
-            :key="device.id"
-            type="button"
-            class="twm-opt"
-            :class="{ on: device.id === currentId }"
-            @click="chooseDevice(device)"
-          >
-            {{ device.name }}
-          </button>
+        <div v-if="selectorOpen" class="twm-select" @click.stop>
+          <div v-for="group in townGroups" :key="group.town" class="twm-group">
+            <em>{{ group.town }}</em>
+            <button
+              v-for="device in group.devices"
+              :key="device.id"
+              type="button"
+              class="twm-opt"
+              :class="{ on: device.id === currentId }"
+              @click="chooseDevice(device)"
+            >
+              {{ device.name }}
+            </button>
+          </div>
         </div>
       </div>
+      <MetricStrip :metrics="tailMetrics" />
     </div>
-
-    <MetricStrip :metrics="tailMetrics" />
 
     <div class="twm-hd">
       <i class="twm-bar" aria-hidden="true" />
@@ -267,13 +268,21 @@ defineExpose({
   height: 100%;
   min-height: 0;
 }
+/* 与水质监测 .wqs-meta 同款卡片：无边框/阴影、同渐变与圆角 */
+.twm-meta {
+  flex: none;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+}
 .twm-site {
   position: relative;
   flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .twm-select-btn {
   display: inline-flex;
@@ -371,18 +380,18 @@ defineExpose({
   position: relative;
   border: 1px solid #8fc7e8;
   background: #ffffffcc;
-  padding: 0 10px;
+  padding: 0 14px;
   font-family: inherit;
   font-size: 16px;
-  line-height: 24px;
+  line-height: 28px;
   color: #164387;
   cursor: pointer;
 }
 .twm-views button:first-child { border-radius: 4px 0 0 4px; }
 .twm-views button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
 .twm-views button.on {
-  border-color: #0a4f8a;
-  background: linear-gradient(#2e86d8, #0a4f8a);
+  border-color: #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
   color: #fff;
 }
 .twm-views button.on::after {
@@ -390,8 +399,9 @@ defineExpose({
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: -1px;
   height: 3px;
+  border-radius: 1px;
   background: #ffcf3f;
 }
 .twm-body {
@@ -410,6 +420,7 @@ defineExpose({
   border: 1px dashed #8fc7e8aa;
   border-radius: 6px;
 }
+/* 数据表样式与水质监测 .wqs-table 同款：浅蓝细边 + 蓝色表头 + 斑马纹 */
 .twm-table {
   box-sizing: border-box;
   height: 100%;
@@ -419,14 +430,18 @@ defineExpose({
   border-radius: 6px;
   overflow: hidden;
 }
-.twm-tbody { flex: 1 1 auto; min-height: 0; overflow: auto; }
+.twm-tbody {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
 .twm-tr {
   display: grid;
   grid-template-columns: 1.25fr repeat(5, 1fr);
-  padding: 0 5px;
+  align-items: center;
+  padding: 0 6px;
   height: 28px;
   min-height: 28px;
-  border-top: 1px solid #8fc7e844;
   font-size: 16px;
   line-height: 28px;
   color: #164387;
@@ -443,7 +458,6 @@ defineExpose({
 .twm-tr span.on { color: #2371f7; font-weight: 700; }
 .twm-th {
   flex: none;
-  border-top: 0;
   background: #dceeff;
   font-weight: 700;
 }
@@ -453,7 +467,7 @@ defineExpose({
   align-items: center;
   gap: 5px;
   height: 27px;
-  padding: 0 5px;
+  padding: 0 6px;
   border-top: 1px solid #8fc7e866;
   background: #eaf6ffb3;
 }
@@ -481,7 +495,7 @@ defineExpose({
 }
 .twm-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
 body.dark .twm-select,
-body.dark .twm-state { background: #0b2e57; border-color: #1b5a93; }
+body.dark .twm-state { background: #0b2e57; border-color: #7fdbff; }
 body.dark .twm-opt { color: #d7ecff; }
 body.dark .twm-opt:hover,
 body.dark .twm-opt.on { background: #12508b; }
@@ -491,6 +505,7 @@ body.dark .twm-tr { color: #d8ecff; }
 body.dark .twm-updated,
 body.dark .twm-group > em,
 body.dark .twm-pager em { color: #8fbee4; }
+body.dark .twm-table { border-color: #1b5a93; }
 body.dark .twm-th { background: #0d3a6b; }
 body.dark .twm-views button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
 body.dark .twm-views button.on { background: linear-gradient(#2e86d8, #0a4f8a); color: #fff; }

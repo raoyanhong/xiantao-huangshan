@@ -3,7 +3,11 @@ export interface AdminWarning {
   id: string;
   /** 预警级别：red 高 / yellow 中 / blue 提示 */
   level: 'red' | 'yellow' | 'blue';
+  /** 企业名称：卡片不展示，仅用于 hover 提示 */
+  company?: string;
+  /** 卡片主行：处罚事由 */
   title: string;
+  /** 卡片副行：处罚结果 */
   summary: string;
   date: string;
 }

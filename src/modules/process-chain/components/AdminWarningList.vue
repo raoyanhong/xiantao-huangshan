@@ -1,11 +1,14 @@
 <template>
   <div class="cp-warn">
-    <div v-for="item in items" :key="item.id" class="cp-warn-row" :title="item.title">
+    <div
+      v-for="item in items"
+      :key="item.id"
+      class="cp-warn-row"
+      :title="`${item.company ?? ''}｜${item.title}｜${item.summary}（${item.date}）`"
+    >
       <img class="cp-warn-ico" :src="WARNING_ICONS[item.level]" alt="" />
-      <div class="cp-warn-main">
-        <b class="cp-warn-title">{{ item.title }}</b>
-        <span class="cp-warn-sum">{{ item.summary }}</span>
-      </div>
+      <b class="cp-warn-title">{{ item.title }}</b>
+      <span class="cp-warn-sum">{{ item.summary }}</span>
       <time class="cp-warn-date">{{ item.date }}</time>
     </div>
   </div>
@@ -24,7 +27,7 @@ defineProps<{
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 6px;
+  gap: 5px;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -39,60 +42,64 @@ defineProps<{
   border-radius: 2px;
 }
 
+/* 设计稿 524px 宽卡片 80px / 图标 53px / 标题 22px，按面板 400px 等比换算 */
 .cp-warn-row {
-  display: flex;
+  display: grid;
   flex: none;
-  align-items: flex-start;
-  gap: 7px;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  grid-template-rows: 22px 20px;
+  align-content: center;
+  column-gap: 12px;
   min-width: 0;
-  padding: 6px 7px;
-  border: 1px solid #8FC7E866;
-  border-radius: 6px;
-  background: #FFFFFFcc;
+  height: 61px;
+  padding: 8px 12px;
+  border: 1px solid #C8DEEE;
+  border-radius: 7px;
+  background: linear-gradient(90deg, #F4F9FE 0%, #E9F4FC 48%, #D2E4F2 100%);
 }
 .cp-warn-ico {
-  width: 22px;
-  height: 22px;
-  flex: none;
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 40px;
+  height: 40px;
   object-fit: contain;
 }
-.cp-warn-main {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-}
+/* 标题独占第一行整宽；副标题与日期同处第二行，与设计稿一致 */
 .cp-warn-title {
+  grid-column: 2 / 4;
+  grid-row: 1;
   overflow: hidden;
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
-  line-height: 18px;
-  color: var(--brand);
+  line-height: 22px;
+  color: #174387;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .cp-warn-sum {
+  grid-column: 2;
+  grid-row: 2;
   overflow: hidden;
-  font-size: 12px;
-  line-height: 16px;
-  color: var(--sub);
+  font-size: 15px;
+  line-height: 20px;
+  color: #41669E;
   white-space: nowrap;
   text-overflow: ellipsis;
 }
 .cp-warn-date {
-  flex: none;
-  margin-top: 1px;
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--gray);
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  font-size: 15px;
+  line-height: 20px;
+  color: #3D649D;
   white-space: nowrap;
 }
 </style>
 
 <style>
 body.dark .cp-warn-row {
-  background: linear-gradient(#0B2E57dd, #082646cc);
+  background: linear-gradient(90deg, #0B2E57dd, #082646cc);
   border-color: #1B5A93;
 }
 body.dark .cp-warn-title {

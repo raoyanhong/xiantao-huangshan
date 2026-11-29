@@ -2,9 +2,10 @@ import { ref } from 'vue'
 import { env } from '@/config/env'
 import { getFarmChain } from '@/api/modules/farm-chain'
 import { getIotWaterQualityData } from '@/api/modules/iot-water-quality'
+import { getWeather } from '@/api/modules/weather'
 import type { FarmChainData } from './types'
 
-/** 「养」面板取数：底数 / 尾水 / 气象快照 + 物联水质设备最新上报值。 */
+/** 「养」面板取数：底数 / 尾水本地快照 + 实时气象 + 物联水质设备最新上报值。 */
 export function useFarmChain() {
   const data = ref<FarmChainData | null>(null)
   const loading = ref(false)
@@ -26,14 +27,19 @@ export function useFarmChain() {
           .then(base => getIotWaterQualityData(base.waterQuality.thresholds))
           .catch(() => null)
       : Promise.resolve(null)
+    // 气象独立并行拉取；失败只留空壳，不展示写死数值
+    const weatherPromise = getWeather().catch(() => null)
 
     try {
       const base = await basePromise
       if (current !== requestSeq) return
       data.value = base
 
-      const live = await livePromise
+      const [live, weather] = await Promise.all([livePromise, weatherPromise])
       if (current !== requestSeq) return
+      if (weather) {
+        data.value = { ...data.value, weather }
+      }
       if (live) {
         data.value = { ...data.value, waterQuality: live }
       } else if (env.iotWaterQuality.enabled) {

@@ -31,7 +31,6 @@
       <div class="seed-firm">
         <i class="seed-firm-bar" aria-hidden="true"></i>
         <b>{{ selected.name }}</b>
-        <em>{{ selected.short }}</em>
       </div>
 
       <div class="seed-media">
@@ -39,7 +38,7 @@
           v-if="monitorCameras.length"
           :cameras="monitorCameras"
           :layouts="[1, 2]"
-          title="视频监控"
+          :show-title="false"
           auto-layout
         />
         <video
@@ -86,11 +85,6 @@
 
       <h3 class="seed-sec">企业介绍</h3>
       <p class="seed-intro">{{ selected.desc }}</p>
-
-      <h3 class="seed-sec">产品介绍</h3>
-      <div class="seed-products">
-        <span v-for="item in selected.products" :key="item">{{ item }}</span>
-      </div>
     </template>
     <div v-else-if="error" class="cp-note">{{ error }}</div>
   </PanelShell>
@@ -214,14 +208,15 @@ function selectBySubject(subject: BreedingSubject) {
 defineExpose({ selectBySubject })
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 /* 设计稿令牌：文字统一 #164387，数字按语义取蓝 / 橙 / 绿 / 红 */
 .seed-kpis,
 .seed-sec,
 .seed-firm,
+.seed-stats,
+.seed-rate,
 .seed-info,
-.seed-intro,
-.seed-products {
+.seed-intro {
   --ink: #164387;
   --blue: #2371F7;
   --orange: #FF7B00;
@@ -239,12 +234,11 @@ defineExpose({ selectBySubject })
   display: grid;
   grid-template-columns: 44px 1fr auto;
   align-items: center;
-  gap: 8px;
-  height: 58px;
-  padding: 0 12px;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 8px;
-  background: linear-gradient(100deg, #FFFFFFE6, #EAF6FFD9 46%, #C9E6FBD1);
+  gap: 10px;
+  height: 92px;
+  padding: 0 20px 0 15px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
   box-shadow: 0 2px 6px #0A4F8A14;
 }
 .seed-kpi-ico {
@@ -267,8 +261,9 @@ defineExpose({ selectBySubject })
 }
 .seed-kpi-val small {
   margin-left: 3px;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
+  color: var(--ink);
 }
 .seed-sec {
   display: flex;
@@ -311,20 +306,10 @@ defineExpose({ selectBySubject })
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.seed-firm em {
-  flex: none;
-  font-style: normal;
-  font-size: 16px;
-  color: var(--ink);
-  opacity: 0.75;
-}
 .seed-media {
-  flex: 0 0 168px;
+  flex: 0 0 260px;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #8FC7E866;
-  border-radius: 8px;
-  background: #EAF6FF;
 }
 .seed-media :deep(.cp-ev) {
   height: 100%;
@@ -345,13 +330,13 @@ defineExpose({ selectBySubject })
 .seed-stats > div {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  min-width: 0;
-  padding: 7px 4px;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 8px;
-  background: linear-gradient(#FFFFFFE6, #EAF6FFD9);
+  align-items: flex-start;
+  justify-content: center;
+  gap: 5px;
+  padding: 10px 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #F1F7FD, #DDEFFD);
+  box-shadow: 0 2px 6px rgba(10, 79, 138, 0.0784313725);
 }
 .seed-stats span {
   font-size: 16px;
@@ -368,29 +353,30 @@ defineExpose({ selectBySubject })
 .seed-info-row {
   display: grid;
   flex: none;
-  grid-template-columns: minmax(0, 1fr) 96px;
+  grid-template-columns: minmax(0, 1fr) 120px;
   gap: 8px;
 }
 .seed-info {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  min-width: 0;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
 }
 .seed-info > div {
   display: flex;
-  align-items: baseline;
-  gap: 8px;
-  min-width: 0;
-  padding: 5px 8px;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 6px;
-  background: linear-gradient(#FFFFFFE6, #EAF6FFCC);
+  align-items: center;
+  gap: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: linear-gradient(91.38deg, rgba(168, 218, 255, 0.7) 0.31%, rgba(226, 242, 255, 0.5) 97.95%);
 }
 .seed-info span {
   flex: none;
+  width: 64px;
   font-size: 16px;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
   white-space: nowrap;
 }
@@ -409,15 +395,15 @@ defineExpose({ selectBySubject })
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  padding: 6px 4px;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 8px;
-  background: linear-gradient(#FFFFFFE6, #EAF6FFD9);
+  gap: 5px;
+  padding: 8px 6px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 2px 6px rgba(10, 79, 138, 0.0784313725);
 }
 .seed-rate img {
-  width: 52px;
-  height: 52px;
+  width: 90px;
+  height: 90px;
   object-fit: contain;
 }
 .seed-rate b {
@@ -432,20 +418,20 @@ defineExpose({ selectBySubject })
 }
 .seed-intro {
   flex: none;
-  max-height: 132px;
+  max-height: 230px;
   margin: 0;
-  padding: 8px 10px;
+  padding: 10px;
   overflow-y: auto;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 8px;
-  background: linear-gradient(#FFFFFFE6, #EAF6FFD9);
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
   color: var(--ink);
   font-size: 16px;
-  line-height: 22px;
+  line-height: 24px;
   text-align: justify;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #8FC7E855 transparent;
+  text-indent: 2em;
 }
 .seed-intro::-webkit-scrollbar {
   width: 4px;
@@ -453,24 +439,6 @@ defineExpose({ selectBySubject })
 .seed-intro::-webkit-scrollbar-thumb {
   background: #8FC7E855;
   border-radius: 2px;
-}
-.seed-products {
-  display: flex;
-  flex: none;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.seed-products span {
-  flex: 1 1 0;
-  padding: 5px 4px;
-  border: 1px solid #FFFFFFCC;
-  border-radius: 6px;
-  background: linear-gradient(#FFFFFFE6, #EAF6FFD9);
-  color: var(--ink);
-  font-size: 16px;
-  font-weight: 700;
-  text-align: center;
-  white-space: nowrap;
 }
 .n-blue { color: var(--blue); }
 .n-green { color: var(--green); }
@@ -486,17 +454,16 @@ body.dark #chain-panel .seed-firm b,
 body.dark #chain-panel .seed-info span,
 body.dark #chain-panel .seed-info b,
 body.dark #chain-panel .seed-intro,
-body.dark #chain-panel .seed-products span,
 body.dark #chain-panel .seed-stats span,
 body.dark #chain-panel .seed-rate span {
   color: #D8ECFF;
 }
 body.dark #chain-panel .seed-kpi,
 body.dark #chain-panel .seed-stats > div,
+body.dark #chain-panel .seed-info,
 body.dark #chain-panel .seed-info > div,
 body.dark #chain-panel .seed-rate,
-body.dark #chain-panel .seed-intro,
-body.dark #chain-panel .seed-products span {
+body.dark #chain-panel .seed-intro {
   border-color: #1B5A93;
   background: linear-gradient(#0B2E57dd, #082646cc);
 }
@@ -534,31 +501,51 @@ body.dark #chain-panel .seed-intro::-webkit-scrollbar-thumb {
   padding: 12px 14px;
   overflow: hidden;
 }
+/* 表格作为 flex 列容器：表头固定，数据区滚动 */
+#chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-proc {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
 /* 表头与数据行共用栅格，字号严格按设计稿 16 / 18px */
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-th,
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr {
   grid-template-columns: 34px minmax(0, 1fr) 66px 58px 58px;
   gap: 4px;
-  padding-left: 8px;
-  padding-right: 8px;
 }
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-th {
   flex: none;
+  padding: 10px;
   font-size: 16px;
   line-height: 22px;
 }
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-subjlist {
   flex: 1 1 auto;
   min-height: 0;
-  overflow: hidden;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #8FC7E855 transparent;
+}
+#chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-subjlist::-webkit-scrollbar {
+  width: 4px;
+}
+#chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-subjlist::-webkit-scrollbar-thumb {
+  background: #8FC7E855;
+  border-radius: 2px;
 }
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr {
-  height: auto;
-  min-height: 0;
+  flex: 0 0 auto;
+  min-height: 42px;
   font-size: 18px;
   line-height: 22px;
 }
-#chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr .no,
+#chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr  {
+  .no,.nm {
+    font-size: 16px;
+  } 
+}
+
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr .q,
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr .s,
 #chain-panel-left.cp-seed-left .panel-body.cp-seedbody-left .cp-tr .r {

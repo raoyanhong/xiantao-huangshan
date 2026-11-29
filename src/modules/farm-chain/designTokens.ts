@@ -9,7 +9,7 @@ export const FARM_COLORS = {
   sub: '#4B83B4',
   line: '#8FC7E8',
   track: '#CFE6FA',
-  chartLine: '#2371F7',
+  chartLine: '#2E9BF0',
 } as const
 
 export type FarmTone = 'blue' | 'green' | 'red' | 'orange' | 'purple'

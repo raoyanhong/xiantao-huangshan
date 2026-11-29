@@ -13,7 +13,7 @@
             <KpiGrid :items="data.kpis" :icons="PROCESS_KPI_ICONS" />
 
             <section class="cp-proc-sec cp-proc-list">
-              <SectionHead :title="`加工企业 · ${data.companies.length} 家`" :hint="`${townCount} 个乡镇`" />
+              <h3 class="seed-sec">加工企业 · <em class="seed-sec-num">{{ data.companies.length }}</em> 家</h3>
               <CompanyTable :companies="data.companies" :active="activeIndex" @select="onSelect" />
             </section>
 
@@ -44,51 +44,51 @@
     </div>
   </Teleport>
 
-  <PanelShell title="企业详情" sub="加 · 加工流通" body-class="cp-body cp-procbody">
+  <PanelShell
+    id="chain-panel-right"
+    class="cp-proc-right"
+    title="企业详情"
+    sub="加 · 加工流通"
+    body-class="cp-body cp-procbody cp-procbody-detail"
+  >
     <template v-if="data && selected">
-      <div class="cp-proc-detail">
-        <SectionHead :title="selected.name" :hint="selected.short" />
+      <div class="seed-firm">
+        <i class="seed-firm-bar" aria-hidden="true"></i>
+        <b>{{ selected.name }}</b>
+      </div>
 
-        <!-- 顶部视频区（原静态照片位置）：有监控走视频墙，否则企业视频，照片作为封面兜底 -->
-        <div class="cp-proc-media">
-          <div v-if="monitorCameras.length" class="cp-proc-video cp-proc-video-wall">
-            <EnterpriseVideoWall :cameras="monitorCameras" :show-bar="false" />
-          </div>
-          <video
-            v-else
-            :key="selected.id"
-            ref="videoRef"
-            class="cp-proc-video-el"
-            :src="videoSrc || undefined"
-            :poster="photo || undefined"
-            controls
-            autoplay
-            :preload="videoSrc ? 'metadata' : 'none'"
-            playsinline
-          />
+      <!-- 顶部视频区：有监控走视频墙，否则企业视频，照片作为封面兜底 -->
+      <div class="seed-media">
+        <div v-if="monitorCameras.length" class="cp-proc-video cp-proc-video-wall">
+          <EnterpriseVideoWall :cameras="monitorCameras" :show-title="false" />
         </div>
+        <video
+          v-else
+          :key="selected.id"
+          ref="videoRef"
+          class="seed-video-el"
+          :src="videoSrc || undefined"
+          :poster="photo || undefined"
+          controls
+          autoplay
+          :preload="videoSrc ? 'metadata' : 'none'"
+          playsinline
+        />
+      </div>
 
-        <div class="cp-proc-info">
-          <div v-for="row in baseInfo" :key="row.label">
-            <span>{{ row.label }}</span>
-            <b :title="row.value">{{ row.value }}</b>
-          </div>
+      <div class="seed-info">
+        <div v-for="row in baseInfo" :key="row.label">
+          <span>{{ row.label }}</span>
+          <b :title="row.value">{{ row.value }}</b>
         </div>
+      </div>
 
-        <div class="cp-proc-block cp-proc-intro-block">
-          <span class="cp-proc-label">企业介绍</span>
-          <p class="cp-proc-intro">{{ selected.description }}</p>
-        </div>
+      <h3 class="seed-sec">企业介绍</h3>
+      <p class="seed-intro">{{ selected.description }}</p>
 
-        <div class="cp-proc-block">
-          <span class="cp-proc-label">产品介绍</span>
-          <div class="cp-proc-products">
-            <div v-for="item in companyProducts" :key="item.name" class="cp-proc-product">
-              <img v-if="item.image" :src="item.image" :alt="item.name" />
-              <b>{{ item.name }}</b>
-            </div>
-          </div>
-        </div>
+      <h3 class="seed-sec">产品介绍</h3>
+      <div class="proc-prod-tags">
+        <span v-for="item in companyProducts" :key="item.name" class="proc-prod-tag">{{ item.name }}</span>
       </div>
     </template>
     <div v-else-if="error" class="cp-note">{{ error }}</div>
@@ -120,8 +120,6 @@ const emit = defineEmits<{
 
 const { data, error } = useProcessChain()
 const { items: warningItems, error: warningError } = useAdminWarning()
-
-const townCount = computed(() => (data.value ? new Set(data.value.companies.map(item => item.town)).size : 0))
 
 /** 默认选中列表第一家，进入专题即展示详情 */
 const activeIndex = ref(0)
@@ -292,11 +290,21 @@ defineExpose({ selectByCompany })
   flex: none;
   margin: 0 0 8px;
 }
+/* 「加工企业」标题与种苗繁育「繁育主力方阵」同款（.seed-sec），仅保留表格间距 */
+.cp-proc-list > .seed-sec {
+  flex: none;
+  margin: 0 0 8px;
+}
+/* 数量单独保留亮蓝（与「繁育主力方阵」数值同色） */
+.seed-sec-num {
+  font-style: normal;
+  color: var(--blue);
+}
 .cp-proc-scroll-left > :deep(.cp-kpis) {
   flex: none;
 }
 
-/* 企业列表：占用剩余高度，行高随区块均分，容纳更多企业 */
+/* 企业列表：与种苗繁育「繁育主力方阵」同款 — 表头固定、数据区滚动、42px 行高 */
 .cp-proc-list {
   flex: 1 1 auto;
   min-height: 200px;
@@ -312,8 +320,8 @@ defineExpose({ selectByCompany })
   min-height: 0;
 }
 .cp-proc-list :deep(.cp-proclist .cp-tr) {
-  flex: 1 1 0;
-  min-height: 27px;
+  flex: 0 0 auto;
+  min-height: 42px;
 }
 
 /* 销售区域：按区块自身高度缩放，不随面板拉伸 */
@@ -325,150 +333,169 @@ defineExpose({ selectByCompany })
   height: 256px;
 }
 
-/* 右侧企业详情 */
-.cp-proc-detail {
+/* 右侧企业详情：与种苗繁育「企业详情」同一套视觉语言 */
+.seed-firm,
+.seed-sec,
+.seed-info,
+.seed-intro {
+  --ink: #164387;
+  --blue: #2371F7;
+  --orange: #FF7B00;
+  --green: #11CA14;
+  --red: #FF4F52;
+}
+
+.seed-firm {
   display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
+  flex: none;
+  align-items: center;
   gap: 8px;
-  min-height: 0;
-  margin-top: 10px;
-  padding-right: 2px;
+  min-height: 24px;
 }
-.cp-proc-detail > :deep(.cp-h) {
+.seed-firm-bar {
+  width: 4px;
+  height: 18px;
   flex: none;
-  margin: 0;
+  border-radius: 2px;
+  background: var(--blue);
 }
-
-/* 顶部视频区：按原型固定高度占据企业名下方的图片位置 */
-.cp-proc-media {
-  flex: none;
-  height: 196px;
+.seed-firm b {
+  flex: 1;
+  min-width: 0;
   overflow: hidden;
-  border: 1px solid #8FC7E866;
-  border-radius: 8px;
-  background: #EAF6FF;
-}
-.cp-proc-media > .cp-proc-video {
-  height: 100%;
-  border: 0;
-  border-radius: 0;
-}
-.cp-proc-media > .cp-proc-video-el {
-  height: 100%;
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-/* 企业信息：按原型单列四行白底卡片，标签加粗、值普通 */
-.cp-proc-info {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 3px;
-  padding: 6px;
-  border: 1px solid #8FC7E866;
-  border-radius: 8px;
-  background: linear-gradient(180deg, #eaf6ffcc, #ffffffcc);
+/* 顶部视频区：与种苗繁育同款 260px 固定高度 */
+.seed-media {
+  flex: 0 0 260px;
+  min-height: 0;
+  overflow: hidden;
 }
-.cp-proc-info > div {
+.seed-media > .cp-proc-video {
+  height: 100%;
+}
+.seed-video-el {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #061C3B;
+  object-fit: cover;
+}
+
+/* 企业信息：外层渐变卡 + 内嵌蓝色圆角行，标签固定 64px 宽 */
+.seed-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 8px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+}
+.seed-info > div {
   display: flex;
   align-items: center;
   gap: 10px;
+  padding: 3px 10px;
+  border-radius: 4px;
+  background: linear-gradient(91.38deg, rgba(168, 218, 255, 0.7) 0.31%, rgba(226, 242, 255, 0.5) 97.95%);
+}
+.seed-info span {
+  flex: none;
+  width: 64px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.seed-info b {
+  flex: 1;
   min-width: 0;
-  padding: 3px 6px;
-  font-size: 13.5px;
-  line-height: 19px;
-}
-.cp-proc-info span {
-  flex: none;
-  min-width: 60px;
-  font-weight: 700;
-  color: #164387;
-  white-space: nowrap;
-}
-.cp-proc-info b {
   overflow: hidden;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 400;
-  color: #2a6fb5;
-  white-space: nowrap;
+  color: var(--ink);
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.cp-proc-block {
+.seed-sec {
   display: flex;
-  flex: none;
-  flex-direction: column;
-  gap: 5px;
-  min-height: 0;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 18px;
+  line-height: 22px;
+  font-weight: 800;
+  color: var(--ink);
 }
-.cp-proc-label {
-  flex: none;
-  font-size: 15px;
-  font-weight: 700;
-  line-height: 20px;
-  color: var(--brand);
+.seed-sec::before {
+  content: '';
+  width: 4px;
+  height: 18px;
+  border-radius: 2px;
+  background: var(--blue);
 }
 
-.cp-proc-intro-block {
-  flex: 0 0 auto;
-}
-.cp-proc-intro {
+.seed-intro {
   flex: none;
-  max-height: 128px;
+  max-height: 230px;
   margin: 0;
-  padding: 7px 9px;
+  padding: 10px;
   overflow-y: auto;
-  background: #FFFFFFcc;
-  border: 1px solid #8FC7E866;
-  border-radius: 8px;
-  color: var(--sub);
-  font-size: 14.5px;
-  line-height: 21px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  color: var(--ink);
+  font-size: 16px;
+  line-height: 24px;
+  text-align: justify;
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color: #8FC7E855 transparent;
+  text-indent: 2em;
 }
-.cp-proc-intro::-webkit-scrollbar {
+.seed-intro::-webkit-scrollbar {
   width: 4px;
 }
-.cp-proc-intro::-webkit-scrollbar-thumb {
+.seed-intro::-webkit-scrollbar-thumb {
   background: #8FC7E855;
   border-radius: 2px;
 }
 
-.cp-proc-products {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+/* 产品介绍：设计稿同款三标签，背景用用户提供的浅蓝渐变 + 底部亮光 PNG */
+.proc-prod-tags {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
-.cp-proc-product {
+.proc-prod-tag {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 3px 8px 3px 4px;
-  background: #FFFFFFcc;
-  border: 1px solid #8FC7E866;
+  justify-content: center;
+  height: 44px;
+  padding: 0 6px;
   border-radius: 6px;
-  font-size: 14px;
-  line-height: 20px;
-}
-.cp-proc-product img {
-  display: block;
-  width: 26px;
-  height: 26px;
-  border-radius: 4px;
-  object-fit: cover;
-}
-.cp-proc-product b {
+  background-image: url('@/assets/image/process/prod-tag-bg.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  font-size: 16px;
   font-weight: 700;
-  color: var(--brand);
+  line-height: 20px;
+  color: var(--ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* 企业视频墙：顶部媒体区内的监控画面 */
 .cp-proc-video {
   flex: none;
   overflow: hidden;
-  background: #EAF6FF;
 }
 .cp-proc-video-wall {
   display: flex;
@@ -498,17 +525,56 @@ defineExpose({ selectByCompany })
 }
 /* body 由 PanelShell 渲染，scoped 穿不透；左右统一内边距与底部留白 */
 #chain-panel-left .panel-body.cp-body.cp-procbody,
-#chain-panel.cp-panel-host .panel-body.cp-body.cp-procbody,
 .cp-proc-left-col .panel-body.cp-body.cp-procwarnbody {
   display: flex;
   flex-direction: column;
   overflow: hidden;
   padding: 10px 10px 8px;
 }
+/* 行政预警：设计稿卡片左右留白 20px（524px 宽），按 400px 面板等比换算为 15px */
+.cp-proc-left-col .panel-body.cp-body.cp-procwarnbody {
+  padding: 12px 15px 8px;
+}
+/* 右侧详情：与种苗繁育企业详情同款纵向排布 + 细滚动条 */
+#chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px 14px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8FC7E855 transparent;
+}
+#chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail::-webkit-scrollbar {
+  width: 4px;
+}
+#chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail::-webkit-scrollbar-thumb {
+  background: #8FC7E855;
+  border-radius: 2px;
+}
+body.dark #chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail {
+  scrollbar-color: #3E6F9F88 transparent;
+}
+body.dark #chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail::-webkit-scrollbar-thumb {
+  background: #3E6F9F88;
+}
+
+/* 加工企业表格：高优先级覆盖 prototype.css 栅格，与种苗繁育表格同款 4 列 */
+#chain-panel-left.cp-proc-left .panel-body.cp-body.cp-procbody .cp-th,
+#chain-panel-left.cp-proc-left .panel-body.cp-body.cp-procbody .cp-tr {
+  grid-template-columns: 34px minmax(0, 1fr) 78px 88px;
+  gap: 4px;
+}
 /* 行政预警面板标题字号与其他面板一致 */
 .cp-proc-left-col .panel-header h2 {
   font-size: 22px;
   line-height: 52px;
+}
+/* 行政预警标题按设计稿放大（524px 稿 30px 字 → 400px 面板 24px） */
+.cp-proc-left-col .cp-proc-warning .panel-header h2 {
+  font-size: 24px;
 }
 body.dark #chain-panel-left .cp-proc-scroll {
   scrollbar-color: #3E6F9F88 transparent;
@@ -516,41 +582,82 @@ body.dark #chain-panel-left .cp-proc-scroll {
 body.dark #chain-panel-left .cp-proc-scroll::-webkit-scrollbar-thumb {
   background: #3E6F9F88;
 }
-body.dark #chain-panel .cp-proc-media {
-  background: #0A2A52;
-  border-color: #1B5A93;
+/* 右侧企业详情暗色：与种苗繁育同一层级 */
+body.dark #chain-panel .seed-firm b,
+body.dark #chain-panel .seed-info span,
+body.dark #chain-panel .seed-info b,
+body.dark #chain-panel .seed-intro,
+body.dark #chain-panel .seed-sec {
+  color: #D8ECFF;
 }
-body.dark #chain-panel .cp-proc-video,
-body.dark #chain-panel .cp-proc-video-el {
+body.dark #chain-panel .seed-firm-bar,
+body.dark #chain-panel .seed-sec::before {
+  background: #4FC3F7;
+}
+body.dark #chain-panel-left .seed-sec-num {
+  color: #4FC3F7;
+}
+body.dark #chain-panel .seed-info,
+body.dark #chain-panel .seed-info > div,
+body.dark #chain-panel .seed-intro {
+  border-color: #1B5A93;
+  background: linear-gradient(#0B2E57dd, #082646cc);
+}
+body.dark #chain-panel .seed-video-el,
+body.dark #chain-panel .cp-proc-video {
   background: #04182C;
 }
-body.dark #chain-panel .cp-proc-info {
-  background: linear-gradient(#0B2E57dd, #082646cc);
-  border-color: #1B5A93;
-}
-body.dark #chain-panel .cp-proc-info span {
-  color: #8FBEE4;
-}
-body.dark #chain-panel .cp-proc-info b {
-  color: #D8ECFF;
-}
-body.dark #chain-panel .cp-proc-label {
-  color: #8FBEE4;
-}
-body.dark #chain-panel .cp-proc-intro {
-  background: #0A2A52aa;
-  border-color: #1B5A93;
-  color: #C9E3F8;
+body.dark #chain-panel .seed-intro {
   scrollbar-color: #3E6F9F88 transparent;
 }
-body.dark #chain-panel .cp-proc-intro::-webkit-scrollbar-thumb {
+body.dark #chain-panel .seed-intro::-webkit-scrollbar-thumb {
   background: #3E6F9F88;
 }
-body.dark #chain-panel .cp-proc-product {
-  background: linear-gradient(#0B2E57dd, #082646cc);
-  border-color: #1B5A93;
-}
-body.dark #chain-panel .cp-proc-product b {
+body.dark #chain-panel .proc-prod-tag {
+  background-image: linear-gradient(#0B2E57dd, #082646cc);
   color: #D8ECFF;
+}
+
+/* 精深加工 KPI：与健康养殖同款卡片与字色 */
+.cp-proc-left-col .cp-kpis.cp-kpis-icon { gap: 10px; }
+.cp-proc-left-col .cp-kpi {
+  height: 88px;
+  padding: 0 12px;
+  gap: 7px;
+  border: none;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 2px 6px #2b7cc414, inset 0 -2px 0 #bfe6ffcc;
+}
+.cp-proc-left-col .cp-kpi-ico {
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+/* KpiGrid DOM 数值在前，反转主轴使标签在上、数值在下（对齐 FarmKpiGrid） */
+.cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi-main { flex-direction: column-reverse; gap: 3px; }
+/* 字号：标签/单位 18px 深蓝加粗，数值 22px 亮蓝 */
+.cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi-main span {
+  font: 700 18px/24px "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  color: #164387;
+}
+.cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
+  font-size: 22px !important;
+  line-height: 26px;
+  color: #2371f7;
+}
+.cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi b small {
+  font: 700 18px/24px "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  margin-left: 4px;
+  color: #164387;
+}
+body.dark .cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi-main span,
+body.dark .cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi b small {
+  color: #8fbee4;
+}
+body.dark .cp-proc-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
+  color: #d8ecff;
 }
 </style>

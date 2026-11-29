@@ -65,6 +65,15 @@ interface RuntimeIotWaterQualityConfig {
   enabled?: unknown
 }
 
+interface RuntimeWeatherConfig {
+  /** 气象预报接口完整地址（Open-Meteo 或同源反代） */
+  baseUrl?: unknown
+  /** 观测点名称 */
+  location?: unknown
+  latitude?: unknown
+  longitude?: unknown
+}
+
 interface RuntimeConfig {
   portalUrl?: unknown
   /** 黄鳝一张图（xthsyzt）只读 API 基址 */
@@ -77,6 +86,8 @@ interface RuntimeConfig {
   iotTailWater?: unknown
   /** 水站监测设备水质列表接口 */
   iotWaterQuality?: unknown
+  /** 气象服务接口与观测点 */
+  weather?: unknown
 }
 
 /** 内置默认值：与 public/config.js 中的默认配置保持一致 */
@@ -130,6 +141,13 @@ const DEFAULTS = {
     baseUrl: 'http://59.208.239.156:18018',
     productName: '水站监测设备',
     enabled: true,
+  },
+  weather: {
+    // Open-Meteo 免密钥预报接口；内网无法直连时改为同源反代地址
+    baseUrl: 'https://api.open-meteo.com/v1/forecast',
+    location: '仙桃市 · 张沟镇养殖区',
+    latitude: 30.3615,
+    longitude: 113.4539,
   },
 }
 
@@ -219,6 +237,10 @@ const runtimeIotWaterQuality: RuntimeIotWaterQualityConfig =
   runtime.iotWaterQuality && typeof runtime.iotWaterQuality === 'object'
     ? (runtime.iotWaterQuality as RuntimeIotWaterQualityConfig)
     : {}
+const runtimeWeather: RuntimeWeatherConfig =
+  runtime.weather && typeof runtime.weather === 'object'
+    ? (runtime.weather as RuntimeWeatherConfig)
+    : {}
 
 const wmtsUrl = pickString(runtimeMap.imageryUrl, DEFAULTS.map.imageryUrl)
 const xtWmtsUrl = pickString(runtimeMap.xtWmtsUrl, DEFAULTS.map.xtWmtsUrl)
@@ -257,6 +279,14 @@ export const env = {
     productName: pickString(runtimeIotWaterQuality.productName, DEFAULTS.iotWaterQuality.productName),
     /** 是否走真实接口 */
     enabled: pickBoolean(runtimeIotWaterQuality.enabled, DEFAULTS.iotWaterQuality.enabled),
+  },
+  weather: {
+    /** 预报接口地址：改 config.js 可切到内网反代 */
+    baseUrl: pickString(runtimeWeather.baseUrl, DEFAULTS.weather.baseUrl),
+    /** 观测点名称（仅展示，不参与请求） */
+    location: pickString(runtimeWeather.location, DEFAULTS.weather.location),
+    latitude: pickNumber(runtimeWeather.latitude, DEFAULTS.weather.latitude),
+    longitude: pickNumber(runtimeWeather.longitude, DEFAULTS.weather.longitude),
   },
   map: {
     wmtsUrl,

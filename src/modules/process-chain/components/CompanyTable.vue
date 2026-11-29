@@ -8,15 +8,14 @@
         v-for="(company, index) in companies"
         :key="company.id"
         class="cp-tr"
-        :class="{ active: index === active }"
         :data-proc-locate="index"
         :title="`${company.name} · ${company.town}`"
         @click="emit('select', company, index)"
       >
         <span class="no">{{ index + 1 }}</span>
-        <span class="nm">{{ company.name }}</span>
+        <span class="nm" :title="company.name">{{ company.name }}</span>
         <span class="tw">{{ townLabel(company.town) }}</span>
-        <span class="pd">{{ company.products.split(' · ')[0] }}</span>
+        <span class="pd" :title="company.products">{{ company.products.split(' · ')[0] }}</span>
       </div>
     </div>
   </div>
@@ -27,8 +26,6 @@ import type { ProcessCompany } from '../types'
 
 defineProps<{
   companies: ProcessCompany[]
-  /** 当前详情对应的企业下标 */
-  active?: number
 }>()
 
 const emit = defineEmits<{
@@ -43,71 +40,78 @@ function townLabel(town: string) {
 </script>
 
 <style scoped>
-/* 按设计原型还原：浅蓝表头 + 白底数据行 + 深蓝文字，列宽贴合原型 */
+/* 与种苗繁育「繁育主力方阵」表格同一视觉：蓝框 + 无底色表头 + 渐变浅蓝数据区 + 深蓝字 */
 .cp-proc {
-  border: 1px solid #bfe0f7;
+  border: 1px solid #8DCEFF;
   border-radius: 4px;
   overflow: hidden;
-  background: #fff;
-}
-.cp-th,
-.cp-tr {
-  grid-template-columns: 28px minmax(0, 1fr) 68px 84px;
-  gap: 2px;
-  padding: 0 7px;
 }
 .cp-th {
-  height: 28px;
-  background: linear-gradient(180deg, #dceefa, #eaf6ff);
-  border-bottom: 1px solid #a9d2ef;
-  font-size: 13.5px;
+  padding: 10px;
   font-weight: 700;
-  line-height: 28px;
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
+  white-space: nowrap;
+}
+.cp-proclist {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  scrollbar-width: thin;
+  scrollbar-color: #8FC7E855 transparent;
+}
+.cp-proclist::-webkit-scrollbar {
+  width: 4px;
+}
+.cp-proclist::-webkit-scrollbar-thumb {
+  background: #8FC7E855;
+  border-radius: 2px;
+}
+.cp-proclist .cp-tr {
+  flex: 0 0 auto;
+  padding: 10px;
+  border-bottom: 1px solid #EAF6FF;
   color: #164387;
 }
-.cp-tr {
-  min-height: 28px;
-  font-size: 13.5px;
-  line-height: 18px;
-  color: #164387;
-  border-bottom: 1px solid #e6f2fb;
-  background: #fff;
+.cp-proclist .cp-tr span {
+  font-weight: 400;
+  text-align: left;
 }
-.cp-tr .no {
-  font-family: "Microsoft YaHei";
-  font-size: 13px;
-  color: #5a9fd0;
-}
+.cp-tr .no,
 .cp-tr .nm {
-  color: #164387;
+  font-size: 16px;
 }
 .cp-tr .tw,
 .cp-tr .pd {
-  color: #2a6fb5;
-  font-size: 13px;
+  font-size: 16px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-
-/* 选中态：与右侧详情当前企业保持一致 */
-.cp-tr.active {
-  background: linear-gradient(90deg, #dceefa, #eaf6ff);
-  box-shadow: inset 3px 0 #2e86d8;
-}
-.cp-tr.active .nm {
-  font-weight: 700;
-  color: #12569e;
-}
-.cp-tr.active .no {
-  color: #2e86d8;
-  font-weight: 700;
-}
+/* 选中态沿用设计稿：不做底色或左侧色条，仅保留交互选中行为 */
 </style>
 
 <style>
-body.dark .cp-proc .cp-tr.active {
-  background: #0D3A6B;
-  box-shadow: inset 3px 0 var(--teal);
+/* 深色主题：与种苗繁育表格同一层级，无斑马纹 / 选中底色 */
+body.dark #chain-panel-left .cp-th {
+  background: linear-gradient(90deg, #0D3A6B, #123F6E);
+  border-bottom-color: #2F7FC2;
+  color: #D8ECFF;
 }
-body.dark .cp-proc .cp-tr.active .nm {
-  color: #EAF7FF;
+body.dark #chain-panel-left .cp-proc {
+  border-color: #1B5A93;
+}
+body.dark #chain-panel-left .cp-proclist {
+  background: linear-gradient(91.86deg, #0B2E57dd, #082646cc);
+}
+body.dark #chain-panel-left .cp-tr,
+body.dark #chain-panel-left .cp-tr.no,
+body.dark #chain-panel-left .cp-tr .no,
+body.dark #chain-panel-left .cp-tr .nm,
+body.dark #chain-panel-left .cp-tr .tw,
+body.dark #chain-panel-left .cp-tr .pd {
+  color: #D8ECFF;
 }
 </style>

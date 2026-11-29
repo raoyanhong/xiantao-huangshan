@@ -1,7 +1,7 @@
 <template>
   <div ref="root" class="cp-ev" :class="{ 'is-fs': isFullscreen, 'is-iot': iot, 'is-compact': compact }">
-    <div v-if="showBar" class="cp-ev-bar">
-      <span class="cp-ev-title">{{ title }}</span>
+    <div v-if="showBar" class="cp-ev-bar" :class="{ 'no-title': !showTitle }">
+      <span v-if="showTitle" class="cp-ev-title">{{ title }}</span>
       <div class="cp-ev-ops">
         <button
           v-for="item in options"
@@ -76,6 +76,7 @@ const props = withDefaults(
     /** 可选布局；企业视频墙沿用单/双屏，物联感知可用四屏 */
     layouts?: Layout[]
     showBar?: boolean
+    showTitle?: boolean
     showFullscreen?: boolean
     /** 物联感知模式：整体配色、状态与提示对齐无人机模块 */
     iot?: boolean
@@ -90,6 +91,7 @@ const props = withDefaults(
     layout: undefined,
     layouts: () => [1, 2, 4],
     showBar: true,
+    showTitle: true,
     showFullscreen: true,
     iot: false,
     autoLayout: false,
@@ -466,6 +468,9 @@ onBeforeUnmount(() => {
   justify-content: space-between;
   gap: 6px;
 }
+.cp-ev-bar.no-title {
+  justify-content: flex-end;
+}
 .cp-ev-title {
   font-size: 13px;
   font-weight: 700;
@@ -473,22 +478,22 @@ onBeforeUnmount(() => {
 }
 .cp-ev-ops {
   display: flex;
-  gap: 4px;
+  gap: 5px;
 }
 .cp-ev-ops button,
 .cp-ev-pager button {
-  padding: 1px 7px;
-  border: 1px solid #8FC7E866;
+  padding: 0 8px;
+  border: 1px solid #DCEEFFC7;
   border-radius: 4px;
   background: var(--ev-btn-bg);
   color: var(--ev-btn-ink);
-  font-size: 11px;
-  line-height: 17px;
+  font-size: 14px;
+  line-height: 22px;
   cursor: pointer;
 }
 .cp-ev-ops button.on {
-  border-color: #2D73D6;
-  background: #2D73D6;
+  border-color: #2371F7;
+  background: #2371F7;
   color: #fff;
 }
 .cp-ev-grid {
@@ -536,18 +541,18 @@ onBeforeUnmount(() => {
   left: 0;
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   padding: 3px 5px;
   background: var(--ev-head);
   color: var(--ev-ink);
-  font-size: 11px;
+  font-size: 14px;
   pointer-events: none;
 }
 .cp-ev-nm {
   display: inline-flex;
   overflow: hidden;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
   white-space: nowrap;
   text-overflow: ellipsis;
 }

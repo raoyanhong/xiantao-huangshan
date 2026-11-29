@@ -1252,8 +1252,8 @@ body.dark .subj-pop .dhead{color:#7FD0FF}
 .cp-wx-ico{flex:none;width:50px;height:50px;display:grid;place-items:center}
 .cp-wx-temp{display:flex;align-items:baseline;gap:2px;min-width:0;white-space:nowrap}
 .cp-wx-temp b{font-family:Bebas,"Microsoft YaHei";font-size:34px;line-height:36px;font-weight:400;color:var(--brand)}
-.cp-wx-temp small{font-size:15px;color:var(--sub)}
-.cp-wx-temp span{margin-left:8px;font-size:15px;font-weight:700;color:var(--teal)}
+.cp-wx-temp small{font-size:24px !important ;color:var(--sub); font-weight: 700;font-family: Microsoft YaHei;}
+.cp-wx-temp span{margin-left:8px;font-size:16px;font-weight:700;color:var(--teal)}
 .cp-wx-meta{margin-left:auto;text-align:right;display:flex;flex-direction:column;gap:3px}
 .cp-wx-meta span{font-size:13.5px;line-height:16px;color:var(--sub);white-space:nowrap}
 .cp-wx-meta em{font-style:normal;font-size:12.5px;line-height:16px;color:var(--gray);white-space:nowrap}
@@ -1485,7 +1485,7 @@ body.dark .cp-twsm b.bad{color:#FF8A7A}
 body.dark .cp-twsites button.bad{background:#4A1E1Bcc;border-color:#8E3B33;color:#FF8A7A}
 body.dark .cp-twsites button.bad.on{background:linear-gradient(#E2542A,#C53B22);color:#FFFFFF;border-color:#FF8A7A}
 /* Cockpit visual alignment: presentation only; original markup and scripts retained. */
-:root{--brand:#075184;--brand-2:#1685cf;--brand-3:#44b3ef;--teal:#006ca8;--teal-soft:#d6ebff;--bg:#dcf0ff;--ink:#194b70;--sub:#506784;--muted:#506784;--line:rgba(44,165,235,.7);--accent:#006ca8;--panel:linear-gradient(180deg,#ffffffd1,#dcf0ffa8),#eef8ffd6;--tab:linear-gradient(#ffffffd6,#e0f4ff9e);--selected:linear-gradient(135deg,#1685cf,#44b3ef);--frame-shadow:inset 0 0 0 1px #ffffff8c,0 4px 18px #064f892e;--heading:linear-gradient(90deg,#c6e8ff94,#ffffff57 68%,transparent);--divider:rgba(71,148,207,.35)}
+:root{--brand:#075184;--brand-2:#1685cf;--brand-3:#44b3ef;--teal:#006ca8;--teal-soft:#d6ebff;--bg:#dcf0ff;--ink:#194b70;--sub:#164387;--muted:#506784;--line:rgba(44,165,235,.7);--accent:#006ca8;--panel:linear-gradient(180deg,#ffffffd1,#dcf0ffa8),#eef8ffd6;--tab:linear-gradient(#ffffffd6,#e0f4ff9e);--selected:linear-gradient(135deg,#1685cf,#44b3ef);--frame-shadow:inset 0 0 0 1px #ffffff8c,0 4px 18px #064f892e;--heading:linear-gradient(90deg,#c6e8ff94,#ffffff57 68%,transparent);--divider:rgba(71,148,207,.35)}
 body.dark{--brand:#c8edff;--brand-2:#6deeff;--brand-3:#44b3ef;--teal:#6deeff;--teal-soft:#0c659044;--ink:#d9eeff;--sub:#abc6e6;--muted:#abc6e6;--line:rgba(49,173,225,.6);--accent:#6deeff;--panel:linear-gradient(135deg,#0e3358f7,#092141f5 55%,#0c3153f7);--tab:linear-gradient(#164775,#103256);--selected:linear-gradient(135deg,#1685cf,#44b3ef);--frame-shadow:inset 0 0 0 1px #6bd1ff29,0 4px 18px #000d2547;--heading:linear-gradient(110deg,#0e4d80fa,#12335bf7);--divider:rgba(72,163,214,.32)}
 h1{top:10px;font-size:56px;line-height:62px;color:#164387;text-shadow:none}
 body.dark h1{background:linear-gradient(180deg,#afccfb 25%,#fff 76%);background-clip:text;-webkit-background-clip:text;color:transparent}
@@ -1665,18 +1665,15 @@ body.map-only #layer-pop{right:calc(400px + 48px)}
 
 /* ---------- V11 基本信息：2×2 图标指标（种苗繁育 / 健康养殖共用） ---------- */
 .cp-kpis.cp-kpis-icon{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.cp-kpis.cp-kpis-icon .cp-kpi{display:flex;align-items:center;gap:12px;height:76px;padding:0 12px;
-  border:1px solid #8FC7E88F;border-radius:8px;
-  background:linear-gradient(#FFFFFFe0,#EAF6FFc9);text-align:left}
+.cp-kpis.cp-kpis-icon .cp-kpi{display:flex;align-items:center;gap:10px;height:76px;padding:0 12px;border-radius:4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);text-align:left}
 /* 图标托盘：52px 圆形容器内缩 2px 描边，实际图标仍为 46px */
-.cp-kpis.cp-kpis-icon .cp-kpi-ico{width:52px;height:52px;flex:none;padding:2px;object-fit:contain;
-  border:1px solid #BFE0F7;border-radius:50%;
-  background:radial-gradient(circle at 35% 28%,#FFFFFF,#EAF6FF)}
+.cp-kpis.cp-kpis-icon .cp-kpi-ico{width:40px;height:40px;}
 .cp-kpis.cp-kpis-icon .cp-kpi-main{display:flex;flex-direction:column;justify-content:center;gap:2px;min-width:0}
 .cp-kpis.cp-kpis-icon .cp-kpi b{display:block;font-family:Bebas,"Microsoft YaHei";font-size:30px;
   line-height:32px;font-weight:700;color:var(--brand);white-space:nowrap}
 .cp-kpis.cp-kpis-icon .cp-kpi b small{margin-left:4px;font:600 15.5px/18px "Microsoft YaHei";color:var(--sub)}
-.cp-kpis.cp-kpis-icon .cp-kpi span{display:block;font-size:18px;line-height:21px;font-weight:600;
+.cp-kpis.cp-kpis-icon .cp-kpi span{display:block;font-size:18px !important;line-height:24px;font-weight:700;
   color:var(--ink);white-space:nowrap}
 /* 深色：卡面走深色令牌，文字与图标托盘同步转冷光蓝 */
 body.dark .cp-kpis.cp-kpis-icon .cp-kpi{background:linear-gradient(#0B2E57d9,#082646cc);border-color:#1B5A93}

@@ -25,7 +25,7 @@
         body-class="cp-body cp-farmbody cp-farmweather"
       >
         <template #header-extra><span class="farm-header-badge">近7日预报</span></template>
-        <WeatherTab v-if="data" :fallback="data.weather" />
+        <WeatherTab v-if="data" :weather="data.weather" />
         <div v-else-if="error" class="cp-note">{{ error }}</div>
       </PanelShell>
     </div>
@@ -145,13 +145,13 @@ function onToggleLayer(key: string, label: string) {
   gap: 8px;
   z-index: 21;
 }
-/* 左栏按 6:4 分配：健康养殖 6 份、气象服务 4 份（gap 由容器单独扣除） */
+/* 左栏按 7:3 分配：健康养殖 7 份、气象服务 3 份（gap 由容器单独扣除） */
 .cp-farm-left-col > .card.panel-shell:first-child {
-  flex: 6 1 0;
+  flex: 7 1 0;
   min-height: 0;
 }
 .cp-farm-left-col > .card.panel-shell:last-child {
-  flex: 4 1 0;
+  flex: 3 1 0;
   min-height: 0;
 }
 .cp-farm-water,
@@ -209,6 +209,9 @@ function onToggleLayer(key: string, label: string) {
   overflow: hidden;
   padding: 10px 10px 14px;
 }
+.cp-farm-left-col .panel-body.cp-body.cp-farmleft {
+  padding: 12px 22px 14px;
+}
 .cp-farm-left-col .panel-header h2,
 #chain-panel .panel-header h2 {
   font-size: 22px;
@@ -225,6 +228,7 @@ function onToggleLayer(key: string, label: string) {
 .cp-farm-left-col .panel-body.cp-farmleft .farm-rank {
   flex: 1 1 auto;
   min-height: 0;
+  margin-top: 12px;
   display: flex;
   flex-direction: column;
 }
@@ -248,7 +252,8 @@ function onToggleLayer(key: string, label: string) {
   background: transparent;
   padding: 0;
 }
-.cp-farm-left-col .panel-body.cp-farmweather .cp-wx-ico img {
+.cp-farm-left-col .panel-body.cp-farmweather .cp-wx-ico img,
+.cp-farm-left-col .panel-body.cp-farmweather .cp-wx-ico svg {
   width: 56px;
   height: 56px;
   object-fit: contain;
@@ -256,65 +261,120 @@ function onToggleLayer(key: string, label: string) {
 .cp-farm-left-col .panel-body.cp-farmweather .cp-wx-grid {
   flex: 1 1 auto;
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 10px;
+  gap: 9px;
+  margin-top: 16px;
 }
 .cp-farm-left-col .panel-body.cp-farmweather .cp-wx-grid > div {
   box-sizing: border-box;
-  padding: 8px;
-  border: 1px solid #bfe0f7;
-  border-radius: 5px;
+  padding: 5px;
+  border: none;
+  border-radius: 4px;
   background: linear-gradient(180deg, #ffffffeb, #eaf6ffd9);
-  box-shadow: inset 0 -2px 0 #bfe0f7;
+  box-shadow: none !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 5px !important;
 }
-/* KPI：标签在上、数值在下，白底渐变卡 */
+/* KPI：标签在上、数值在下，半透明白底切图卡（对齐设计稿） */
+.cp-farm-left-col .cp-kpis.cp-kpis-icon { gap: 10px; }
 .cp-farm-left-col .cp-kpi {
-  height: 76px;
+  height: 88px;
   padding: 0 12px;
-  gap: 12px;
-  border: 1px solid #bfe0f7;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #ffffff, #eaf6ff);
-  box-shadow: inset 0 -3px 0 #bfe0f7;
+  gap: 7px;
+  border: none;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 2px 6px #2b7cc414, inset 0 -2px 0 #bfe6ffcc;
 }
+/* 设计稿无图层状态圆点 */
+.cp-farm-left-col .cp-kpi.cp-kpi-act::after { display: none; }
 .cp-farm-left-col .cp-kpi-ico {
-  width: 44px;
-  height: 44px;
+  width: 50px;
+  height: 50px;
   padding: 0;
   border: 0;
   background: transparent;
 }
-.cp-farm-left-col .cp-kpi-main { gap: 2px; }
+.cp-farm-left-col .cp-kpi-main { gap: 3px; }
 .cp-farm-left-col .cp-kpi-main span {
   font-size: 18px;
   font-weight: 700;
   color: #164387;
 }
 .cp-farm-left-col .cp-kpi-main b { color: #2371f7; }
-/* 气象指标逐格着色 */
-.cp-farm-left-col .cp-wx-tone-blue b { color: #2371f7; }
-.cp-farm-left-col .cp-wx-tone-green b { color: #11ca14; }
-.cp-farm-left-col .cp-wx-tone-orange b { color: #ff7b00; }
+/* 气象指标逐格着色（设计稿：#174387 / #2471F7 / #11CA15 / #FF7B02 / #FF4F52 / #A535FA） */
+.cp-farm-left-col .cp-wx-tone-blue b { color: #2471f7; }
+.cp-farm-left-col .cp-wx-tone-green b { color: #11ca15; }
+.cp-farm-left-col .cp-wx-tone-orange b { color: #ff7b02; }
 .cp-farm-left-col .cp-wx-tone-red b { color: #ff4f52; }
-.cp-farm-left-col .cp-wx-tone-purple b { color: #8b5cf6; }
+.cp-farm-left-col .cp-wx-tone-purple b { color: #a535fa; }
+/* 气象服务：标题与右上角标签 */
+.cp-farm-left-col .panel-header h2 {
+  color: #174387;
+  text-shadow: 0 1px 0 #ffffff;
+  -webkit-text-stroke: 0.5px #ffffff;
+  paint-order: stroke fill;
+}
+.farm-header-badge {
+  border-color: #bedcf4;
+  background: #ffffffeb;
+  color: #305995;
+}
+/* 气象服务：实况文字（描述与日期统一主色，日期用窄体避免与描述重叠） */
+.cp-farm-left-col .cp-wx-temp small,
+.cp-farm-left-col .cp-wx-temp span,
+.cp-farm-left-col .cp-wx-meta span,
+.cp-farm-left-col .cp-wx-meta em {
+  color: #174387;
+}
+
+.cp-farm-left-col .cp-wx-meta em {
+  font-family: Bebas, "Microsoft YaHei", sans-serif;
+  letter-spacing: 0.3px;
+}
+/* 气象服务：指标卡（浅蓝底、白色细边、数值单位同字号且同主色） */
+.cp-farm-left-col .panel-body.cp-body.cp-farmweather .cp-wx-grid > div {
+  padding: 7px 9px;
+  border-color: #ffffffcc;
+  background: linear-gradient(180deg, #edf5fc, #e4f0fb);
+  box-shadow: 0 1px 4px #4d90c414, inset 0 -2px 0 #bbddf0;
+}
+.cp-farm-left-col .cp-wx-grid span {
+  color: #174387;
+}
+.cp-farm-left-col .cp-wx-grid i {
+  font-weight: 700;
+  color: #174387;
+}
+.cp-farm-left-col .cp-wx-grid i.cp-wx-degree {
+  margin-left: 0;
+  font-size: 12px !important;
+  vertical-align: super;
+  color: #a535fa;
+}
+.cp-farm-left-col .cp-wx-grid i.cp-wx-suffix {
+  margin-left: 4px;
+  color: #174387;
+}
+#chain-panel .wqs-updated,
+#chain-panel .twm-updated {
+  font-size: 14px !important;
+}
 
 /* 字号白名单：健康养殖专题仅使用 16 / 18 / 22px */
-.cp-farm-left-col .cp-kpi span,
-.cp-farm-left-col .cp-kpi b small,
 .cp-farm-left-col .farm-rank-hd span:last-child,
 .cp-farm-left-col .farm-rank-tag,
 .cp-farm-left-col .farm-rank-name,
 .cp-farm-left-col .farm-rank-value small,
 .cp-farm-left-col .cp-wx-meta span,
 .cp-farm-left-col .cp-wx-meta em,
-.cp-farm-left-col .cp-wx-temp small,
 .cp-farm-left-col .cp-wx-grid span,
 .cp-farm-left-col .cp-wx-grid i,
 .farm-header-badge,
 #chain-panel .farm-header-count,
 #chain-panel .farm-header-more,
 #chain-panel .wqs-select i,
-#chain-panel .wqs-updated,
 #chain-panel .wqs-options button,
 #chain-panel .wqs-views button,
 #chain-panel .wqs-state,
@@ -323,7 +383,6 @@ function onToggleLayer(key: string, label: string) {
 #chain-panel .farm-metric-value i,
 #chain-panel .farm-trend-legend button,
 #chain-panel .twm-select-btn i,
-#chain-panel .twm-updated,
 #chain-panel .twm-opt,
 #chain-panel .twm-group > em,
 #chain-panel .twm-views button,
@@ -335,16 +394,40 @@ function onToggleLayer(key: string, label: string) {
 #chain-panel .cp-note {
   font-size: 16px !important;
 }
+.cp-farm-left-col .cp-wx-temp b{
+  font-size: 36px !important;
+  color: #2471f7;
+}
 .cp-farm-left-col .cp-kpi b,
-.cp-farm-left-col .cp-wx-temp b,
 .cp-farm-left-col .cp-wx-grid b,
 #chain-panel .farm-metric-value b {
   font-size: 22px !important;
 }
+/* KPI 文字：标签/单位 18px 深蓝加粗，数值 22px 亮蓝，按截图口径 */
+.cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi-main span {
+  font: 700 18px/24px "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  color: #164387;
+}
+.cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
+  font-size: 22px !important;
+  line-height: 26px;
+  color: #2371f7;
+}
+.cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b small {
+  font: 700 18px/24px "Microsoft YaHei", "PingFang SC", sans-serif !important;
+  margin-left: 4px;
+  color: #164387;
+}
+body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi-main span,
+body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b small {
+  color: #8fbee4;
+}
+body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
+  color: #d8ecff;
+}
 .cp-farm-left-col .farm-rank-hd,
 .cp-farm-left-col .farm-rank-hd em,
 .cp-farm-left-col .farm-rank-value,
-.cp-farm-left-col .cp-wx-temp span,
 #chain-panel .wqs-select b,
 #chain-panel .wqs-hd > span,
 #chain-panel .twm-select-btn b,
@@ -354,6 +437,24 @@ function onToggleLayer(key: string, label: string) {
 body.dark .farm-header-badge {
   background: #0a2a52cc;
   border-color: #1b5a93;
+  color: #bfe7ff;
+}
+/* 深色主题：保留气象卡与文字的深色可读性 */
+body.dark .cp-farm-left-col .panel-header h2 {
+  color: #c8edff;
+  text-shadow: none;
+}
+body.dark .cp-farm-left-col .panel-body.cp-body.cp-farmweather .cp-wx-grid > div {
+  border-color: #1b5a93;
+  background: #0d3a6b;
+  box-shadow: none;
+}
+body.dark .cp-farm-left-col .cp-wx-temp small,
+body.dark .cp-farm-left-col .cp-wx-temp span,
+body.dark .cp-farm-left-col .cp-wx-meta span,
+body.dark .cp-farm-left-col .cp-wx-meta em,
+body.dark .cp-farm-left-col .cp-wx-grid span,
+body.dark .cp-farm-left-col .cp-wx-grid i {
   color: #bfe7ff;
 }
 </style>

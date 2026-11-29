@@ -28,10 +28,13 @@ export const PIN_SELECT_RING = iconUrl('pin-select-ring');
  * 繁育主体 / 养殖会员：24×32 水滴 PNG（已裁掉画布透明留白，紧贴内容）。
  * 显示尺寸用 PIN_SIZE_SMALL（40×52），比常规水滴略小，比例与原水滴一致不变形。
  */
-export const PIN_SEED_SQUARE = iconUrl('pin-seed-32');
+/** 种苗繁育企业：蓝色水滴 + 建筑图标（替代原「供」字图标） */
+export const PIN_ENTERPRISE = iconUrl('pin-enterprise');
 export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-32');
 /** 繁育主体 / 养殖会员打点显示尺寸：较 PIN_SIZE 缩小约 11% */
 export const PIN_SIZE_SMALL = { width: 40, height: 52 } as const;
+/** 企业图标按 70×84 原图比例显示，避免拉伸 */
+export const PIN_ENTERPRISE_SIZE = { width: 40, height: 48 } as const;
 
 export interface LabelPreset {
   font: string;

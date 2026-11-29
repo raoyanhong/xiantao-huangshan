@@ -30,17 +30,17 @@ const ROWS = [
 <style scoped>
 .farm-rank {
   box-sizing: border-box;
-  padding: 8px 12px 12px;
-  border: 1px solid #bfe0f7;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #ffffffeb, #eaf6ffd9);
-  box-shadow: inset 0 -2px 0 #bfe0f7;
+  padding: 10px 12px 14px;
+  border: 1px solid #d9ecfb;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffffd9, #e8f5ffb8);
+  box-shadow: 0 2px 8px #2b7cc412;
 }
 .farm-rank-hd {
   display: flex;
   align-items: baseline;
   gap: 5px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
   font-size: 18px;
   font-weight: 700;
   color: #164387;
@@ -96,7 +96,7 @@ const ROWS = [
   min-width: 0;
   font-size: 16px;
   font-weight: 400;
-  color: #164387;
+  color: #547aa3;
 }
 .farm-rank-value {
   flex: none;
@@ -108,20 +108,20 @@ const ROWS = [
   margin-left: 4px;
   font-size: 16px;
   font-weight: 400;
-  color: #4b83b4;
+  color: #3f86f0;
 }
 .farm-rank-bar {
   height: 8px;
-  margin-top: 4px;
-  border-radius: 4px;
-  background: #cfe6fa;
+  margin-top: 5px;
+  border-radius: 5px;
+  background: #d6eafb;
   overflow: hidden;
 }
 .farm-rank-bar i {
   display: block;
   height: 100%;
-  border-radius: 4px;
-  background: linear-gradient(90deg, #2e9bf0, #1264cf);
+  border-radius: 5px;
+  background: linear-gradient(90deg, #3b91f5, #2371f7);
 }
 body.dark .farm-rank {
   background: #0d3a6bba;

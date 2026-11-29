@@ -116,9 +116,10 @@ export interface WeatherData {
   longitude: number;
   /** 数据来源说明 */
   source: string;
-  /** 是否为实时数据；false 表示内置快照 */
+  /** 是否为实时数据；false 表示接口不可用、无气象数值 */
   live: boolean;
-  current: WeatherCurrent;
+  /** 无实时数据时为 null，不展示任何写死数值 */
+  current: WeatherCurrent | null;
   daily: WeatherDaily[];
 }
 

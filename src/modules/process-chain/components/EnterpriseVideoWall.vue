@@ -5,6 +5,7 @@
     title="视频监控"
     auto-layout
     :show-bar="showBar"
+    :show-title="showTitle"
   />
 </template>
 
@@ -13,7 +14,7 @@ import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import type { CompanyCamera } from '../company-cameras'
 
 withDefaults(
-  defineProps<{ cameras: CompanyCamera[]; showBar?: boolean }>(),
-  { showBar: true },
+  defineProps<{ cameras: CompanyCamera[]; showBar?: boolean; showTitle?: boolean }>(),
+  { showBar: true, showTitle: true },
 )
 </script>

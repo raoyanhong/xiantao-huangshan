@@ -1,30 +1,31 @@
 <template>
   <div class="wqs">
-    <div class="wqs-site" ref="siteRef">
-      <button
-        class="wqs-select"
-        type="button"
-        :aria-expanded="selectorOpen"
-        aria-label="切换水质监测站"
-        @click.stop="selectorOpen = !selectorOpen"
-      >
-        <b>{{ selectedDevice?.id || '暂无设备' }}</b><i class="wqs-caret" />
-      </button>
-      <span class="wqs-updated">{{ updateText }}</span>
-      <div v-if="selectorOpen" class="wqs-options" @click.stop>
+    <div class="wqs-meta">
+      <div class="wqs-site" ref="siteRef">
         <button
-          v-for="device in data.devices"
-          :key="device.key"
+          class="wqs-select"
           type="button"
-          :class="{ on: device.key === selectedDevice?.key }"
-          @click="chooseDevice(device)"
+          :aria-expanded="selectorOpen"
+          aria-label="切换水质监测站"
+          @click.stop="selectorOpen = !selectorOpen"
         >
-          {{ device.id }}
+          <b>{{ selectedDevice?.id || '暂无设备' }}</b><i class="wqs-caret" />
         </button>
+        <span class="wqs-updated">{{ updateText }}</span>
+        <div v-if="selectorOpen" class="wqs-options" @click.stop>
+          <button
+            v-for="device in data.devices"
+            :key="device.key"
+            type="button"
+            :class="{ on: device.key === selectedDevice?.key }"
+            @click="chooseDevice(device)"
+          >
+            {{ device.id }}
+          </button>
+        </div>
       </div>
+      <MetricStrip :metrics="stationMetrics" />
     </div>
-
-    <MetricStrip :metrics="stationMetrics" />
 
     <div class="wqs-hd">
       <i class="wqs-bar" aria-hidden="true" />
@@ -280,13 +281,20 @@ defineExpose({
   height: 100%;
   min-height: 0;
 }
+.wqs-meta {
+  flex: none;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+}
 .wqs-site {
   position: relative;
   flex: none;
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 8px;
+  margin-bottom: 10px;
 }
 .wqs-select {
   display: inline-flex;
@@ -371,18 +379,18 @@ defineExpose({
   position: relative;
   border: 1px solid #8fc7e8;
   background: #ffffffcc;
-  padding: 0 10px;
+  padding: 0 14px;
   font-family: inherit;
   font-size: 16px;
-  line-height: 24px;
+  line-height: 28px;
   color: #164387;
   cursor: pointer;
 }
 .wqs-views button:first-child { border-radius: 4px 0 0 4px; }
 .wqs-views button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
 .wqs-views button.on {
-  border-color: #0a4f8a;
-  background: linear-gradient(#2e86d8, #0a4f8a);
+  border-color: #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
   color: #fff;
 }
 .wqs-views button.on::after {
@@ -390,8 +398,9 @@ defineExpose({
   position: absolute;
   left: 0;
   right: 0;
-  bottom: -2px;
+  bottom: -1px;
   height: 3px;
+  border-radius: 1px;
   background: #ffcf3f;
 }
 .wqs-body {
@@ -409,13 +418,14 @@ defineExpose({
   border: 1px dashed #8fc7e8aa;
   border-radius: 6px;
 }
+/* 数据表样式与种苗繁育「繁育主力方阵」一致：蓝框 + 无底色表头 + 渐变浅蓝数据区 + 深蓝字 */
 .wqs-table {
   box-sizing: border-box;
   height: 100%;
   display: flex;
   flex-direction: column;
-  border: 1px solid #8fc7e866;
-  border-radius: 6px;
+  border: 1px solid #8DCEFF;
+  border-radius: 4px;
   overflow: hidden;
 }
 .wqs-tr {
@@ -423,23 +433,46 @@ defineExpose({
   grid-template-columns: 1.4fr repeat(4, 1fr);
   align-items: center;
   min-height: 28px;
-  padding: 0 6px;
+  padding: 10px;
   font-size: 16px;
-  line-height: 28px;
+  line-height: 22px;
   color: #164387;
 }
 .wqs-tr span { text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wqs-tr span:first-child { text-align: left; }
-.wqs-th { background: #dceeff; font-weight: 700; }
-.wqs-tbody { flex: 1; min-height: 0; overflow: auto; }
-.wqs-tbody .wqs-tr:nth-child(even) { background: #eaf6ff80; }
+.wqs-th {
+  flex: none;
+  border-bottom: 1px solid #8FC7E888;
+  font-weight: 700;
+}
+.wqs-tbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  scrollbar-width: thin;
+  scrollbar-color: #8FC7E855 transparent;
+}
+.wqs-tbody::-webkit-scrollbar { width: 4px; }
+.wqs-tbody::-webkit-scrollbar-thumb { background: #8FC7E855; border-radius: 2px; }
+.wqs-tbody .wqs-tr { border-bottom: 1px solid #EAF6FF; }
+.wqs-tbody .wqs-tr:last-child { border-bottom: 0; }
 body.dark .wqs-select,
 body.dark .wqs-hd > span,
 body.dark .wqs-tr { color: #d8ecff; }
 body.dark .wqs-updated { color: #8fbee4; }
 body.dark .wqs-options { background: #0b2e57; border-color: #7fdbff; }
 body.dark .wqs-options button { color: #d7ecff; }
-body.dark .wqs-th { background: #0d3a6b; }
+body.dark .wqs-table { border-color: #1B5A93; }
+body.dark .wqs-th {
+  background: linear-gradient(90deg, #0D3A6B, #123F6E);
+  border-bottom-color: #2F7FC2;
+}
+body.dark .wqs-tbody {
+  background: linear-gradient(91.86deg, #0B2E57dd, #082646cc);
+  scrollbar-color: #3E6F9F88 transparent;
+}
+body.dark .wqs-tbody::-webkit-scrollbar-thumb { background: #3E6F9F88; }
 body.dark .wqs-views button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
 body.dark .wqs-views button.on { background: linear-gradient(#2e86d8, #0a4f8a); color: #fff; }
 </style>
