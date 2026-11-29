@@ -25,10 +25,9 @@
             :labels="viewData.priceTrend.labels"
             :values="viewData.priceTrend.values"
             color="#2371F7"
-            :min="10"
-            :max="30"
-            :interval="5"
-            :zero-at-min="true"
+            :min="30.5"
+            :max="32"
+            :interval="0.5"
             :axis-font-size="14"
           />
         </div>

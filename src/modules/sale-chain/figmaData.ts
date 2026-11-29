@@ -66,7 +66,7 @@ export const SALE_FIGMA_DATA: SaleFigmaData = {
   priceTrend: {
     range: '近7天',
     labels: ['11-20', '11-21', '11-22', '11-23', '11-24', '11-25', '11-26'],
-    values: [16.2, 22.0, 29.4, 15.6, 25.0, 19.2, 12.2],
+    values: [30.92, 30.76, 31.08, 30.89, 31.46, 31.23, 31.02],
   },
   warnings: [
     { icon: 'red', title: '白沙洲报价偏离基准', time: '2026/11/26 15:50' },

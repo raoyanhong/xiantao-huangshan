@@ -65,7 +65,7 @@
               <div v-if="completedTab === 'photo'" class="ded-media-photos" role="tabpanel" aria-label="图片">
                 <img v-for="(photo, index) in completedPhotos" :key="photo" :src="photo" :alt="`已办结照片 ${index + 1}`" />
               </div>
-              <div v-else class="ded-media-blank" role="tabpanel" aria-label="视频"></div>
+              <DisposalVideoCarousel v-else :videos="completedVideos" />
             </div>
             <p v-else class="ded-state ded-media-placeholder">暂无影像资料</p>
           </div>
@@ -97,10 +97,12 @@ import { computed, ref, watch } from 'vue'
 import { HsApiError } from '@/api/hs-api'
 import { getDisposal, type DisposalDetail, type DisposalRow } from '@/api/modules/detection-disposals'
 import VideoWall from '@/modules/farm-chain/components/VideoWall.vue'
+import DisposalVideoCarousel from './DisposalVideoCarousel.vue'
 import { SAFETY_FIGMA_DATA, type DisposalEventDetail } from '../figmaData'
 import { disposalTime } from '../disposal'
 import { buildDisposalFlow } from '../disposal-flow'
 import { pickCompletedPhotos } from '../disposal-photos'
+import { buildCompletedVideos } from '../disposal-videos'
 import '@/styles/embedded-media-tabs.css'
 
 const props = defineProps<{
@@ -154,6 +156,7 @@ const flow = computed(() => {
     unqualifiedItem: demoDetail.item,
   })
 })
+const completedVideos = computed(() => buildCompletedVideos(flow.value[0]?.time))
 const reportUrl = computed(() => {
   const raw = remoteDetail.value?.reportAttUrl?.trim()
   if (!raw) return
@@ -404,12 +407,9 @@ body.dark .el-dialog.xt-dialog.ded-dialog {
   gap: 7px;
   min-height: 0;
 }
-.ded-media-photos,
-.ded-media-blank {
+.ded-media-photos {
   flex: 1;
   min-height: 0;
-}
-.ded-media-photos {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   grid-template-rows: minmax(0, 1fr);
