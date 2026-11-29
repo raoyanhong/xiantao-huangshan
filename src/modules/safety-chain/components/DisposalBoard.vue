@@ -1,124 +1,168 @@
 <template>
   <div class="cp-disposal">
-    <StatStrip :items="board.stats" />
-    <div class="cp-topic-subhead">
-      <span>待处理</span>
-      <button class="cp-topic-more" type="button" @click="emit('more')">更多&gt;</button>
-    </div>
-    <div class="cp-disposal-rows">
-      <div
-        v-for="(text, index) in board.rows"
-        :key="index"
-        class="cp-disposal-row"
-        role="button"
-        tabindex="0"
-        @click="emit('select', text)"
+    <div class="cp-topic-stats" role="group" aria-label="处置状态">
+      <button
+        v-for="group in DISPOSAL_STATES"
+        :key="group.status"
+        type="button"
+        class="cp-topic-stat"
+        :class="`tone-${group.tone}`"
+        :aria-pressed="group.status === active.status"
+        @click="active = group"
       >
-        <span class="nm" :title="text">{{ text }}</span>
-        <button type="button" title="地图定位入口（演示环境待接入）" @click.stop="emit('locate', text)">地图定位</button>
+        <span>{{ group.label }}</span>
+        <b>{{ countOf(group) }}<small>条</small></b>
+      </button>
+    </div>
+    <div class="cp-topic-subhead">
+      <span>{{ active.label }}</span>
+      <div class="cp-disposal-actions">
+        <button v-if="statsFailed" class="cp-topic-more" type="button" @click="loadStats">重试统计</button>
+        <button
+          v-if="remote"
+          class="cp-topic-more"
+          type="button"
+          :aria-pressed="showPoints"
+          @click="showPoints = !showPoints"
+        >{{ showPoints ? '隐藏点位' : '地图点位' }}</button>
+        <button class="cp-topic-more" type="button" @click="moreOpen = true">更多&gt;</button>
       </div>
     </div>
+    <div ref="previewList" class="cp-disposal-rows" :tabindex="previewRows.length ? 0 : undefined" role="region" :aria-label="`${active.label}事件预览`">
+      <div v-if="previewRows.length" class="cp-disposal-track">
+        <div v-for="row in previewRows" :key="row.id" class="cp-disposal-row">
+          <button class="nm" type="button" :title="row.eventTitle" @click="emit('select', row)">{{ row.eventTitle }}</button>
+          <button
+            type="button"
+            :disabled="!disposalCoordinates(row)"
+            :title="disposalCoordinates(row) ? '地图定位' : '暂无定位坐标'"
+            @click="emit('locate', row)"
+          >地图定位</button>
+        </div>
+      </div>
+      <p v-if="loading" class="cp-disposal-empty" role="status">正在加载处置事件…</p>
+      <p v-else-if="failed" class="cp-disposal-empty" role="status">
+        明细加载失败 <button class="cp-topic-more" type="button" @click="retry++">重试</button>
+      </p>
+      <p v-else-if="!previewRows.length" class="cp-disposal-empty" role="status">{{ emptyMessage }}</p>
+    </div>
+    <DisposalRecordsDialog
+      v-model="moreOpen"
+      :status="active.label"
+      :demo-rows="demoRows"
+      :remote="remote"
+      @select="emit('select', $event)"
+      @locate="moreOpen = false; emit('locate', $event)"
+    />
   </div>
 </template>
 
 <script setup lang="ts">
-import StatStrip from '@/components/data-widgets/StatStrip.vue'
+import { computed, ref, watch } from 'vue'
+import { startVerticalStepScroll } from '@/composables/useVerticalStepScroll'
+import { HS_API_ENABLED } from '@/api/hs-api'
+import {
+  getDisposalOverview, getDisposalPoints, getDisposals, type DisposalOverview, type DisposalRow,
+} from '@/api/modules/detection-disposals'
 import type { DisposalBoard } from '../types'
+import { DISPOSAL_STATES, disposalCoordinates } from '../disposal'
+import DisposalRecordsDialog from './DisposalRecordsDialog.vue'
 
-defineProps<{ board: DisposalBoard }>()
+type StatusCard = typeof DISPOSAL_STATES[number]
+
+const props = defineProps<{ board?: DisposalBoard; detailOpen?: boolean }>()
 const emit = defineEmits<{
-  more: []
-  locate: [text: string]
-  select: [text: string]
+  locate: [row: DisposalRow]
+  select: [row: DisposalRow]
+  points: [rows: DisposalRow[]]
+  notify: [message: string]
 }>()
+
+const remote = HS_API_ENABLED
+const active = ref<StatusCard>(DISPOSAL_STATES[0])
+const moreOpen = ref(false)
+const showPoints = ref(false)
+const stats = ref<DisposalOverview>()
+const statsFailed = ref(false)
+const rows = ref<DisposalRow[]>([])
+const loading = ref(false)
+const failed = ref(false)
+const retry = ref(0)
+const previewList = ref<HTMLElement>()
+const PREVIEW_SIZE = 10
+
+const demoGroup = computed(() => props.board?.groups.find(group => group.status === active.value.status))
+const demoRows = computed(() => (demoGroup.value?.rows ?? []).map((eventTitle, index) => ({
+  id: -index - 1, eventTitle, disposalStatus: active.value.label,
+})))
+const previewRows = computed(() => remote ? rows.value : demoRows.value.slice(0, PREVIEW_SIZE))
+const emptyMessage = computed(() => remote || demoGroup.value?.rows
+  ? `暂无${active.value.label}记录`
+  : `${active.value.label}演示明细暂未提供`)
+
+function countOf(group: StatusCard) {
+  if (remote) return stats.value?.[group.count]?.toLocaleString('en-US') ?? '—'
+  return props.board?.groups.find(item => item.status === group.status)?.value ?? '—'
+}
+
+async function loadStats() {
+  statsFailed.value = false
+  try {
+    stats.value = await getDisposalOverview()
+  } catch {
+    statsFailed.value = true
+  }
+}
+
+if (remote) void loadStats()
+
+// 切换状态时从首条开始，鼠标悬停、键盘操作或打开弹窗时暂停轮播。
+watch([previewList, previewRows], ([list, preview], _, onCleanup) => {
+  if (!list) return
+  list.scrollTop = 0
+  if (preview.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  onCleanup(startVerticalStepScroll(list, 2400, 2400, {
+    repeatedTrack: false,
+    paused: () => moreOpen.value || Boolean(props.detailOpen),
+  }))
+}, { flush: 'post' })
+
+// 状态切换时立即清空上个状态的明细，迟到的响应直接丢弃。
+watch([active, retry], async ([group], _, onCleanup) => {
+  if (!remote) return
+  let current = true
+  onCleanup(() => { current = false })
+  rows.value = []
+  loading.value = true
+  failed.value = false
+  try {
+    const result = await getDisposals({ disposalStatus: group.label, page: 1, pageSize: PREVIEW_SIZE })
+    if (current) rows.value = result.list
+  } catch {
+    if (current) failed.value = true
+  } finally {
+    if (current) loading.value = false
+  }
+}, { immediate: true, flush: 'sync' })
+
+watch([showPoints, active], async ([enabled, group], _, onCleanup) => {
+  emit('points', [])
+  if (!enabled) return
+  let current = true
+  onCleanup(() => { current = false })
+  try {
+    const points = await getDisposalPoints({ disposalStatus: group.label })
+    if (current) {
+      emit('points', points)
+      if (!points.length) emit('notify', '当前状态暂无可定位的处置事件')
+    }
+  } catch {
+    if (current) {
+      showPoints.value = false
+      emit('notify', '处置点位加载失败，请重试')
+    }
+  }
+}, { flush: 'sync' })
 </script>
 
-<style scoped>
-.cp-disposal {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  height: 100%;
-  min-height: 0;
-}
-.cp-disposal-rows {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1 1 0;
-  min-height: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.88);
-}
-.cp-disposal-row {
-  display: flex;
-  align-items: center;
-  flex: 1 1 0;
-  gap: 10px;
-  min-width: 0;
-  padding: 0 12px;
-  border: 0;
-  border-bottom: 1px solid rgba(161, 208, 244, 0.35);
-  border-radius: 0;
-  background: linear-gradient(180deg, rgba(254, 254, 255, 0.92) 0%, rgba(226, 242, 255, 0.74) 100%);
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.cp-disposal-row:hover {
-  background: linear-gradient(180deg, #ffffff 0%, #d8eeff 100%);
-}
-.cp-disposal-row:last-child {
-  border-bottom: 0;
-}
-.cp-disposal-row::before {
-  content: '';
-  width: 6px;
-  height: 6px;
-  flex: none;
-  border-radius: 1px;
-  background: #ffae00;
-  transform: rotate(45deg);
-}
-.cp-disposal-row .nm {
-  flex: 1 1 auto;
-  min-width: 0;
-  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-  font-size: 16px;
-  line-height: 22px;
-  font-weight: 400;
-  color: #164387;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.cp-disposal-row button {
-  flex: none;
-  height: 26px;
-  padding: 0 10px;
-  border: 1px solid #6ba8f2;
-  border-radius: 3px;
-  background: rgba(234, 246, 255, 0.75);
-  color: #2371f7;
-  font-size: 14px;
-  line-height: 24px;
-  cursor: pointer;
-  white-space: nowrap;
-}
-.cp-disposal-row button:hover {
-  background: #e6f2ff;
-  border-color: #2371f7;
-}
-body.dark .cp-disposal-row {
-  background: linear-gradient(180deg, #0e3562, #0a2a52);
-  border-color: #1b5a93;
-}
-body.dark .cp-disposal-row .nm {
-  color: #d8ecff;
-}
-body.dark .cp-disposal-row button {
-  background: rgba(14, 53, 98, 0.85);
-  border-color: #2b73b5;
-  color: #8fd0ff;
-}
-</style>
+<style scoped src="./disposal-board.css"></style>

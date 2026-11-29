@@ -1,5 +1,5 @@
 <template>
-  <div ref="root" class="cp-ev" :class="{ 'is-fs': isFullscreen, 'is-iot': iot }">
+  <div ref="root" class="cp-ev" :class="{ 'is-fs': isFullscreen, 'is-iot': iot, 'is-compact': compact }">
     <div v-if="showBar" class="cp-ev-bar">
       <span class="cp-ev-title">{{ title }}</span>
       <div class="cp-ev-ops">
@@ -23,8 +23,8 @@
         class="cp-ev-tile"
         :class="{ 'is-focus-fallback': fallbackFocusCode === camera.code }"
       >
-        <video :ref="el => setVideoEl(el, camera.code)" class="cp-ev-video" muted autoplay playsinline controls />
-        <div class="cp-ev-head">
+        <video :ref="el => setVideoEl(el, camera.code)" class="cp-ev-video" muted autoplay playsinline :controls="!compact || stateOf(camera.code).phase === 'playing'" />
+        <div v-if="!compact" class="cp-ev-head">
           <span class="cp-ev-nm">
             <i class="cp-ev-dot" :class="stateOf(camera.code).phase" />
             {{ camera.name }}
@@ -37,16 +37,16 @@
             @click="focusCamera(camera)"
           >{{ focusedCode === camera.code ? '✕' : '⛶' }}</button>
         </div>
-        <div v-if="stateOf(camera.code).phase !== 'playing'" class="cp-ev-mask">
-          <span class="cp-ev-mask-dot" :class="stateOf(camera.code).phase" />
-          <span class="cp-ev-mask-text">{{ maskText(stateOf(camera.code)) }}</span>
-          <button v-if="stateOf(camera.code).phase === 'error'" type="button" @click="retry(camera)">重新连接</button>
+        <div v-if="stateOf(camera.code).phase !== 'playing'" class="cp-ev-mask" role="status" :aria-label="maskText(stateOf(camera.code))">
+          <span v-if="!compact || stateOf(camera.code).phase !== 'error'" class="cp-ev-mask-dot" :class="stateOf(camera.code).phase" />
+          <span v-if="!compact" class="cp-ev-mask-text">{{ maskText(stateOf(camera.code)) }}</span>
+          <button v-if="stateOf(camera.code).phase === 'error'" type="button" :title="maskText(stateOf(camera.code))" @click="retry(camera)">{{ compact ? '重试' : '重新连接' }}</button>
         </div>
-        <span class="cp-ev-clock">{{ clock }}</span>
+        <span v-if="!compact" class="cp-ev-clock">{{ clock }}</span>
       </div>
     </div>
 
-    <div v-if="layout === 1 && cameras.length > 1" class="cp-ev-pager">
+    <div v-if="!compact && layout === 1 && cameras.length > 1" class="cp-ev-pager">
       <button type="button" @click="step(-1)">‹</button>
       <span>{{ singleIndex + 1 }} / {{ cameras.length }}</span>
       <button type="button" @click="step(1)">›</button>
@@ -79,6 +79,9 @@ const props = withDefaults(
     showFullscreen?: boolean
     /** 物联感知模式：整体配色、状态与提示对齐无人机模块 */
     iot?: boolean
+    /** 弹窗嵌入时由外层工具栏选择单屏通道。 */
+    compact?: boolean
+    singleCameraIndex?: number
     /** 按路数自动选布局：1 路单屏、2 路及以上双屏；受控 layout 优先 */
     autoLayout?: boolean
   }>(),
@@ -128,7 +131,10 @@ const states = reactive<Record<string, PlaybackState>>({})
 
 const visible = computed<HlsCamera[]>(() => {
   if (!props.cameras.length) return []
-  if (layout.value === 1) return [props.cameras[Math.min(singleIndex.value, props.cameras.length - 1)]]
+  if (layout.value === 1) {
+    const index = props.singleCameraIndex ?? singleIndex.value
+    return [props.cameras[Math.min(Math.max(0, index), props.cameras.length - 1)]]
+  }
   return props.cameras
 })
 
@@ -408,8 +414,10 @@ watch(
 )
 
 onMounted(() => {
-  tickClock()
-  clockTimer = setInterval(tickClock, 1000)
+  if (!props.compact) {
+    tickClock()
+    clockTimer = setInterval(tickClock, 1000)
+  }
   document.addEventListener('fullscreenchange', onFullscreenChange)
   void syncPlayers()
 })
@@ -707,6 +715,23 @@ onBeforeUnmount(() => {
   padding: 0 5px;
   background: var(--ev-btn-bg);
   color: var(--ev-ink);
+}
+.cp-ev.is-compact .cp-ev-grid {
+  gap: 6px;
+}
+.cp-ev.is-compact .cp-ev-tile {
+  border-color: var(--media-line);
+  border-radius: 4px;
+}
+.cp-ev.is-compact .cp-ev-mask {
+  background: var(--media-idle);
+  color: var(--media-ink);
+}
+.cp-ev.is-compact .cp-ev-mask button {
+  border-color: var(--media-line);
+  border-radius: 4px;
+  background: var(--media-control);
+  color: var(--media-ink);
 }
 </style>
 

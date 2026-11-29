@@ -1,0 +1,149 @@
+.cp-disposal {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+.cp-disposal-actions {
+  display: flex;
+  gap: 5px;
+}
+.cp-topic-stat {
+  cursor: pointer;
+}
+.cp-topic-stat:hover,
+.cp-topic-stat[aria-pressed='true'] {
+  border-color: #529cff;
+}
+.cp-topic-stat[aria-pressed='true'] {
+  background: linear-gradient(180deg, #f1faff, #c2e1ff);
+  box-shadow: inset 0 -3px #2371f7;
+}
+.cp-topic-stat:focus-visible {
+  outline: 2px solid #2371f7;
+  outline-offset: 2px;
+}
+body.dark .cp-topic-stat[aria-pressed='true'] {
+  background: linear-gradient(180deg, #174c82, #123963);
+  border-color: #6ba8f2;
+  box-shadow: inset 0 -3px #6ba8f2;
+}
+.cp-disposal-empty {
+  margin: auto;
+  color: #164387;
+  font-size: 14px;
+}
+body.dark .cp-disposal-empty {
+  color: #8fbee4;
+}
+.cp-disposal-rows {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+  border-radius: 4px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #8fb8db transparent;
+  border: 1px solid rgba(255, 255, 255, 0.88);
+}
+.cp-disposal-rows:focus-visible {
+  outline: 2px solid #2371f7;
+  outline-offset: 2px;
+}
+.cp-disposal-track {
+  display: grid;
+  grid-auto-rows: 42px;
+  gap: 1px;
+  flex: none;
+}
+.cp-disposal-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 1px solid rgba(161, 208, 244, 0.35);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(254, 254, 255, 0.92) 0%, rgba(226, 242, 255, 0.74) 100%);
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.cp-disposal-row:hover {
+  background: linear-gradient(180deg, #ffffff 0%, #d8eeff 100%);
+}
+.cp-disposal-row:last-child {
+  border-bottom: 0;
+}
+.cp-disposal-row::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 1px;
+  background: #ffae00;
+  transform: rotate(45deg);
+}
+.cp-disposal-row .nm {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 400;
+  color: #164387;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cp-disposal-row button {
+  flex: none;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid #6ba8f2;
+  border-radius: 3px;
+  background: rgba(234, 246, 255, 0.75);
+  color: #2371f7;
+  font-size: 14px;
+  line-height: 24px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.cp-disposal-row button:hover {
+  background: #e6f2ff;
+  border-color: #2371f7;
+}
+.cp-disposal-row .nm {
+  height: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.cp-disposal-row .nm:hover {
+  background: transparent;
+  text-decoration: underline;
+}
+.cp-disposal-row button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+body.dark .cp-disposal-row {
+  background: linear-gradient(180deg, #0e3562, #0a2a52);
+  border-color: #1b5a93;
+}
+body.dark .cp-disposal-row .nm {
+  color: #d8ecff;
+}
+body.dark .cp-disposal-row button {
+  background: rgba(14, 53, 98, 0.85);
+  border-color: #2b73b5;
+  color: #8fd0ff;
+}
+body.dark .cp-disposal-row .nm {
+  background: transparent;
+}

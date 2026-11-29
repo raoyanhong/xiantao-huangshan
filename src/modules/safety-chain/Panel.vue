@@ -15,7 +15,16 @@
 
       <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 378" title="处置看板" body-class="cp-body cp-safetybody">
         <div class="cp-topic-body">
-          <DisposalBoard :board="viewData.disposal" @more="recordsOpen = true" @locate="onLocate" @select="onSelectEvent" />
+          <DisposalBoard
+            v-if="HS_API_ENABLED || apiData"
+            :board="apiData?.disposal"
+            :detail-open="eventOpen"
+            @locate="onLocate"
+            @select="onSelectEvent"
+            @points="emit('disposal-points', $event)"
+            @notify="emit('notify', $event)"
+          />
+          <p v-else role="status">{{ safetyLoading ? '正在加载演示处置看板…' : '演示数据加载失败' }}</p>
         </div>
       </PanelShell>
     </div>
@@ -56,8 +65,7 @@
       <BatchRecordsDialog :open="batchOpen" :records="batchRecords" @close="batchOpen = false" />
       <DisposalEventDialog
         :open="eventOpen"
-        :event-title="selectedEventTitle"
-        :detail="viewData.disposalEvent"
+        :event="selectedEvent"
         @close="eventOpen = false"
       />
     </template>
@@ -66,6 +74,8 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { HS_API_ENABLED } from '@/api/hs-api'
+import type { DisposalRow } from '@/api/modules/detection-disposals'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import '@/styles/topic-panel.css'
@@ -80,10 +90,12 @@ import DetectionRecordsDialog from './components/DetectionRecordsDialog.vue'
 import MarketRecordsDialog from './components/MarketRecordsDialog.vue'
 import BatchRecordsDialog from './components/BatchRecordsDialog.vue'
 import DisposalEventDialog from './components/DisposalEventDialog.vue'
+import { disposalCoordinates } from './disposal'
 
-/** 右侧检测面板使用实时统计，本地快照用于明细兜底。 */
+/** 本地快照供演示处置看板和右侧检测弹窗兜底。 */
 const {
   data: apiData,
+  loading: safetyLoading,
   detectionRecords,
   inspections,
   panelRanges,
@@ -109,8 +121,12 @@ const recordsOpen = ref(false)
 const marketOpen = ref(false)
 const batchOpen = ref(false)
 const eventOpen = ref(false)
-const selectedEventTitle = ref('')
-const emit = defineEmits<{ notify: [message: string] }>()
+const selectedEvent = ref<DisposalRow>()
+const emit = defineEmits<{
+  notify: [message: string]
+  locate: [payload: { lon: number; lat: number; zoom: number; label: string }]
+  'disposal-points': [rows: DisposalRow[]]
+}>()
 
 const batchRecords = computed(() => apiData.value?.batchRecords ?? [])
 
@@ -163,12 +179,15 @@ function openDialog(kind: InspectionOverview['dialog']) {
   else marketOpen.value = true
 }
 
-function onLocate(text: string) {
-  emit('notify', `${text} · 地图定位入口，演示环境待接入`)
+function onLocate(row: DisposalRow) {
+  const coordinates = disposalCoordinates(row)
+  if (coordinates) emit('locate', { ...coordinates, zoom: 6000, label: row.eventTitle })
 }
 
-function onSelectEvent(text: string) {
-  selectedEventTitle.value = text
+function onSelectEvent(row: DisposalRow) {
+  selectedEvent.value = row
   eventOpen.value = true
 }
+
+defineExpose({ onSelectEvent })
 </script>

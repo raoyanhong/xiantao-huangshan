@@ -9,24 +9,28 @@
     :z-index="95"
     :show-close="false"
     modal-class="ded-mask"
-    aria-label="待处理事件"
+    :aria-label="heading"
   >
     <div class="ded-shell">
       <div class="ded-header">
         <span class="ded-diamond"><i /></span>
-        <h2>待处理事件</h2>
+        <h2>{{ heading }}</h2>
         <button class="ded-close" type="button" aria-label="关闭" @click="visible = false">✕</button>
       </div>
 
-      <div class="ded-body">
+      <p v-if="loading || error || !detail" class="ded-state" role="status">
+        {{ loading ? '正在加载处置事件…' : error || '暂无处置事件明细' }}
+        <button v-if="error && retryable" class="cp-topic-more" type="button" @click="retry++">重试</button>
+      </p>
+      <div v-else class="ded-body">
         <!-- 左侧：处置事件信息 + 视频及图片 (572px) -->
         <div class="ded-left">
           <div class="ded-subhead">
             <span>处置事件信息</span>
           </div>
           <div class="ded-info-card">
-            <div class="ded-event-title">{{ displayTitle }}</div>
-            <div class="ded-event-time">{{ detail.time }}</div>
+            <div class="ded-event-title">{{ detail.title }}</div>
+            <div class="ded-event-time">{{ detail.time }}<template v-if="remoteDetail?.sourceTypeName"> · {{ remoteDetail.sourceTypeName }}</template></div>
             <div class="ded-kv-box">
               <div class="ded-kv-row">
                 <span class="k">当事人</span>
@@ -49,22 +53,21 @@
 
           <div class="ded-subhead ded-media-head">
             <span>视频及图片</span>
-            <div class="ded-tabs">
-              <button
-                type="button"
-                :class="{ 'is-active': mediaTab === 'uav' }"
-                @click="mediaTab = 'uav'"
-              >无人机</button>
-              <button
-                type="button"
-                :class="{ 'is-active': mediaTab === 'recorder' }"
-                @click="mediaTab = 'recorder'"
-              >执法仪</button>
-            </div>
+            <a v-if="reportUrl" class="ded-report-link" :href="reportUrl" target="_blank" rel="noopener noreferrer">查看检测报告</a>
           </div>
           <div class="ded-media-card">
-            <img :src="mediaTab === 'uav' ? photo1 : photo2" alt="现场取证照片1" />
-            <img :src="mediaTab === 'uav' ? photo2 : photo1" alt="现场取证照片2" />
+            <VideoWall v-if="open && showLiveMedia" embedded />
+            <div v-else-if="open && eventStatus === '已办结'" class="ded-completed-media">
+              <div class="cp-media-tabs" role="tablist" aria-label="归档媒体类型">
+                <button type="button" class="cp-video-tab" role="tab" :aria-selected="completedTab === 'photo'" @click="completedTab = 'photo'">图片</button>
+                <button type="button" class="cp-video-tab" role="tab" :aria-selected="completedTab === 'video'" @click="completedTab = 'video'">视频</button>
+              </div>
+              <div v-if="completedTab === 'photo'" class="ded-media-photos" role="tabpanel" aria-label="图片">
+                <img v-for="(photo, index) in completedPhotos" :key="photo" :src="photo" :alt="`已办结照片 ${index + 1}`" />
+              </div>
+              <div v-else class="ded-media-blank" role="tabpanel" aria-label="视频"></div>
+            </div>
+            <p v-else class="ded-state ded-media-placeholder">暂无影像资料</p>
           </div>
         </div>
 
@@ -74,34 +77,14 @@
             <span>处置流程</span>
           </div>
           <div class="ded-flow-card">
-            <div class="ded-search">
-              <input v-model.trim="searchText" type="text" placeholder="" aria-label="搜索处置流程" />
-              <button type="button" aria-label="搜索">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <circle cx="11" cy="11" r="7" />
-                  <line x1="20" y1="20" x2="16.2" y2="16.2" />
-                </svg>
-              </button>
-            </div>
-
-            <div class="ded-timeline">
-              <div
-                v-for="(step, idx) in filteredSteps"
-                :key="step.tag + step.time"
-                class="ded-step"
-                :class="{ 'is-active': activeStep === idx }"
-                @click="activeStep = idx"
-              >
-                <span class="ded-node-dot" />
-                <div class="ded-step-main">
-                  <div class="ded-step-head">
-                    <span class="ded-step-tag">{{ step.tag }}</span>
-                    <span class="ded-step-time">{{ step.time }}</span>
-                  </div>
-                  <div class="ded-step-desc">{{ step.content }}</div>
-                </div>
-              </div>
-            </div>
+            <ol class="ded-timeline">
+              <li v-for="step in flow" :key="step.tag" :class="`is-${step.phase}`" :aria-current="step.phase === 'current' ? 'step' : undefined">
+                <strong>{{ step.tag }}</strong>
+                <time v-if="step.time">{{ step.time }}</time>
+                <p>{{ step.content }}</p>
+                <p v-if="step.contact" class="ded-flow-contact" title="包保人示例姓名">包保人：{{ step.contact }}</p>
+              </li>
+            </ol>
           </div>
         </div>
       </div>
@@ -111,15 +94,18 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useEscapeClose } from '@/composables/useEscapeClose'
-import photo1 from '@/assets/image/topic/safety/disposal_photo_1.png'
-import photo2 from '@/assets/image/topic/safety/disposal_photo_2.png'
-import type { DisposalEventDetail } from '../figmaData'
+import { HsApiError } from '@/api/hs-api'
+import { getDisposal, type DisposalDetail, type DisposalRow } from '@/api/modules/detection-disposals'
+import VideoWall from '@/modules/farm-chain/components/VideoWall.vue'
+import { SAFETY_FIGMA_DATA, type DisposalEventDetail } from '../figmaData'
+import { disposalTime } from '../disposal'
+import { buildDisposalFlow } from '../disposal-flow'
+import { pickCompletedPhotos } from '../disposal-photos'
+import '@/styles/embedded-media-tabs.css'
 
 const props = defineProps<{
   open: boolean
-  eventTitle?: string
-  detail: DisposalEventDetail
+  event?: DisposalRow
 }>()
 
 const emit = defineEmits<{
@@ -133,33 +119,86 @@ const visible = computed({
   },
 })
 
-useEscapeClose(visible, () => emit('close'))
-
-const displayTitle = computed(() => props.eventTitle || props.detail.title)
-const mediaTab = ref<'uav' | 'recorder'>('uav')
-const searchText = ref('')
-const activeStep = ref(1)
-
-const filteredSteps = computed(() => {
-  const kw = searchText.value.toLowerCase()
-  if (!kw) return props.detail.steps
-  return props.detail.steps.filter(s => `${s.tag} ${s.time} ${s.content}`.toLowerCase().includes(kw))
+const remoteDetail = ref<DisposalDetail>()
+const loading = ref(false)
+const error = ref('')
+const retry = ref(0)
+const retryable = ref(true)
+const demoDetail = SAFETY_FIGMA_DATA.disposalEvent
+const isDemo = computed(() => Boolean(props.event && props.event.id < 0 && props.event.eventTitle === demoDetail.title))
+const eventStatus = computed(() => remoteDetail.value?.disposalStatus ?? props.event?.disposalStatus)
+const heading = computed(() => `${eventStatus.value ?? '处置'}事件`)
+const showLiveMedia = computed(() => eventStatus.value === '待处理' || eventStatus.value === '处理中')
+const completedPhotos = ref<string[]>([])
+const completedTab = ref<'photo' | 'video'>('photo')
+const detail = computed<DisposalEventDetail | undefined>(() => {
+  if (isDemo.value) return demoDetail
+  const row = remoteDetail.value
+  if (!row) return
+  return {
+    title: row.eventTitle,
+    time: disposalTime(row.eventTime),
+    party: [row.partyName, row.partyRole].filter(Boolean).join(' · ') || '—',
+    location: row.checkLocation || row.district || '—',
+    unit: [row.checkUnit, row.inspector].filter(Boolean).join(' · ') || '—',
+    item: row.unqualifiedItem || '—',
+  }
+})
+const flow = computed(() => {
+  if (remoteDetail.value) return buildDisposalFlow(remoteDetail.value)
+  if (!props.event || !isDemo.value) return []
+  return buildDisposalFlow({
+    ...props.event,
+    eventTime: demoDetail.time,
+    checkLocation: demoDetail.location,
+    unqualifiedItem: demoDetail.item,
+  })
+})
+const reportUrl = computed(() => {
+  const raw = remoteDetail.value?.reportAttUrl?.trim()
+  if (!raw) return
+  try {
+    const url = new URL(raw, window.location.href)
+    if (url.protocol === 'https:' || url.protocol === 'http:') return url.href
+  } catch {
+    // 无效附件地址不展示入口。
+  }
+})
+// 弹窗关闭或切换记录后，迟到的详情响应不能覆盖当前事件。
+watch([() => props.open, () => props.event, retry], async ([open, event], _, onCleanup) => {
+  remoteDetail.value = undefined
+  loading.value = false
+  error.value = ''
+  retryable.value = true
+  if (!open || !event) return
+  if (event.id < 0) return
+  let current = true
+  onCleanup(() => { current = false })
+  loading.value = true
+  try {
+    const response = await getDisposal(event.id)
+    if (current) remoteDetail.value = response
+  } catch (failure) {
+    if (current) {
+      retryable.value = !(failure instanceof HsApiError && failure.status === 404)
+      error.value = retryable.value ? '处置事件详情加载失败' : '该处置事件已不存在'
+    }
+  } finally {
+    if (current) loading.value = false
+  }
 })
 
-watch(
-  () => props.open,
-  open => {
-    if (open) {
-      mediaTab.value = 'uav'
-      searchText.value = ''
-      const hi = props.detail.steps.findIndex(s => s.isHighlight)
-      activeStep.value = hi >= 0 ? hi : 1
-    }
-  },
-)
+watch([() => props.open, () => props.event?.id, eventStatus], ([open, id, status]) => {
+  completedTab.value = 'photo'
+  completedPhotos.value = open && id !== undefined && status === '已办结' ? pickCompletedPhotos() : []
+})
 </script>
 
 <style>
+.ded-state {
+  margin: 18px;
+  text-align: center;
+}
 .ded-mask {
   background: rgba(12, 38, 72, 0.22) !important;
   backdrop-filter: blur(2px);
@@ -340,45 +379,50 @@ body.dark .el-dialog.xt-dialog.ded-dialog {
 .ded-media-head {
   margin-top: 8px;
 }
-.ded-tabs {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.ded-tabs button {
-  min-width: 76px;
-  height: 30px;
-  padding: 0 12px;
-  border: 1px solid rgba(255, 255, 255, 0.94);
-  border-radius: 2px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, rgba(226, 242, 255, 0.78) 100%);
-  color: #666;
-  font-size: 16px;
-  line-height: 28px;
-  cursor: pointer;
-}
-.ded-tabs button.is-active {
-  border-color: transparent;
-  border-bottom: 2px solid #ffae00;
-  background: linear-gradient(180deg, #74b7ff 0%, #2371f7 100%);
-  color: #eaf6ff;
+.ded-report-link {
+  color: inherit;
+  font-size: 13px;
+  text-decoration: underline;
 }
 .ded-media-card {
-  height: 210px;
-  flex: none;
-  display: grid;
-  grid-template-columns: repeat(2, 274px);
-  gap: 8px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
   padding: 8px;
   border: 1px solid rgba(205, 232, 252, 0.85);
   border-radius: 4px;
   background: rgba(226, 242, 255, 0.52);
   box-shadow: inset 0 0 18px rgba(145, 206, 252, 0.42);
 }
-.ded-media-card img {
-  width: 274px;
-  height: 194px;
-  object-fit: cover;
+.ded-media-placeholder {
+  margin: auto;
+}
+.ded-completed-media {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 7px;
+  min-height: 0;
+}
+.ded-media-photos,
+.ded-media-blank {
+  flex: 1;
+  min-height: 0;
+}
+.ded-media-photos {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+}
+.ded-media-photos img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  object-fit: contain;
+  border: 1px solid rgba(169, 210, 241, 0.75);
   border-radius: 4px;
 }
 
@@ -388,146 +432,76 @@ body.dark .el-dialog.xt-dialog.ded-dialog {
   flex: none;
   display: flex;
   flex-direction: column;
-  padding: 10px;
+  padding: 14px 12px;
   border: 1px solid rgba(205, 232, 252, 0.85);
   border-radius: 4px;
   background: rgba(226, 242, 255, 0.52);
   box-shadow: inset 0 0 18px rgba(145, 206, 252, 0.42);
 }
-.ded-search {
-  display: flex;
-  gap: 8px;
-  height: 40px;
-  flex: none;
-  margin-bottom: 6px;
-}
-.ded-search input {
-  width: 214px;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid #eaf6ff;
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(254, 254, 255, 0.88) 0%, rgba(220, 238, 255, 0.78) 100%);
-  color: #164387;
-  font-size: 15px;
-  outline: none;
-}
-.ded-search input:focus {
-  border-color: #62a6ff;
-}
-.ded-search button {
-  width: 44px;
-  height: 40px;
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #eaf6ff;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #ffffff 0%, #cbe5f8 100%);
-  color: #2371f7;
-  cursor: pointer;
-}
 .ded-timeline {
-  position: relative;
-  flex: 1 1 0;
   min-height: 0;
+  margin: 0;
+  padding: 0 2px 0 0;
   overflow-y: auto;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  scrollbar-width: none;
+  list-style: none;
+  color: #164387;
+  scrollbar-width: thin;
+  scrollbar-color: #8fb8db transparent;
 }
-.ded-timeline::-webkit-scrollbar {
-  display: none;
+.ded-timeline li {
+  position: relative;
+  margin-left: 6px;
+  padding: 12px 10px 16px 18px;
+  border-left: 1px solid #a9d2f1;
 }
-.ded-timeline::before {
+.ded-timeline li + li {
+  margin-top: 10px;
+}
+.ded-timeline li::before {
   content: '';
   position: absolute;
-  left: 14px;
-  top: 18px;
-  bottom: 24px;
-  width: 1px;
-  background: rgba(142, 192, 246, 0.75);
-  pointer-events: none;
-}
-.ded-step {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 8px 10px 10px 10px;
-  border-radius: 2px;
-  cursor: pointer;
-  transition: background 0.15s ease;
-}
-.ded-step:hover:not(.is-active) {
-  background: rgba(255, 255, 255, 0.35);
-}
-.ded-step.is-active {
-  background: linear-gradient(180deg, rgba(114, 178, 255, 0.92) 0%, #2371f7 100%);
-  border-bottom: 2px solid #ffae00;
-  box-shadow: 0 4px 12px rgba(35, 113, 247, 0.25);
-}
-.ded-node-dot {
-  position: relative;
-  z-index: 1;
-  width: 8px;
-  height: 8px;
-  margin-top: 8px;
-  flex: none;
+  top: 20px;
+  left: -5px;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: #11ca14;
-  box-shadow: 0 0 0 3px rgba(17, 202, 20, 0.18);
-}
-.ded-step.is-active .ded-node-dot {
-  background: #ff4f52;
-  box-shadow: 0 0 0 3px rgba(255, 79, 82, 0.28);
-}
-.ded-step-main {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-.ded-step-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-.ded-step-tag {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 24px;
-  padding: 0 10px;
-  border-radius: 24px;
   background: #2371f7;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 500;
+}
+.ded-timeline li.is-current {
+  border-radius: 0 4px 4px 0;
+  background: rgba(151, 202, 250, 0.28);
+}
+.ded-timeline li.is-current::before {
+  background: #ec9d00;
+}
+.ded-timeline strong,
+.ded-timeline time {
+  display: block;
+}
+.ded-timeline strong {
+  font-size: 17px;
   line-height: 24px;
-  white-space: nowrap;
 }
-.ded-step-time {
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 21px;
-  color: #164387;
-  white-space: nowrap;
+.ded-timeline time {
+  margin-top: 4px;
+  font-size: 14px;
+  line-height: 20px;
 }
-.ded-step.is-active .ded-step-time {
-  color: #eaf6ff;
+.ded-timeline p {
+  margin: 6px 0 0;
+  font-size: 15px;
+  line-height: 23px;
+  overflow-wrap: anywhere;
 }
-.ded-step-desc {
-  margin-top: 6px;
-  font-size: 16px;
-  line-height: 21px;
-  color: #164387;
+.ded-timeline .ded-flow-contact {
+  margin-top: 10px;
+  font-weight: 600;
 }
-.ded-step.is-active .ded-step-desc {
-  color: #eaf6ff;
+body.dark .ded-timeline {
+  color: #d8ecff;
+}
+body.dark .ded-timeline li {
+  border-color: #326395;
 }
 
 body.dark .ded-header h2,
@@ -535,9 +509,7 @@ body.dark .ded-subhead,
 body.dark .ded-event-title,
 body.dark .ded-event-time,
 body.dark .ded-kv-row,
-body.dark .ded-kv-row .k,
-body.dark .ded-step-time,
-body.dark .ded-step-desc {
+body.dark .ded-kv-row .k {
   color: #d8ecff;
 }
 body.dark .ded-info-card,
@@ -547,11 +519,5 @@ body.dark .ded-kv-box {
   background: linear-gradient(180deg, rgba(14, 53, 98, 0.88), rgba(10, 42, 82, 0.85));
   border-color: #1b5a93;
   box-shadow: none;
-}
-body.dark .ded-search input,
-body.dark .ded-search button {
-  background: rgba(8, 35, 66, 0.88);
-  border-color: #25649e;
-  color: #d8ecff;
 }
 </style>

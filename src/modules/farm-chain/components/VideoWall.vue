@@ -1,15 +1,15 @@
 <template>
   <Teleport to="body" :disabled="!isFullscreen">
     <div
-      id="cp-video-root"
+      :id="embedded ? undefined : 'cp-video-root'"
       ref="rootEl"
       class="cp-video"
-      :class="{ 'is-fs': isFullscreen, 'is-law': activeType === 'law' }"
+      :class="{ 'is-fs': isFullscreen, 'is-law': activeType === 'law', 'is-embedded': embedded }"
     >
       <div class="cp-video-top cp-live-head">
-        <span class="cp-live-name">{{ headTitle }}<em v-if="headId" class="cp-live-id">{{ headId }}</em></span>
+        <span v-if="!embedded" class="cp-live-name">{{ headTitle }}<em v-if="headId" class="cp-live-id">{{ headId }}</em></span>
         <span class="cp-live-tools">
-          <span v-if="activeType === 'law'" class="cp-live-st" :class="lawStateTone">● {{ lawStateText }}</span>
+          <span v-if="!embedded && activeType === 'law'" class="cp-live-st" :class="lawStateTone">● {{ lawStateText }}</span>
           <span v-if="activeType === 'law'" class="cp-law-layout" role="group" aria-label="画面布局">
             <button
               v-for="option in LAW_LAYOUTS"
@@ -23,12 +23,15 @@
               {{ option.label }}
             </button>
           </span>
-          <span v-if="activeType === 'drone'" class="cp-live-st" :class="stateTone">● {{ stateText }}</span>
+          <select v-if="embedded && activeType === 'law' && lawLayout === 1 && lawCameras.length > 1" v-model="lawChannel" class="cp-law-channel" aria-label="执法仪通道">
+            <option v-for="(camera, index) in lawCameras" :key="camera.code" :value="index">执法仪 {{ index + 1 }}</option>
+          </select>
+          <span v-if="!embedded && activeType === 'drone'" class="cp-live-st" :class="stateTone">● {{ stateText }}</span>
         </span>
       </div>
 
       <div class="cp-video-tabs">
-        <div class="cp-video-tabgroup" role="tablist" aria-label="视频类型">
+        <div class="cp-video-tabgroup" :class="{ 'cp-media-tabs': embedded }" role="tablist" aria-label="视频类型">
           <button
             type="button"
             role="tab"
@@ -51,6 +54,7 @@
           </button>
         </div>
         <button
+          v-if="!embedded"
           type="button"
           class="cp-live-tool cp-video-fsbtn"
           :class="{ on: isFullscreen }"
@@ -91,6 +95,8 @@
             :layouts="[1, 2, 4]"
             :show-bar="false"
             :show-fullscreen="false"
+            :compact="embedded"
+            :single-camera-index="embedded ? lawChannel : undefined"
             iot
             @summary="onLawSummary"
           />
@@ -100,7 +106,7 @@
           v-show="activeType === 'drone'"
           ref="videoEl"
           class="cp-live-video"
-          controls
+          :controls="!embedded || state === 'playing'"
           muted
           autoplay
           playsinline
@@ -109,25 +115,25 @@
           @error="onVideoError"
         />
 
-        <div v-if="activeType === 'drone' && showMask" class="cp-live-mask" :class="{ ghost: maskGhost }">
+        <div v-if="activeType === 'drone' && showMask" class="cp-live-mask" :class="{ ghost: maskGhost }" role="status" :aria-label="message">
           <template v-if="state === 'blocked'">
-            <p>{{ message }}</p>
+            <p v-if="!embedded">{{ message }}</p>
             <button type="button" @click="startPlayback">点击播放</button>
           </template>
           <template v-else>
-            <span class="cp-live-dot" :class="stateTone" />
-            <p>{{ message }}</p>
-            <button v-if="canRetry" type="button" @click="startPlayback">重新连接</button>
+            <span v-if="!embedded || state === 'connecting'" class="cp-live-dot" :class="stateTone" />
+            <p v-if="!embedded || state === 'unsupported'">{{ embedded ? '当前浏览器无法播放' : message }}</p>
+            <button v-if="canRetry" type="button" :title="message" @click="startPlayback">{{ embedded ? '重试' : '重新连接' }}</button>
           </template>
         </div>
 
       </div>
 
-      <div v-if="activeType === 'drone'" class="cp-video-foot">
+      <div v-if="!embedded && activeType === 'drone'" class="cp-video-foot">
         <span class="cp-vn">实时直播 · HTTP-FLV</span>
         <button type="button" :disabled="state === 'connecting'" @click="startPlayback">↻ 刷新</button>
       </div>
-      <div v-if="activeType === 'law'" class="cp-video-foot">
+      <div v-if="!embedded && activeType === 'law'" class="cp-video-foot">
         <span class="cp-vn">实时视频 · HLS</span>
         <button type="button" @click="refreshLaw">↻ 刷新</button>
       </div>
@@ -142,6 +148,9 @@ import mpegts from 'mpegts.js'
 import { resolveUavLiveSource, liveDroneId } from '../live'
 import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import { LAW_ENFORCEMENT_CAMERAS } from '../law-enforcement-cameras'
+import '@/styles/embedded-media-tabs.css'
+
+const props = defineProps<{ embedded?: boolean }>()
 
 type LiveState = 'connecting' | 'playing' | 'stalled' | 'error' | 'blocked' | 'unsupported'
 type VideoType = 'drone' | 'law'
@@ -173,6 +182,7 @@ const LAW_LAYOUTS: { value: LawLayout; label: string }[] = [
 const lawCameras = LAW_ENFORCEMENT_CAMERAS
 /** 宫格布局：单屏 / 双屏（左右并排）/ 四屏（2×2），默认双屏 */
 const lawLayout = ref<LawLayout>(2)
+const lawChannel = ref(0)
 const lawWall = ref<InstanceType<typeof HlsVideoWall> | null>(null)
 
 type LawSummary = { phase: 'idle' | 'loading' | 'playing' | 'error'; online: number; total: number }
@@ -350,6 +360,7 @@ function onTimeUpdate() {
 }
 
 function onVideoError() {
+  if (props.embedded && activeType.value !== 'drone') return
   if (state.value === 'error' || state.value === 'unsupported') return
   fail('视频解码失败，请点击重新连接')
 }
@@ -400,6 +411,13 @@ function resumeDrone() {
 /** 切换视频类型；切走无人机时暂停播放，切回时复用播放器继续播放 */
 function switchType(type: VideoType) {
   if (activeType.value === type) return
+  // 弹窗只保留当前页签的直播连接，切回无人机时重新拉流。
+  if (props.embedded) {
+    activeType.value = type
+    if (type === 'law') destroyPlayer()
+    else startPlayback()
+    return
+  }
   if (type === 'law') pauseDrone()
   else resumeDrone()
   activeType.value = type
@@ -483,6 +501,76 @@ onBeforeUnmount(() => {
 </script>
 
 <style scoped>
+.cp-video.is-embedded {
+  --media-line: #a9d2f1;
+  --media-idle: #dcecf9;
+  --media-control: #eef7ff;
+  --media-ink: #164387;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 7px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.cp-video.is-embedded .cp-video-top {
+  grid-area: 1 / 2;
+}
+.cp-video.is-embedded .cp-video-tabs {
+  grid-area: 1 / 1;
+  margin-top: 0;
+}
+.cp-video.is-embedded .cp-video-body {
+  grid-area: 2 / 1 / 3 / -1;
+  min-height: 0;
+  border-color: var(--media-line);
+  border-radius: 4px;
+  background: var(--media-idle);
+}
+.cp-video.is-embedded.is-law .cp-video-body {
+  border: 0;
+}
+.cp-video.is-embedded :is(.cp-law-layout-btn, .cp-law-channel, .cp-live-mask button) {
+  min-height: 26px;
+  border: 1px solid var(--media-line);
+  border-radius: 4px;
+  background: var(--media-control);
+  color: var(--media-ink);
+  font-size: 12px;
+}
+.cp-video.is-embedded :is(.cp-law-layout-btn, .cp-law-channel) {
+  box-sizing: border-box;
+  height: 26px;
+  padding: 0 6px;
+  line-height: 17px;
+}
+.cp-video.is-embedded .cp-law-layout-btn.on {
+  border-color: #72b0f5;
+  background: linear-gradient(#edf7ff, #c6e3ff);
+  box-shadow: inset 0 -2px #2371f7;
+  font-weight: 700;
+}
+.cp-video.is-embedded .cp-law-layout-btn + .cp-law-layout-btn {
+  margin-left: 3px;
+}
+.cp-video.is-embedded .cp-live-mask {
+  background: var(--media-idle);
+  color: var(--media-ink);
+}
+body.dark .cp-video.is-embedded {
+  --media-line: #326395;
+  --media-idle: #0e2c4d;
+  --media-control: #173e66;
+  --media-ink: #d8ecff;
+}
+body.dark .cp-video.is-embedded .cp-law-layout-btn.on {
+  background: #21558a;
+}
+
 /* 执法仪 HLS 视频墙：铺满卡片内容区，与企业视频墙共用同一套取流与播放逻辑 */
 .cp-law-hls {
   position: absolute;

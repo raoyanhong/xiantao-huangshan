@@ -310,6 +310,7 @@ interface LayerEntity {
 
 export interface BusinessLayerOptions {
   onPick?: (pick: MapPick) => void;
+  onUnregisteredPick?: (id: string) => void;
   /** 是否绘制业务图层；false 时只保留底图与区划（首页总览用） */
   enabled?: Ref<boolean>;
 }
@@ -361,7 +362,8 @@ export function useBusinessLayers(
       const pickedObj = picked?.id as { id?: string } | undefined;
       const id = pickedObj?.id || '';
       const pick = pickIndex.get(id);
-      if (pick && options.onPick) options.onPick(pick);
+      if (pick) options.onPick?.(pick);
+      else if (id) options.onUnregisteredPick?.(id);
     }, sdk.ScreenSpaceEventType.LEFT_CLICK);
     clickHandler = handler;
   }

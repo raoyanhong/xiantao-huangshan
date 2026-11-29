@@ -3,6 +3,8 @@
     <div id="map">
       <MapView
         ref="mapRef"
+        :disposal-points="key === 'safe' ? disposalPoints : undefined"
+        @disposal-click="safetyPanelRef?.onSelectEvent($event)"
         @subject-click="onSubjectClick"
         @proc-click="onProcClick"
         @farmer-open="onFarmerOpen"
@@ -38,7 +40,13 @@
       />
       <ProcessChainPanel v-else-if="key === 'proc'" ref="procPanelRef" @company-select="onCompanySelect" />
       <SaleChainPanel v-else-if="key === 'sale'" />
-      <SafetyChainPanel v-else-if="key === 'safe'" @notify="toast" />
+      <SafetyChainPanel
+        v-else-if="key === 'safe'"
+        ref="safetyPanelRef"
+        @notify="toast"
+        @locate="locate"
+        @disposal-points="disposalPoints = $event"
+      />
       <ServiceChainPanel v-else-if="key === 'serv'" @notify="toast" />
     </div>
 
@@ -83,6 +91,7 @@ import ServiceChainPanel from '@/modules/service-chain/Panel.vue';
 import type { BreedingSubject } from '@/modules/seed-chain/types';
 import type { FarmerPondRef, FarmerRecord } from '@/modules/farm-chain/types';
 import type { ProcessCompany } from '@/modules/process-chain/types';
+import type { DisposalRow } from '@/api/modules/detection-disposals';
 
 const route = useRoute();
 const chain = useChainStore();
@@ -95,6 +104,8 @@ const mapRef = ref<InstanceType<typeof MapView> | null>(null);
 /** 两个专题面板暴露「按企业选中」：地图点选时驱动右侧详情与左侧列表 */
 const seedPanelRef = ref<InstanceType<typeof SeedChainPanel> | null>(null);
 const procPanelRef = ref<InstanceType<typeof ProcessChainPanel> | null>(null);
+const safetyPanelRef = ref<InstanceType<typeof SafetyChainPanel> | null>(null);
+const disposalPoints = ref<DisposalRow[]>([]);
 const basemapMode = computed(() => mapRef.value?.mode ?? 'imagery');
 
 const key = computed<ChainKey>(() => {
@@ -102,6 +113,7 @@ const key = computed<ChainKey>(() => {
   const matched = SEGMENTS.find(item => item.k === value);
   return matched ? matched.k : 'seed';
 });
+watch(key, () => { disposalPoints.value = []; }, { flush: 'sync' });
 const town = ref('全市');
 const drawerFarmer = ref<FarmerRecord | null>(null);
 

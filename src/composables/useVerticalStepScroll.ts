@@ -3,7 +3,13 @@
  * 基于原生 scrollTop 实现：既支持自动逐卡平滑滚动与无缝循环，又完整保留鼠标滚轮手动上下滚动能力；
  * hover 或手动滚动后自动暂歇，移开后从当前位置顺滑续滚；返回清理函数。
  */
-export function startVerticalStepScroll(win: HTMLElement, every: number, first: number): () => void {
+export function startVerticalStepScroll(
+  win: HTMLElement,
+  every: number,
+  first: number,
+  options: { repeatedTrack?: boolean; paused?: () => boolean } = {},
+): () => void {
+  const repeatedTrack = options.repeatedTrack ?? true
   let moveTimer: number | undefined
   let wrapTimer: number | undefined
   let lastManualTime = 0
@@ -40,7 +46,7 @@ export function startVerticalStepScroll(win: HTMLElement, every: number, first: 
 
   const tick = () => {
     if (disposed) return
-    if (win.matches(':hover') || Date.now() - lastManualTime < 2500) {
+    if (options.paused?.() || win.matches(repeatedTrack ? ':hover' : ':hover, :focus-within') || Date.now() - lastManualTime < 2500) {
       moveTimer = window.setTimeout(tick, 600)
       return
     }
@@ -50,6 +56,15 @@ export function startVerticalStepScroll(win: HTMLElement, every: number, first: 
       return
     }
     const { stepHeight, halfHeight } = metrics
+    if (!repeatedTrack) {
+      const end = win.scrollHeight - win.clientHeight
+      if (end > 0) {
+        const next = (Math.floor(win.scrollTop / stepHeight) + 1) * stepHeight
+        win.scrollTo({ top: win.scrollTop >= end - 1 ? 0 : Math.min(next, end), behavior: 'smooth' })
+      }
+      moveTimer = window.setTimeout(tick, every)
+      return
+    }
     if (win.scrollTop >= halfHeight - 1) {
       win.scrollTop = win.scrollTop - halfHeight
     }

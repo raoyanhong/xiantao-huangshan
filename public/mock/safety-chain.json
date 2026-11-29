@@ -71,16 +71,22 @@
     { "label": "不合格率", "value": "1.7", "unit": "%", "icon": "rate" }
   ],
   "disposal": {
-    "stats": [
-      { "label": "待处理", "value": "5", "unit": "条", "tone": "red" },
-      { "label": "处理中", "value": "4", "unit": "条", "tone": "orange" },
-      { "label": "已办结", "value": "1803", "unit": "条", "tone": "purple" }
-    ],
-    "rows": [
-      "杨林尾镇翻身村交易市场黄鳝抽检不合格",
-      "张沟镇接阳村鱼池黄鳝省级监督抽检不合格",
-      "鳝康源公司电商黄鳝国家抽检不合格",
-      "允泰坊公司电商土黄鳝国家抽检不合格"
+    "groups": [
+      {
+        "status": "pending",
+        "label": "待处理",
+        "value": "5",
+        "unit": "条",
+        "tone": "red",
+        "rows": [
+          "杨林尾镇翻身村交易市场黄鳝抽检不合格",
+          "张沟镇接阳村鱼池黄鳝省级监督抽检不合格",
+          "鳝康源公司电商黄鳝国家抽检不合格",
+          "允泰坊公司电商土黄鳝国家抽检不合格"
+        ]
+      },
+      { "status": "processing", "label": "处理中", "value": "4", "unit": "条", "tone": "orange" },
+      { "status": "completed", "label": "已办结", "value": "1803", "unit": "条", "tone": "purple" }
     ]
   },
   "inspections": [

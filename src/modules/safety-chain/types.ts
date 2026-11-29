@@ -100,10 +100,20 @@ export interface AnnualSummaryItem {
   icon: 'report' | 'failed' | 'rate';
 }
 
-/** 处置看板 */
+export type DisposalStatus = 'pending' | 'processing' | 'completed';
+
+/** 每个状态共用一组统计和明细，缺少 rows 表示明细尚未提供。 */
+export interface DisposalGroup {
+  status: DisposalStatus;
+  label: string;
+  value: string;
+  unit: string;
+  tone: 'red' | 'orange' | 'purple';
+  rows?: string[];
+}
+
 export interface DisposalBoard {
-  stats: Array<{ label: string; value: string; unit: string; tone: 'red' | 'orange' | 'purple' }>;
-  rows: string[];
+  groups: DisposalGroup[];
 }
 
 /** 右侧三类检测概览 */

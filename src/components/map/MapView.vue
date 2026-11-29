@@ -23,6 +23,8 @@ import { computed, nextTick, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useEelMap } from './useEelMap';
 import { useBusinessLayers } from './useBusinessLayers';
+import { useDisposalMarkers } from './useDisposalMarkers';
+import type { DisposalRow } from '@/api/modules/detection-disposals';
 import { useAdministrativeDivisions } from './useAdministrativeDivisions';
 import { useChainStore } from '@/stores/chain';
 import { useRegionStore } from '@/stores/region';
@@ -48,6 +50,7 @@ const { active: activeChain, hiddenLayers } = storeToRefs(chain);
 const props = defineProps<{
   /** 首页总览：只渲染行政区区划气泡，不加载任何业务图层 */
   bubblesOnly?: boolean;
+  disposalPoints?: DisposalRow[];
 }>();
 
 const emit = defineEmits<{
@@ -57,7 +60,10 @@ const emit = defineEmits<{
   'proc-click': [company: ProcessCompany, index: number];
   /** 点击养殖户点位 / 塘口弹窗反查（用于打开养殖户抽屉） */
   'farmer-open': [farmer: FarmerRecord];
+  'disposal-click': [row: DisposalRow];
 }>();
+
+const onDisposalPick = useDisposalMarkers(viewer, () => props.disposalPoints ?? [], row => emit('disposal-click', row));
 
 /** 弹窗状态：当前仅塘口保留档案气泡；其余点位只做选中与面板联动 */
 const activePopup = ref<PopupState | null>(null);
@@ -81,6 +87,7 @@ const business = useBusinessLayers(
   hiddenLayers,
   {
     onPick: handlePick,
+    onUnregisteredPick: onDisposalPick,
     enabled: computed(() => !props.bubblesOnly),
   },
 );
