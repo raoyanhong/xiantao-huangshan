@@ -10,6 +10,8 @@ export interface AdminWarning {
   /** 卡片副行：处罚结果 */
   summary: string;
   date: string;
+  /** 政务公开详情页地址 */
+  detailUrl: string;
 }
 
 import warnRed from '@/assets/image/process/warn-red.png'

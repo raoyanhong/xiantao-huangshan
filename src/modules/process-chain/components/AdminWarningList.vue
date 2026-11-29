@@ -1,16 +1,19 @@
 <template>
   <div class="cp-warn">
-    <div
+    <a
       v-for="item in items"
       :key="item.id"
       class="cp-warn-row"
+      :href="item.detailUrl"
+      target="_blank"
+      rel="noopener"
       :title="`${item.company ?? ''}｜${item.title}｜${item.summary}（${item.date}）`"
     >
       <img class="cp-warn-ico" :src="WARNING_ICONS[item.level]" alt="" />
       <b class="cp-warn-title">{{ item.title }}</b>
       <span class="cp-warn-sum">{{ item.summary }}</span>
       <time class="cp-warn-date">{{ item.date }}</time>
-    </div>
+    </a>
   </div>
 </template>
 
@@ -56,6 +59,12 @@ defineProps<{
   border: 1px solid #C8DEEE;
   border-radius: 7px;
   background: linear-gradient(90deg, #F4F9FE 0%, #E9F4FC 48%, #D2E4F2 100%);
+  text-decoration: none;
+}
+.cp-warn-row:hover,
+.cp-warn-row:focus-visible {
+  outline: 2px solid #4D99DF;
+  outline-offset: -2px;
 }
 .cp-warn-ico {
   grid-row: 1 / 3;
