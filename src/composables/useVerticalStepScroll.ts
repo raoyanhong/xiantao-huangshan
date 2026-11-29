@@ -1,12 +1,12 @@
 /**
  * 纵向逐卡停顿滚动（专家团队 / 水质站点复用）。
- * 轨道内放两份相同内容：滚过第一份后立即无过渡归零，实现无缝循环；
- * hover 暂停；返回清理函数。
+ * 基于原生 scrollTop 实现：既支持自动逐卡平滑滚动与无缝循环，又完整保留鼠标滚轮手动上下滚动能力；
+ * hover 或手动滚动后自动暂歇，移开后从当前位置顺滑续滚；返回清理函数。
  */
 export function startVerticalStepScroll(win: HTMLElement, every: number, first: number): () => void {
-  let index = 0
   let moveTimer: number | undefined
-  let resetTimer: number | undefined
+  let wrapTimer: number | undefined
+  let lastManualTime = 0
   let disposed = false
 
   const track = () => win.firstElementChild as HTMLElement | null
@@ -14,33 +14,53 @@ export function startVerticalStepScroll(win: HTMLElement, every: number, first: 
   const initial = track()
   if (!initial) return () => undefined
   initial.style.transition = 'none'
-  initial.style.transform = 'translateY(0)'
+  initial.style.transform = 'none'
+  win.style.overflowY = 'auto'
+
+  const getMetrics = () => {
+    const el = track()
+    if (!el || el.children.length < 2) return null
+    const total = Math.floor(el.children.length / 2)
+    if (!total) return null
+    const firstEl = el.children[0] as HTMLElement
+    const secondEl = el.children[1] as HTMLElement
+    const stepHeight = Math.max(1, secondEl.offsetTop - firstEl.offsetTop || firstEl.offsetHeight)
+    const loopAnchor = el.children[total] as HTMLElement | undefined
+    const halfHeight = loopAnchor ? loopAnchor.offsetTop - firstEl.offsetTop : total * stepHeight
+    return { stepHeight, halfHeight }
+  }
+
+  const onManualInteract = () => {
+    lastManualTime = Date.now()
+  }
+
+  win.addEventListener('wheel', onManualInteract, { passive: true })
+  win.addEventListener('pointerdown', onManualInteract, { passive: true })
+  win.addEventListener('touchstart', onManualInteract, { passive: true })
 
   const tick = () => {
     if (disposed) return
-    const el = track()
-    if (!el) return
-    if (win.matches(':hover')) {
+    if (win.matches(':hover') || Date.now() - lastManualTime < 2500) {
       moveTimer = window.setTimeout(tick, 600)
       return
     }
-    const total = el.children.length / 2
-    const rowHeight = (el.firstElementChild as HTMLElement | null)?.offsetHeight ?? 0
-    if (!total || !rowHeight) {
+    const metrics = getMetrics()
+    if (!metrics || metrics.halfHeight <= 0) {
       moveTimer = window.setTimeout(tick, 600)
       return
     }
-    index += 1
-    el.style.transition = 'transform .65s ease-in-out'
-    el.style.transform = `translateY(-${index * rowHeight}px)`
-    if (index >= total) {
-      resetTimer = window.setTimeout(() => {
-        const current = track()
-        if (current) {
-          current.style.transition = 'none'
-          current.style.transform = 'translateY(0)'
+    const { stepHeight, halfHeight } = metrics
+    if (win.scrollTop >= halfHeight - 1) {
+      win.scrollTop = win.scrollTop - halfHeight
+    }
+    const nextTop = (Math.floor(win.scrollTop / stepHeight) + 1) * stepHeight
+    win.scrollTo({ top: nextTop, behavior: 'smooth' })
+
+    if (nextTop >= halfHeight - 1) {
+      wrapTimer = window.setTimeout(() => {
+        if (!disposed && win.scrollTop >= halfHeight - 1) {
+          win.scrollTop = win.scrollTop - halfHeight
         }
-        index = 0
       }, 700)
     }
     moveTimer = window.setTimeout(tick, every)
@@ -51,6 +71,9 @@ export function startVerticalStepScroll(win: HTMLElement, every: number, first: 
   return () => {
     disposed = true
     window.clearTimeout(moveTimer)
-    window.clearTimeout(resetTimer)
+    window.clearTimeout(wrapTimer)
+    win.removeEventListener('wheel', onManualInteract)
+    win.removeEventListener('pointerdown', onManualInteract)
+    win.removeEventListener('touchstart', onManualInteract)
   }
 }

@@ -2,7 +2,7 @@
   <el-dialog
     v-model="visible"
     class="xt-dialog xt-detail-dialog brd-dialog"
-    width="780px"
+    width="860px"
     append-to="#stage"
     align-center
     :lock-scroll="false"
@@ -21,6 +21,23 @@
       </div>
     </template>
 
+    <div class="sf-filter-bar">
+      <input v-model.trim="keyword" class="sf-input" type="text" placeholder="搜索批次号 / 产地货主" />
+      <select v-model="itemFilter" class="sf-select" aria-label="检测项目">
+        <option value="">全部项目</option>
+        <option v-for="t in itemOptions" :key="t" :value="t">{{ t }}</option>
+      </select>
+      <select v-model="conclusion" class="sf-select" aria-label="结论">
+        <option value="">全部结论</option>
+        <option v-for="c in conclusionOptions" :key="c" :value="c">{{ c }}</option>
+      </select>
+      <input v-model="dateStart" class="sf-date" type="date" aria-label="开始日期" />
+      <span class="sf-sep">至</span>
+      <input v-model="dateEnd" class="sf-date" type="date" aria-label="结束日期" />
+      <button class="sf-reset" type="button" @click="resetFilters">重置</button>
+      <span class="sf-stat">共 <b>{{ filteredRecords.length }}</b> 条</span>
+    </div>
+
     <div class="dt-table brd-table">
       <div class="dt-scroll">
         <div class="dt-thead brd-cols">
@@ -31,6 +48,7 @@
           <span>结果</span>
           <span class="r">结论</span>
         </div>
+        <div v-if="!pageRows.length" class="sf-empty">暂无符合筛选条件的批批检记录</div>
         <div v-for="(row, index) in pageRows" :key="`${row.batch}-${index}`" class="dt-row brd-cols">
           <span class="dt-date">{{ row.date }}</span>
           <span class="no">{{ row.batch }}</span>
@@ -43,7 +61,7 @@
     </div>
 
     <div class="dt-foot">
-      <span class="dt-count">第 {{ page }} / {{ pageCount }} 页 · 每页 {{ PAGE_SIZE }} 条</span>
+      <span class="dt-count">共 {{ filteredRecords.length }} 条 · 第 {{ page }} / {{ pageCount }} 页 · 每页 {{ PAGE_SIZE }} 条</span>
       <div class="dt-pager">
         <button type="button" aria-label="上一页" :disabled="page <= 1" @click="go(page - 1)">‹</button>
         <button
@@ -87,10 +105,40 @@ const visible = computed({
 
 useEscapeClose(visible, () => emit('close'))
 
+const keyword = ref('')
+const itemFilter = ref('')
+const conclusion = ref('')
+const dateStart = ref('')
+const dateEnd = ref('')
+
+const itemOptions = computed(() => Array.from(new Set(props.records.map(r => r.item).filter(Boolean))))
+const conclusionOptions = computed(() => Array.from(new Set(props.records.map(r => r.conclusion).filter(Boolean))))
+
+const filteredRecords = computed(() => {
+  const kw = keyword.value.toLowerCase()
+  return props.records.filter(r => {
+    if (itemFilter.value && r.item !== itemFilter.value) return false
+    if (conclusion.value && r.conclusion !== conclusion.value) return false
+    if (dateStart.value && r.date < dateStart.value) return false
+    if (dateEnd.value && r.date > dateEnd.value) return false
+    if (kw && !`${r.batch} ${r.origin} ${r.result}`.toLowerCase().includes(kw)) return false
+    return true
+  })
+})
+
+function resetFilters() {
+  keyword.value = ''
+  itemFilter.value = ''
+  conclusion.value = ''
+  dateStart.value = ''
+  dateEnd.value = ''
+  page.value = 1
+}
+
 const page = ref(1)
-const pageCount = computed(() => Math.max(1, Math.ceil(props.records.length / PAGE_SIZE)))
+const pageCount = computed(() => Math.max(1, Math.ceil(filteredRecords.value.length / PAGE_SIZE)))
 const pageRows = computed(() =>
-  props.records.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
+  filteredRecords.value.slice((page.value - 1) * PAGE_SIZE, page.value * PAGE_SIZE),
 )
 
 const pageNumbers = computed(() => {
@@ -108,10 +156,14 @@ function go(target: number) {
   page.value = next
 }
 
+watch([keyword, itemFilter, conclusion, dateStart, dateEnd], () => {
+  page.value = 1
+})
+
 watch(
   () => props.open,
   open => {
-    if (open) page.value = 1
+    if (open) resetFilters()
   },
 )
 
@@ -121,9 +173,12 @@ watch(pageCount, count => {
 </script>
 
 <style>
-/* 六列在 780px 弹框内固定分配，合计与表体可用宽度一致，不产生横向滚动 */
+/* 六列在 860px 弹框内固定分配，合计与表体可用宽度一致，不产生横向滚动 */
+.el-dialog.xt-dialog.xt-detail-dialog.brd-dialog {
+  width: 860px;
+}
 .brd-dialog .brd-cols {
-  grid-template-columns: 110px 150px 140px 120px 80px 78px;
+  grid-template-columns: 116px 168px 180px 136px 90px 80px;
 }
 .brd-dialog .dt-row .origin {
   min-width: 0;

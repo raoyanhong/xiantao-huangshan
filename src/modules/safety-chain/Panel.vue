@@ -1,37 +1,37 @@
 <template>
-  <Teleport to="#stage" defer>
-    <div v-if="data" id="chain-panel-left" class="cp-topic-side">
-      <PanelShell class="cp-topic-panel" title="包保体系" body-class="cp-body cp-safetybody">
+  <Teleport v-if="mounted" to="#stage">
+    <div id="chain-panel-left" class="cp-topic-side">
+      <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 276" title="包保体系" body-class="cp-body cp-safetybody">
         <div class="cp-topic-body">
-          <KpiGrid class="cp-topic-kpis" :items="data.package" :icons="SAFETY_KPI_ICONS" />
+          <KpiGrid class="cp-topic-kpis" :items="viewData.package" :icons="SAFETY_KPI_ICONS" />
         </div>
       </PanelShell>
 
-      <PanelShell class="cp-topic-panel" title="年度检测" body-class="cp-body cp-safetybody">
+      <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 276" title="年度检测" body-class="cp-body cp-safetybody">
         <div class="cp-topic-body">
-          <AnnualSummary :items="data.annualSummary" />
+          <AnnualSummary :items="viewData.annualSummary" />
         </div>
       </PanelShell>
 
-      <PanelShell class="cp-topic-panel cp-topic-grow" title="处置看板" body-class="cp-body cp-safetybody">
+      <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 378" title="处置看板" body-class="cp-body cp-safetybody">
         <div class="cp-topic-body">
-          <DisposalBoard :board="data.disposal" @more="recordsOpen = true" @locate="onLocate" />
+          <DisposalBoard :board="viewData.disposal" @more="recordsOpen = true" @locate="onLocate" @select="onSelectEvent" />
         </div>
       </PanelShell>
     </div>
-    <div v-else-if="error" class="cp-note">{{ error }}</div>
   </Teleport>
 
-  <div v-if="data" class="cp-topic-side">
+  <div class="cp-topic-side">
     <PanelShell
-      v-for="item in data.inspections"
+      v-for="item in viewData.inspections"
       :key="item.title"
-      class="cp-topic-panel cp-topic-grow"
+      class="cp-topic-panel cp-ratio"
+      style="--panel-ratio: 310"
       :title="item.title"
       body-class="cp-body cp-safetybody"
     >
       <template #header-extra>
-        <span class="cp-topic-pill">近7天 ▾</span>
+        <span class="cp-topic-pill">近7天 <i class="cp-caret" /></span>
         <button class="cp-topic-more" type="button" @click="openDialog(item.dialog)">更多&gt;</button>
       </template>
       <div class="cp-topic-body">
@@ -39,20 +39,28 @@
       </div>
     </PanelShell>
 
-    <DetectionRecordsDialog :open="recordsOpen" :records="detectionRecords" @close="recordsOpen = false" />
-    <MarketRecordsDialog :open="marketOpen" :records="marketRows" @close="marketOpen = false" />
-    <BatchRecordsDialog :open="batchOpen" :records="batchRecords" @close="batchOpen = false" />
+    <template v-if="mounted">
+      <DetectionRecordsDialog :open="recordsOpen" :records="detectionRecords" @close="recordsOpen = false" />
+      <MarketRecordsDialog :open="marketOpen" :records="marketRows" @close="marketOpen = false" />
+      <BatchRecordsDialog :open="batchOpen" :records="batchRecords" @close="batchOpen = false" />
+      <DisposalEventDialog
+        :open="eventOpen"
+        :event-title="selectedEventTitle"
+        :detail="viewData.disposalEvent"
+        @close="eventOpen = false"
+      />
+    </template>
   </div>
-  <div v-else-if="error" class="cp-note">{{ error }}</div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import '@/styles/topic-panel.css'
 import { useSafetyChain } from './useSafetyChain'
 import { SAFETY_KPI_ICONS } from './assets'
+import { SAFETY_FIGMA_DATA } from './figmaData'
 import type { InspectionOverview } from './types'
 import AnnualSummary from './components/AnnualSummary.vue'
 import DisposalBoard from './components/DisposalBoard.vue'
@@ -60,14 +68,25 @@ import InspectionCard from './components/InspectionCard.vue'
 import DetectionRecordsDialog from './components/DetectionRecordsDialog.vue'
 import MarketRecordsDialog from './components/MarketRecordsDialog.vue'
 import BatchRecordsDialog from './components/BatchRecordsDialog.vue'
+import DisposalEventDialog from './components/DisposalEventDialog.vue'
 
-const { data, error, detectionRecords } = useSafetyChain()
+/** 保留真实接口与明细弹窗数据口子；面板展示以 Figma 终稿静态数据为主 */
+const { data: apiData, detectionRecords } = useSafetyChain()
+const viewData = computed(() => SAFETY_FIGMA_DATA)
+
+const mounted = ref(false)
+onMounted(() => {
+  mounted.value = true
+})
+
 const recordsOpen = ref(false)
 const marketOpen = ref(false)
 const batchOpen = ref(false)
+const eventOpen = ref(false)
+const selectedEventTitle = ref('')
 const emit = defineEmits<{ notify: [message: string] }>()
 
-const batchRecords = computed(() => data.value?.batchRecords ?? [])
+const batchRecords = computed(() => apiData.value?.batchRecords ?? [])
 
 /** 来源市场短名：常量表以真实数据中的市场名称为键，未收录的名称直接显示全称 */
 const MARKET_SHORT: Record<string, string> = {
@@ -97,7 +116,7 @@ const MARKET_SHORT: Record<string, string> = {
 }
 
 const marketRows = computed(() =>
-  (data.value?.marketRecords ?? []).map(record => ({
+  (apiData.value?.marketRecords ?? []).map(record => ({
     date: record.date,
     item: record.item,
     conclusion: record.conclusion,
@@ -120,5 +139,10 @@ function openDialog(kind: InspectionOverview['dialog']) {
 
 function onLocate(text: string) {
   emit('notify', `${text} · 地图定位入口，演示环境待接入`)
+}
+
+function onSelectEvent(text: string) {
+  selectedEventTitle.value = text
+  eventOpen.value = true
 }
 </script>

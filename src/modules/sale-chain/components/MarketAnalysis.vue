@@ -5,9 +5,9 @@
       <span>市场销售排行TOP 3</span>
     </div>
     <div class="cp-topic-rank">
-      <div v-for="row in analysis.rank" :key="row.badge" class="cp-topic-rank-row">
+      <div v-for="(row, index) in analysis.rank" :key="row.badge" class="cp-topic-rank-row">
         <div class="cp-topic-rank-head">
-          <span class="badge">{{ row.badge }}</span>
+          <span class="badge" :class="`rank-${index + 1}`">{{ row.badge }}</span>
           <span class="nm">{{ row.name }}</span>
           <span class="vl">{{ row.value }}<small>{{ row.unit }}</small></span>
         </div>
