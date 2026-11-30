@@ -2,7 +2,7 @@
   <!-- 底部弧形横幅与标语：铺满舞台，层级低于两侧面板，避免遮挡面板底部内容 -->
   <div v-if="!LEGACY_ARC_LAYOUT" class="dock-decor" aria-hidden="true">
     <img class="dock-banner" :src="bottomBanner" alt="" />
-    <span class="dock-slogan">污水仙鳝&nbsp;鳝行天下</span>
+    <span class="dock-slogan">沔水仙鳝&nbsp;鳝行天下</span>
   </div>
 
   <nav
