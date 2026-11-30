@@ -47,10 +47,11 @@ function townLabel(town: string) {
   overflow: hidden;
 }
 .cp-th {
+  flex: none;
   padding: 10px;
   font-weight: 700;
-  font-size: 16px;
-  line-height: 22px;
+  font-size: 18px;
+  line-height: 24px;
   color: #164387;
   white-space: nowrap;
 }
@@ -70,22 +71,20 @@ function townLabel(town: string) {
   border-radius: 2px;
 }
 .cp-proclist .cp-tr {
-  flex: 0 0 auto;
+  /* 数据行均分列表剩余高度，空间不足时保留行高并滚动。 */
+  flex: 1 0 46px;
+  line-height: 24px;
   padding: 10px;
   border-bottom: 1px solid #EAF6FF;
   color: #164387;
 }
 .cp-proclist .cp-tr span {
+  font-size: 18px;
   font-weight: 400;
   text-align: left;
 }
-.cp-tr .no,
-.cp-tr .nm {
-  font-size: 16px;
-}
 .cp-tr .tw,
 .cp-tr .pd {
-  font-size: 16px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

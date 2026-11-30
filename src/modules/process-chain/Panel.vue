@@ -90,9 +90,7 @@
       <p class="seed-intro">{{ selected.description }}</p>
 
       <BlockTitle title="产品介绍" />
-      <div class="proc-prod-tags">
-        <span v-for="item in companyProducts" :key="item.name" class="proc-prod-tag">{{ item.name }}</span>
-      </div>
+      <CompanyProductGallery :key="selected.id" :slides="companyProductSlides" />
     </template>
     <div v-else-if="error" class="cp-note">{{ error }}</div>
   </PanelShell>
@@ -109,12 +107,14 @@ import PanelShell from '@/components/panel/PanelShell.vue'
 import { env } from '@/config/env'
 import type { ProcessCompany } from './types'
 import { useProcessChain } from './useProcessChain'
-import { resolveProductImage, PROCESS_KPI_ICONS } from './assets'
+import { PROCESS_KPI_ICONS } from './assets'
+import { COMPANY_PRODUCT_SLIDES } from './company-product-slides'
 import { useAdminWarning } from './useAdminWarning'
 import { COMPANY_PHOTOS } from './company-photos'
 import { COMPANY_VIDEOS } from './company-videos'
 import { companyCameras } from './company-cameras'
 import CompanyTable from './components/CompanyTable.vue'
+import CompanyProductGallery from './components/CompanyProductGallery.vue'
 import EnterpriseVideoWall from './components/EnterpriseVideoWall.vue'
 import ProductCarousel from './components/ProductCarousel.vue'
 import RegionPie from './components/RegionPie.vue'
@@ -210,19 +210,7 @@ const baseInfo = computed(() => {
   ]
 })
 
-/** 企业主营产品：按分隔符拆自 products，可对上产品区数据时带出产品图 */
-const companyProducts = computed(() => {
-  const company = selected.value
-  if (!company) return []
-  return company.products
-    .split(/[·/、,，]/)
-    .map(name => name.trim())
-    .filter(Boolean)
-    .map(name => {
-      const hit = data.value?.products.find(item => item.name === name)
-      return { name, image: hit ? resolveProductImage(hit.imageKey) : '' }
-    })
-})
+const companyProductSlides = computed(() => COMPANY_PRODUCT_SLIDES[selected.value?.id ?? ''] ?? [])
 
 function onSelect(company: ProcessCompany, index: number) {
   activeIndex.value = index
@@ -333,7 +321,7 @@ defineExpose({ selectByCompany })
   flex: none;
 }
 
-/* 企业列表：与种苗繁育「繁育主力方阵」同款 — 表头固定、数据区滚动、42px 行高 */
+/* 企业列表占满指标区剩余高度，表头固定、数据区可滚动 */
 .cp-proc-list {
   flex: 1 1 auto;
   min-height: 200px;
@@ -348,11 +336,6 @@ defineExpose({ selectByCompany })
   flex: 1 1 auto;
   min-height: 0;
 }
-.cp-proc-list :deep(.cp-proclist .cp-tr) {
-  flex: 0 0 auto;
-  min-height: 42px;
-}
-
 /* 销售区域：按区块自身高度缩放，不随面板拉伸 */
 .cp-proc-region {
   flex: none;
@@ -478,32 +461,6 @@ defineExpose({ selectByCompany })
   border-radius: 2px;
 }
 
-/* 产品介绍：设计稿同款三标签，背景用用户提供的浅蓝渐变 + 底部亮光 PNG */
-.proc-prod-tags {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-}
-.proc-prod-tag {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  height: 44px;
-  padding: 0 6px;
-  border-radius: 6px;
-  background-image: url('@/assets/image/process/prod-tag-bg.png');
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 20px;
-  color: var(--ink);
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* 企业视频墙：顶部媒体区内的监控画面 */
 .cp-proc-video {
   flex: none;
@@ -576,7 +533,7 @@ body.dark #chain-panel .panel-body.cp-body.cp-procbody.cp-procbody-detail::-webk
 /* 加工企业表格：高优先级覆盖 prototype.css 栅格，与种苗繁育表格同款 4 列 */
 #chain-panel-left.cp-proc-left .panel-body.cp-body.cp-procbody .cp-th,
 #chain-panel-left.cp-proc-left .panel-body.cp-body.cp-procbody .cp-tr {
-  grid-template-columns: 34px minmax(0, 1fr) 78px 88px;
+  grid-template-columns: 38px minmax(0, 1fr) 78px 94px;
   gap: 4px;
 }
 /* 行政预警面板标题字号与其他面板一致 */
@@ -623,11 +580,6 @@ body.dark #chain-panel .seed-intro {
 body.dark #chain-panel .seed-intro::-webkit-scrollbar-thumb {
   background: #3E6F9F88;
 }
-body.dark #chain-panel .proc-prod-tag {
-  background-image: linear-gradient(#0B2E57dd, #082646cc);
-  color: #D8ECFF;
-}
-
 /* 精深加工 KPI：与健康养殖同款卡片与字色 */
 .cp-proc-left-col .cp-kpis.cp-kpis-icon { gap: 10px; }
 .cp-proc-left-col .cp-kpi {
