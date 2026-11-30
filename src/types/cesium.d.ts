@@ -45,6 +45,8 @@ interface MapViewer {
     lookAt(target: unknown, offset: unknown): void;
     lookAtTransform(transform: unknown): void;
     pickEllipsoid(position: unknown, ellipsoid?: unknown): unknown;
+    readonly viewMatrix: { readonly [index: number]: number };
+    readonly frustum: { readonly projectionMatrix: { readonly [index: number]: number } };
     readonly positionCartographic: { height: number };
     readonly positionWC: { x: number; y: number; z: number };
     readonly directionWC: { x: number; y: number; z: number };
@@ -53,6 +55,7 @@ interface MapViewer {
   };
   scene: {
     canvas: HTMLCanvasElement;
+    postRender: MapEvent<unknown>;
     mode: number;
     pickTranslucentDepth?: boolean;
     morphTo2D(duration?: number): void;
@@ -154,6 +157,8 @@ interface CesiumSdk {
   Math: { toDegrees(radians: number): number };
   PolygonHierarchy: new (positions: unknown, holes?: unknown[]) => unknown;
   ImageMaterialProperty: new (options: { image: HTMLCanvasElement; transparent: boolean }) => unknown;
+  CallbackPositionProperty: new (callback: () => unknown, isConstant: boolean) => unknown;
+  PolylineGlowMaterialProperty: new (options: { color: unknown; glowPower?: number }) => unknown;
   PolylineDashMaterialProperty: new (options: { color: unknown; dashLength?: number; dashPattern?: number }) => unknown;
   CustomDataSource: new (name?: string) => MapCustomDataSource;
   EntityCluster: new (options?: Record<string, unknown>) => MapEntityCluster;
