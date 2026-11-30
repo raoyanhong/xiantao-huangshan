@@ -17,7 +17,11 @@
   >
     <template #header>
       <header class="xgd-head">
-        <span class="xgd-diamond" aria-hidden="true"></span>
+        <span
+          class="xgd-diamond"
+          :style="{ backgroundImage: `url(${diamondIcon})` }"
+          aria-hidden="true"
+        ></span>
         <h2 class="xgd-title">{{ title }}</h2>
         <slot name="header-extra" />
         <button class="xgd-close" type="button" aria-label="关闭" @click="visible = false">×</button>
@@ -39,6 +43,7 @@
 <script setup lang="ts">
 import { computed } from 'vue';
 import { useEscapeClose } from '@/composables/useEscapeClose';
+import diamondIcon from '@/assets/image/farm/farmer-drawer-title.png';
 
 /** 玻璃拟态弹框外壳：统一标题、菱形标记、关闭按钮、浅色遮罩与 Esc 关闭。 */
 defineOptions({ name: 'GlassDialog' });
@@ -147,8 +152,17 @@ useEscapeClose(
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 20px;
+  gap: 8px;
   padding: 0 15px;
+}
+
+.xgd-diamond {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
 }
 
 .xgd-title {

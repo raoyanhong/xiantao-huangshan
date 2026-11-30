@@ -13,19 +13,21 @@
       </button>
     </template>
 
-    <div v-if="days.length" class="wf-days">
-      <article v-for="(day, index) in days" :key="day.date" class="wf-day">
-        <div class="wf-day-head">
-          <b>{{ dayLabel(day.date, index) }}</b>
-          <span>{{ monthDay(day.date) }}</span>
-        </div>
-        <WeatherIcon :code="day.weatherCode" :size="40" />
-        <div class="wf-temps">
-          <b>{{ Math.round(day.tempMax) }}°</b>
-          <i>{{ Math.round(day.tempMin) }}°</i>
-        </div>
-        <p class="wf-meta"><span>降水</span><b>{{ Math.round(day.precipitationProbability) }}%</b></p>
-        <p class="wf-meta"><span>风</span><b>{{ Math.round(day.windMax) }}<i>km/h</i></b></p>
+    <div v-if="days.length" class="wf-week cp-wx-week">
+      <article
+        v-for="(day, index) in days"
+        :key="day.date"
+        class="cp-wx-day"
+        :class="{ on: index === activeIndex }"
+        @click="activeIndex = index"
+      >
+        <b class="d">{{ dayLabel(day.date, index) }}</b>
+        <i class="dt">{{ monthDay(day.date) }}</i>
+        <span class="ic"><WeatherIcon :code="day.weatherCode" :size="40" /></span>
+        <b class="hi">{{ Math.round(day.tempMax) }}°</b>
+        <b class="lo">{{ Math.round(day.tempMin) }}°</b>
+        <span class="pp">降水 <i>{{ Math.round(day.precipitationProbability) }}%</i></span>
+        <span class="wd">风 <i>{{ Math.round(day.windMax) }}</i><em>km/h</em></span>
       </article>
     </div>
     <div v-else class="wf-empty">{{ failed ? '预报刷新失败，请稍后重试' : '暂无预报数据' }}</div>
@@ -48,6 +50,8 @@ const props = defineProps<{
 const emit = defineEmits<{ close: [] }>();
 
 const days = ref<WeatherDaily[]>([]);
+/** 当前选中的高亮日；默认今天 */
+const activeIndex = ref(0);
 const loading = ref(false);
 const failed = ref(false);
 
@@ -57,6 +61,7 @@ watch(
   open => {
     if (!open) return;
     days.value = props.weather?.daily.slice(0, 7) ?? [];
+    activeIndex.value = 0;
     failed.value = false;
   },
   { immediate: true },
@@ -113,7 +118,7 @@ function monthDay(date: string) {
   font-size: 16px;
 }
 :global(#stage .el-dialog.xt-glass-dialog.wf-dialog .el-dialog__header) {
-  border-bottom-color: #eaf6ff;
+  border-bottom: 0;
   background: transparent;
 }
 /* 刷新按钮贴右，关闭按钮紧随其后 */
@@ -124,10 +129,9 @@ function monthDay(date: string) {
   margin-left: auto;
   min-width: 64px;
   height: 32px;
-  padding: 0 16px;
-  border: 1px solid #eaf6ff;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #ffffff 0%, #cbe5f8 100%);
+  padding: 0 15px;
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
   font-family: inherit;
   font-size: 16px;
   line-height: 30px;
@@ -142,82 +146,114 @@ function monthDay(date: string) {
   cursor: default;
 }
 
-.wf-days {
-  display: grid;
-  flex: 1;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 8px;
+/* 7 日卡片：复用全局 .cp-wx-week / .cp-wx-day 结构，按弹框尺寸放大并与参考图对齐 */
+.wf-week {
+  flex: 1 1 auto;
   min-height: 0;
+  gap: 10px;
+  padding: 10px 4px 12px;
+  box-sizing: border-box;
 }
-.wf-day {
+.cp-wx-day {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: space-between;
-  gap: 4px;
+  justify-content: flex-start;
   min-width: 0;
-  padding: 10px 6px;
-  border: 1px solid #eaf6ff;
+  padding: 10px 5px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #ffffff 0%, #eaf6ff 100%);
-  color: #164387;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
   text-align: center;
-  transition: box-shadow 0.15s;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
 }
-.wf-day:hover {
-  box-shadow: 0 4px 14px #2b7cc426;
+.cp-wx-day:hover {
+  border-color: #2371f7;
 }
-.wf-day-head {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
+.cp-wx-day.on {
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
 }
-.wf-day-head b {
+.cp-wx-day .d {
   font-size: 16px;
   font-weight: 700;
+  color: #164387;
+  font-family: Microsoft YaHei;
 }
-.wf-day-head span {
+.cp-wx-day .dt {
   font-size: 16px;
+  line-height: 20px;
+  color: #164387;
 }
-.wf-temps {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 2px;
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
-  font-size: 20px;
+.cp-wx-day .ic {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  margin: 6px 0 2px;
+}
+.cp-wx-day .ic svg {
+  width: 40px;
+  height: 40px;
+}
+.cp-wx-day .hi {
+  font-size: 22px;
   line-height: 22px;
-  letter-spacing: 0.5px;
+  color: #FF4F52;
 }
-.wf-temps b {
-  font-weight: 400;
-  color: #e23a32;
+.cp-wx-day .lo {
+  font-size: 22px;
+  line-height: 22px;
+  color: #FFAE00;
 }
-.wf-temps i {
+.cp-wx-day .pp {
+  margin-top: 5px;
+}
+.cp-wx-day .wd {
+  margin-top: 2px;
+}
+.cp-wx-day .pp,
+.cp-wx-day .wd {
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
+}
+.cp-wx-day .pp i,
+.cp-wx-day .wd i,
+.cp-wx-day .wd em {
   font-style: normal;
   color: #2371f7;
 }
-.wf-meta {
-  display: flex;
-  align-items: baseline;
-  gap: 4px;
-  margin: 0;
-  font-size: 14px;
-  line-height: 18px;
-  white-space: nowrap;
+.cp-wx-day .pp i {
+  font-weight: 700;
 }
-.wf-meta b {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+.cp-wx-day .wd i {
+  font-size: 18px;
+  font-weight: 700;
+}
+.cp-wx-day .wd em {
+  margin-left: 2px;
   font-size: 16px;
-  font-weight: 400;
-  color: #0e9b62;
 }
-.wf-meta b i {
-  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  font-size: 12px;
-  font-style: normal;
-  color: #4b83b4;
+/* 高亮日：白字 + 绿色降水/风速值，温度仍保留红/黄 */
+.cp-wx-day.on .d,
+.cp-wx-day.on .dt,
+.cp-wx-day.on .pp,
+.cp-wx-day.on .wd,
+.cp-wx-day.on .wd em {
+  color: #ffffff;
+}
+.cp-wx-day.on .hi {
+  color: #ff4d4f;
+}
+.cp-wx-day.on .lo {
+  color: #ffcf3f;
+}
+.cp-wx-day.on .ic svg {
+  filter: brightness(0) invert(1);
+}
+.cp-wx-day.on .pp i,
+.cp-wx-day.on .wd i {
+  color: #35e05a;
 }
 .wf-empty {
   display: flex;
@@ -242,13 +278,15 @@ function monthDay(date: string) {
   background: linear-gradient(180deg, #0d3a6b 0%, #0a2a52 100%);
   color: #d8ecff;
 }
-:global(body.dark) .wf-day {
+:global(body.dark) .cp-wx-day {
   border-color: #1b5a93;
   background: linear-gradient(180deg, #0d3a6bcc 0%, #0a2a52cc 100%);
+}
+:global(body.dark) .cp-wx-day .d,
+:global(body.dark) .cp-wx-day .dt,
+:global(body.dark) .cp-wx-day .pp,
+:global(body.dark) .cp-wx-day .wd {
   color: #d8ecff;
 }
-:global(body.dark) .wf-meta,
-:global(body.dark) .wf-meta b i {
-  color: #8fbee4;
-}
+
 </style>
