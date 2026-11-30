@@ -103,7 +103,7 @@
     <template #header-extra>
       <FarmHeaderActions count="12个村站" title="尾水监测" />
     </template>
-    <TailWaterTab ref="tailRef" />
+    <TailWaterTab />
   </PanelShell>
 </template>
 
@@ -149,7 +149,6 @@ const { data, error, waterQualityError } = useFarmChain()
 const chain = useChainStore()
 const { hiddenLayers } = storeToRefs(chain)
 const waterStationRef = ref<InstanceType<typeof WaterQualityStation> | null>(null)
-const tailRef = ref<InstanceType<typeof TailWaterTab> | null>(null)
 /** 「近7日预报」弹框 */
 const forecastOpen = ref(false)
 
