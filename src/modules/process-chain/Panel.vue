@@ -49,7 +49,7 @@
     title="企业详情"
     body-class="cp-body cp-procbody cp-procbody-detail"
   >
-    <template v-if="hasWorkshopWarning" #header-extra>
+    <template v-if="selected" #header-extra>
       <button class="proc-warning-button" type="button" aria-haspopup="dialog" @click="warningOpen = true">
         预警
       </button>
@@ -97,7 +97,7 @@
     <div v-else-if="error" class="cp-note">{{ error }}</div>
   </PanelShell>
 
-  <WorkshopWarningDialog v-if="hasWorkshopWarning" v-model="warningOpen" />
+  <WorkshopWarningDialog v-if="selected" v-model="warningOpen" />
 </template>
 
 <script setup lang="ts">
@@ -131,11 +131,10 @@ const { items: warningItems, error: warningError } = useAdminWarning()
 /** 默认选中列表第一家，进入专题即展示详情 */
 const activeIndex = ref(0)
 const selected = computed<ProcessCompany | null>(() => data.value?.companies[activeIndex.value] ?? null)
-// 图三的监控事件对应允泰坊，按企业编号限定按钮与事件的归属。
-const hasWorkshopWarning = computed(() => selected.value?.id === 'XT-JG-2026-001')
 const warningOpen = ref(false)
-watch(hasWorkshopWarning, available => {
-  if (!available) warningOpen.value = false
+// 企业共用静态预警弹窗，切换企业后从关闭状态开始。
+watch(() => selected.value?.id, () => {
+  warningOpen.value = false
 })
 const photo = computed(() => (selected.value ? COMPANY_PHOTOS[selected.value.id] ?? '' : ''))
 /** 企业视频：仅登记过的企业挂源，其余保持空播放器 */
