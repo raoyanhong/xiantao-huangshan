@@ -101,7 +101,7 @@
     body-class="cp-body cp-farmbody cp-farmtail"
   >
     <template #header-extra>
-      <FarmHeaderActions count="12个村站" title="尾水监测" more @more="tailRef?.openSelector()" />
+      <FarmHeaderActions count="12个村站" title="尾水监测" />
     </template>
     <TailWaterTab ref="tailRef" />
   </PanelShell>

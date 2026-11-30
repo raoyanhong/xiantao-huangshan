@@ -267,12 +267,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick)
 })
-
-defineExpose({
-  openSelector: () => {
-    selectorOpen.value = true
-  },
-})
 </script>
 
 <style scoped>

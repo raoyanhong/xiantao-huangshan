@@ -15,8 +15,10 @@ export const PIN_SIZE = { width: 45, height: 58.5 } as const;
 
 /** 水滴 pin 资源（与原型 SVG 逐字一致，已导出为独立文件） */
 export const PIN_SEED = iconUrl('pin-seed');
-/** 精深加工 · 加工企业（加） */
+/** 精深加工 · 加工企业（圆形楼宇图标，70×84 画布） */
 export const PIN_PROC = iconUrl('pin-proc');
+/** 加工企业打点显示尺寸：与 70×84 原图等比（45:54） */
+export const PIN_PROC_SIZE = { width: 45, height: 54 } as const;
 /** 健康养殖 · 养殖户（户） */
 export const PIN_FARMER = iconUrl('pin-farmer');
 /** 健康养殖 · 最近池塘检测不合格的养殖户（黄色同款水滴） */
@@ -28,7 +30,7 @@ export const PIN_SELECT_RING = iconUrl('pin-select-ring');
  * 养殖会员：70×84 水滴 PNG（蓝色 = 正常户，黄色 = 检测不合格户）。
  * 显示尺寸用 PIN_SIZE_SMALL（40×48），与 70:84 原图同比例不拉伸。
  */
-/** 种苗繁育企业：蓝色水滴 + 建筑图标（替代原「供」字图标） */
+/** 种苗繁育企业：圆形双鳝鱼图标（繁育主力方阵地图点位） */
 export const PIN_ENTERPRISE = iconUrl('pin-enterprise');
 export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-blue');
 /** 养殖会员打点显示尺寸：按 70×84 画布等比缩放 */
@@ -53,7 +55,6 @@ export interface LabelPreset {
 export const LABELS = {
   // 图标中心对齐锚点、显示高 54px（半高 27）；标签顶边下移到 32px，留 5px 间距不遮挡图标
   seed: { font: '700 18px "Microsoft YaHei",sans-serif', textColor: '#164387', bg: { color: '#DCEEFF', alpha: 0.78 }, paddingX: 8, paddingY: 3, offsetY: 32, scale: 1 },
-  proc: { font: '700 12px "Microsoft YaHei",sans-serif', bg: { color: '#04796E', alpha: 0.88 }, bgDark: { color: '#04695E', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 10.5, scale: 1 },
   farmer: { font: '700 11px "Microsoft YaHei",sans-serif', bg: { color: '#0A4F8A', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 7.5, scale: 0.88 },
 } satisfies Record<string, LabelPreset>;
 

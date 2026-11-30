@@ -12,7 +12,7 @@
         <span>返回</span>
       </button>
       <div class="header-clock">
-        <el-icon><Clock /></el-icon>
+        <el-icon color="#EAF6FF"><Clock /></el-icon>
         <time :datetime="clock">{{ clock }}</time>
       </div>
     </div>
@@ -176,7 +176,7 @@ function toggleTheme() {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #164387;
+  color: #EAF6FF;
   font-size: 20px;
   font-weight: 400;
   font-variant-numeric: tabular-nums;
