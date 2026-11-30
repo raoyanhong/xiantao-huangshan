@@ -63,7 +63,7 @@
       <!-- 顶部视频区：有监控走视频墙，否则企业视频，照片作为封面兜底 -->
       <div class="seed-media">
         <div v-if="monitorCameras.length" class="cp-proc-video cp-proc-video-wall">
-          <EnterpriseVideoWall :cameras="monitorCameras" :show-title="false" />
+          <EnterpriseVideoWall :key="selected.id" :cameras="monitorCameras" :show-title="false" />
         </div>
         <video
           v-else
@@ -95,7 +95,7 @@
     <div v-else-if="error" class="cp-note">{{ error }}</div>
   </PanelShell>
 
-  <WorkshopWarningDialog v-if="selected" v-model="warningOpen" />
+  <WorkshopWarningDialog v-if="selected" :key="selected.id" v-model="warningOpen" :company-name="selected.name" />
 </template>
 
 <script setup lang="ts">
@@ -112,7 +112,7 @@ import { COMPANY_PRODUCT_SLIDES } from './company-product-slides'
 import { useAdminWarning } from './useAdminWarning'
 import { COMPANY_PHOTOS } from './company-photos'
 import { COMPANY_VIDEOS } from './company-videos'
-import { companyCameras } from './company-cameras'
+import { useEnterpriseMonitoring } from './useEnterpriseMonitoring'
 import CompanyTable from './components/CompanyTable.vue'
 import CompanyProductGallery from './components/CompanyProductGallery.vue'
 import EnterpriseVideoWall from './components/EnterpriseVideoWall.vue'
@@ -132,7 +132,7 @@ const { items: warningItems, error: warningError } = useAdminWarning()
 const activeIndex = ref(0)
 const selected = computed<ProcessCompany | null>(() => data.value?.companies[activeIndex.value] ?? null)
 const warningOpen = ref(false)
-// 企业共用静态预警弹窗，切换企业后从关闭状态开始。
+// 切换企业后关闭上一家的预警弹窗。
 watch(() => selected.value?.id, () => {
   warningOpen.value = false
 })
@@ -143,8 +143,7 @@ const videoSrc = computed(() => {
   const src = id ? COMPANY_VIDEOS[id] : ''
   return src ? `${env.baseUrl}${src}` : ''
 })
-/** 登记过监控点的企业（允泰坊/同星/迎客源）走 HLS 视频墙，其余保留原企业视频 */
-const monitorCameras = computed(() => companyCameras(selected.value?.id))
+const { monitorCameras } = useEnterpriseMonitoring(selected)
 
 const videoRef = ref<HTMLVideoElement | null>(null)
 let unlockBound = false

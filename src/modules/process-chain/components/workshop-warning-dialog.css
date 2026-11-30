@@ -74,6 +74,8 @@
 }
 
 .workshop-warning-list {
+  display: flex;
+  flex-direction: column;
   height: 500px;
   padding: 10px;
   box-shadow: inset 0 0 0 1px rgb(226 242 255 / 70%), inset 0 4px 20px rgb(141 206 255 / 75%);
@@ -81,6 +83,7 @@
 
 .workshop-warning-search {
   display: flex;
+  flex: 0 0 auto;
   gap: 8px;
   height: 40px;
   background: url('@/assets/image/topic/process/warning/search-field.svg') left top no-repeat;
@@ -109,9 +112,10 @@
 }
 
 .workshop-warning-timeline {
-  height: 412px;
+  flex: 1;
+  min-height: 0;
   margin-top: 14px;
-  background: url('@/assets/image/topic/process/warning/timeline.svg') 15.5px 11px no-repeat;
+  overflow-y: auto;
 }
 
 .workshop-warning-entry {
@@ -120,10 +124,30 @@
   display: grid;
   align-content: start;
   gap: 5px;
-  height: 76px;
+  width: 100%;
+  min-height: 70px;
   padding: 10px 12px 0 29px;
-  background: url('@/assets/image/topic/process/warning/selected-row.svg') left top no-repeat;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.workshop-warning-entry:hover {
+  background-color: rgb(141 206 255 / 25%);
+}
+
+.workshop-warning-entry[aria-pressed='true'] {
+  background: url('@/assets/image/topic/process/warning/selected-row.svg') left top / 100% 100% no-repeat;
   color: #eaf6ff;
+}
+
+.workshop-warning-entry span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .workshop-warning-entry img {
@@ -141,7 +165,31 @@
   text-align: center;
 }
 
+.workshop-warning-pages {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 8px;
+}
+
+.workshop-warning-pages button,
+.workshop-warning-empty button {
+  border: 1px solid #8fbee5;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.workshop-warning-pages button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
 .workshop-warning-description {
+  display: flex;
+  flex-direction: column;
   height: 160px;
   margin-bottom: 8px;
   padding: 15px 18px 10px;
@@ -153,9 +201,35 @@
 }
 
 .workshop-warning-description p {
-  min-height: 75px;
+  flex: 1;
+  min-height: 0;
   margin: 4px 0 8px;
+  overflow: auto;
   text-indent: 2em;
+}
+
+/* 与精深加工列表和企业详情统一使用细蓝滑块。 */
+.workshop-warning-timeline,
+.workshop-warning-description p {
+  --warning-scrollbar-thumb: #8FC7E855;
+  scrollbar-width: thin;
+  scrollbar-color: var(--warning-scrollbar-thumb) transparent;
+}
+
+body.dark .workshop-warning-timeline,
+body.dark .workshop-warning-description p {
+  --warning-scrollbar-thumb: #3E6F9F88;
+}
+
+.workshop-warning-timeline::-webkit-scrollbar,
+.workshop-warning-description p::-webkit-scrollbar {
+  width: 4px;
+}
+
+.workshop-warning-timeline::-webkit-scrollbar-thumb,
+.workshop-warning-description p::-webkit-scrollbar-thumb {
+  border-radius: 4px;
+  background: var(--warning-scrollbar-thumb);
 }
 
 .workshop-warning-meta {
@@ -170,25 +244,38 @@
 }
 
 .workshop-warning-risk {
-  width: 24px;
+  min-width: 24px;
+  padding: 0 4px;
   border-radius: 4px;
-  background: #ffae00;
+  background: #657b8f;
   color: #fff;
   font-size: 14px;
   text-align: center;
 }
 
+.workshop-warning-risk[data-level='1'] { background: #b32f3f; }
+.workshop-warning-risk[data-level='2'] { background: #a34c16; }
+.workshop-warning-risk[data-level='3'] { background: #846000; }
+.workshop-warning-risk[data-level='4'] { background: #2363ac; }
+
 .workshop-warning-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   height: 290px;
   padding: 16px 18px;
 }
 
-.workshop-warning-media img {
+.workshop-warning-media img,
+.workshop-warning-media video {
   display: block;
   box-sizing: border-box;
-  width: 536px;
-  height: 258px;
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  max-height: 100%;
   border: 1px solid rgb(226 242 255 / 70%);
   border-radius: 8px;
-  object-fit: cover;
+  object-fit: contain;
 }
