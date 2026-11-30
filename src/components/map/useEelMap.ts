@@ -2,7 +2,8 @@ import { onBeforeUnmount, onMounted, ref, shallowRef, type Ref } from 'vue';
 import { env } from '@/config/env';
 import { createCatalogImagery, createHbImagery, createXtImagery, createImageryAnnotation, createVector, createVectorAnnotation, serviceUrl } from './mapProviders';
 import type { CatalogLayerItem } from '@/config/env';
-import { CATALOG_LAYERS } from '@/modules/map-layers/catalog';
+import { CATALOG_LAYERS, COMMUNITY_LAYER, TOWNSHIP_LAYER } from '@/modules/map-layers/catalog';
+import { useAdministrativeLayers } from './useAdministrativeLayers';
 import { applyBasemapMode, type BasemapMode } from './mapLayerGroups';
 import { createBoundaryMask } from './boundaryMask';
 import type { BoundaryArea } from './administrativeDivisions';
@@ -29,7 +30,9 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
   const xtEnabled = ref(false);
   /** 目录服务图层：按服务 id 记录显隐，首次勾选时创建 */
   const catalogLayers = new Map<string, MapImageryLayer>();
-  const catalogEnabled = ref<Record<string, boolean>>({});
+  const defaultAdministrativeLayers = [TOWNSHIP_LAYER, COMMUNITY_LAYER].flatMap(layer => layer ? [[layer.id, true]] : []);
+  const catalogEnabled = ref<Record<string, boolean>>(Object.fromEntries(defaultAdministrativeLayers));
+  const setAdministrativeVisible = useAdministrativeLayers(viewer, catalogEnabled, reportIssue);
   /** 当前底图档位：矢量 / 影像 */
   const mode = ref<BasemapMode>('imagery');
   /** 切换中（含连通性探测），避免连点 */
@@ -270,8 +273,12 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
 
   /** 目录服务图层开关：两种底图档位均可叠加，不随底图切换隐藏 */
   function setCatalogVisible(id: string, on: boolean) {
+    if (id === TOWNSHIP_LAYER?.id || id === COMMUNITY_LAYER?.id) {
+      catalogEnabled.value = { ...catalogEnabled.value, [id]: on };
+      return;
+    }
     const item = CATALOG_LAYERS.find(layer => layer.id === id);
-    if (!item) return;
+    if (!item) return setAdministrativeVisible(id, on);
     if (on && !ensureCatalogLayer(item)) return;
     catalogEnabled.value = { ...catalogEnabled.value, [id]: on };
     syncCatalogVisibility();

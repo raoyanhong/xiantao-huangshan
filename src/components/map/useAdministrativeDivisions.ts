@@ -2,10 +2,10 @@ import { onBeforeUnmount, shallowRef, watch, type Ref } from 'vue';
 import { useRegionStore } from '@/stores/region';
 import { useThemeStore } from '@/stores/theme';
 import { env } from '@/config/env';
-import { serviceUrl } from './mapProviders';
+import { TOWNSHIP_LAYER } from '@/modules/map-layers/catalog';
+import { fetchAdministrativeFeatures } from './administrativeWfs';
 import { flyToPoint } from './cameraView';
 import {
-  buildTownshipUrl,
   divisionLabelText,
   parseAdministrativeDivisions,
   type AdministrativeDivision,
@@ -18,7 +18,7 @@ const LABEL_IMAGE = `${env.baseUrl}assets/label.png`;
 
 export function useAdministrativeDivisions(
   viewer: Ref<MapViewer | undefined>,
-  options: { labels?: Ref<boolean> } = {},
+  options: { labels: Ref<boolean>; visible: Ref<boolean> },
 ) {
   const divisions = shallowRef<AdministrativeDivision[]>([]);
   const error = shallowRef('');
@@ -29,7 +29,6 @@ export function useAdministrativeDivisions(
   const entities: unknown[] = [];
   const highlight: unknown[] = [];
   let controller: AbortController | undefined;
-  let timer: number | undefined;
 
   function clear(list: unknown[]) {
     if (!owner || owner.isDestroyed()) {
@@ -50,7 +49,7 @@ export function useAdministrativeDivisions(
 
     v.entities.suspendEvents();
     try {
-      for (const division of divisions.value) {
+      for (const division of options.visible.value ? divisions.value : []) {
         for (const [pi, rings] of division.polygons.entries()) {
           for (const [ri, ring] of rings.entries()) {
             entities.push(v.entities.add({
@@ -67,7 +66,7 @@ export function useAdministrativeDivisions(
           }
         }
         // 区划统计卡片开启时，用带指标的 HTML 卡片替代原生文字标签，避免重复
-        if (options.labels && options.labels.value === false) continue;
+        if (!options.labels.value) continue;
         const text = divisionLabelText(division);
         entities.push(v.entities.add({
           id: `division-label:${division.code}`,
@@ -155,22 +154,23 @@ export function useAdministrativeDivisions(
   }
 
   async function load(target: MapViewer) {
+    if (!TOWNSHIP_LAYER) {
+      error.value = '乡镇街道区划未配置';
+      return;
+    }
     controller?.abort();
     controller = new AbortController();
     const current = controller;
-    timer = window.setTimeout(() => current.abort(), LOAD_TIMEOUT);
+    const timer = window.setTimeout(() => current.abort(), LOAD_TIMEOUT);
     try {
-      const response = await fetch(buildTownshipUrl(serviceUrl(env.map.wfsUrl)), { signal: current.signal });
-      if (!response.ok) throw new Error('区划服务请求失败');
-      const data: unknown = await response.json();
-      if (current.signal.aborted || target.isDestroyed()) return;
-      divisions.value = [];
+      const data = await fetchAdministrativeFeatures(TOWNSHIP_LAYER, current.signal);
+      if (current.signal.aborted || current !== controller || target.isDestroyed()) return;
       divisions.value = parseAdministrativeDivisions(data);
       error.value = divisions.value.length ? '' : '乡镇街道区划暂无数据';
     } catch {
-      if (!target.isDestroyed()) error.value = '乡镇街道区划未连通（需政务内网）';
+      if (current === controller && !target.isDestroyed()) error.value = '乡镇街道区划加载失败';
     } finally {
-      if (timer) window.clearTimeout(timer);
+      window.clearTimeout(timer);
     }
   }
 
@@ -181,8 +181,7 @@ export function useAdministrativeDivisions(
     void load(target);
   }, { immediate: true });
 
-  watch(() => [divisions.value, theme.mode], draw);
-  watch(() => options.labels?.value, draw);
+  watch(() => [divisions.value, theme.mode, options.labels.value, options.visible.value], draw);
   watch(() => region.selected, selected => {
     drawHighlight();
     if (selected) focus(selected);
@@ -190,7 +189,6 @@ export function useAdministrativeDivisions(
 
   onBeforeUnmount(() => {
     controller?.abort();
-    if (timer) window.clearTimeout(timer);
     clear(entities);
     clear(highlight);
   });

@@ -1,0 +1,141 @@
+/* 沿用参考目录的浅蓝面板、树形连线与展开箭头。 */
+.layer-panel {
+  --layer-text: #15477f;
+  --layer-muted: #5b88b5;
+  --layer-line: rgba(101, 162, 210, .42);
+  --layer-arrow: #4f8fc0;
+  --layer-hover: rgba(57, 127, 192, .12);
+  --layer-bg: linear-gradient(155deg, rgba(204, 231, 247, .95), rgba(216, 232, 240, .95));
+  position: absolute;
+  z-index: 26;
+  top: 120px;
+  right: 436px;
+  bottom: 60px;
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  color: var(--layer-text);
+  background: var(--layer-bg);
+  border: 1px solid var(--layer-line);
+  border-radius: 5px;
+  box-shadow: 0 8px 28px rgba(16, 64, 105, .14);
+}
+
+:global(body.dark .layer-panel) {
+  --layer-text: #c4e2fa;
+  --layer-muted: #8eafd0;
+  --layer-line: rgba(99, 157, 200, .3);
+  --layer-arrow: #79afd6;
+  --layer-hover: rgba(57, 127, 192, .18);
+  --layer-bg: linear-gradient(155deg, rgba(20, 49, 78, .98), rgba(14, 36, 63, .98));
+}
+
+.layer-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 18px 10px;
+}
+
+.layer-heading > svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-linejoin: round;
+}
+
+.layer-heading h3 { margin: 0; font-size: 19px; }
+
+.layer-heading button {
+  width: 28px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--layer-muted);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.layer-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 13px 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #8ecefc transparent;
+}
+
+.basemap-heading { margin: 4px 0 7px; font-size: 16px; }
+
+.basemap-options { display: flex; gap: 8px; }
+
+.basemap-options button {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  padding: 0;
+  border: 1px solid var(--layer-line);
+  border-radius: 4px;
+  background: var(--layer-hover);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.basemap-options button[aria-pressed='true'] { border-color: var(--layer-arrow); font-weight: 700; }
+.basemap-options button:disabled { cursor: progress; opacity: .55; }
+.basemap-options img { display: block; width: 100%; height: 48px; object-fit: cover; }
+.basemap-options span { display: block; padding: 2px 0; }
+
+.layer-tree {
+  margin: 0;
+  padding: 0 0 0 16px;
+  border-left: 1px solid var(--layer-line);
+  list-style: none;
+}
+
+.layer-children { margin: 6px 0 0 22px; }
+.layer-tree > li { position: relative; min-width: 0; }
+
+.layer-tree > li::before {
+  position: absolute;
+  top: 22px;
+  left: -16px;
+  width: 14px;
+  border-top: 1px solid var(--layer-line);
+  content: '';
+}
+
+summary, .layer-row {
+  display: flex;
+  gap: 9px;
+  min-height: 44px;
+  padding: 8px 5px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+summary { align-items: center; list-style: none; font-size: 17px; }
+summary::-webkit-details-marker { display: none; }
+summary:hover, .layer-row:hover { background: var(--layer-hover); }
+.layer-arrow { width: 13px; height: 13px; flex: none; color: var(--layer-arrow); }
+.layer-arrow path { fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
+details[open] > summary .layer-arrow { transform: rotate(90deg); }
+
+.layer-row { align-items: flex-start; font-size: 16px; line-height: 1.45; }
+.layer-row > span { min-width: 0; overflow-wrap: anywhere; }
+
+small { margin-left: auto; flex: none; color: var(--layer-muted); font-size: 14px; }
+
+.layer-row input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 3px 0 0;
+  accent-color: #3d88db;
+  cursor: pointer;
+}
+
+.layer-dot { flex: none; width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; }

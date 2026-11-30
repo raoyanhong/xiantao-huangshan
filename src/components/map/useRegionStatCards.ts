@@ -1,5 +1,5 @@
 import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
-import type { AdministrativeDivision } from './administrativeDivisions';
+import { ENTER_COMMUNITY_HEIGHT, EXIT_COMMUNITY_HEIGHT, type AdministrativeDivision } from './administrativeDivisions';
 import {
   HS_API_ENABLED,
   getBaolianDrillDown,
@@ -15,8 +15,6 @@ import { placeRegionStatCards, showDistrictCardsAtHeight, type RegionStatCard, t
 export type { RegionStatLevel } from './regionStatLayout';
 
 /** 缩放层级阈值（相机高度）：带滞后带，避免临界闪烁 */
-const ENTER_COMMUNITY_HEIGHT = 30000;
-const EXIT_COMMUNITY_HEIGHT = 38000;
 const ENTER_POINT_HEIGHT = 9000;
 const EXIT_POINT_HEIGHT = 14000;
 

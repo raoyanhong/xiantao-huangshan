@@ -11,45 +11,64 @@
     </button>
   </div>
 
-  <div id="layer-pop" v-show="open">
-    <h3>图层管理</h3>
-    <button class="x" type="button" title="关闭" aria-label="关闭" @click="open = false">×</button>
-    <div class="grp">底图</div>
-    <el-radio-group :model-value="mode" class="bms" @change="onBasemap">
-      <el-radio-button
-        v-for="item in basemaps"
-        :key="item.k"
-        :value="item.k"
-        :class="{ busy: switching && mode !== item.k }"
-        :disabled="!!switching && mode !== item.k"
-      >
-        <img :src="item.img" alt="" />
-        <span>{{ item.n }}</span>
-      </el-radio-button>
-    </el-radio-group>
-    <el-checkbox :model-value="xt" class="lyr" @change="onXt">
-      <span class="nm">仙桃 0.5m 影像</span><span class="src">按需加载</span>
-    </el-checkbox>
-    <template v-for="group in groups" :key="group.name">
-      <div class="grp">{{ group.name }}</div>
-      <el-checkbox
-        v-for="layer in group.items"
-        :key="layer.k"
-        :model-value="layer.on"
-        class="lyr"
-        @change="(value: string | number | boolean) => onLayerChange(layer, value)"
-      >
-        <span :style="{ color: layer.c }">●</span><span class="nm">{{ layer.n }}</span><span class="src">{{ layer.src }}</span>
-      </el-checkbox>
-    </template>
-  </div>
+  <section v-show="open" class="layer-panel" aria-labelledby="layer-panel-title">
+    <div class="layer-heading">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5" />
+      </svg>
+      <h3 id="layer-panel-title">图层管理</h3>
+      <button type="button" title="关闭" aria-label="关闭" @click="open = false">×</button>
+    </div>
+    <div class="layer-body">
+      <h4 class="basemap-heading">底图</h4>
+      <div class="basemap-options">
+        <button
+          v-for="item in basemaps"
+          :key="item.k"
+          type="button"
+          :aria-pressed="mode === item.k"
+          :disabled="!!switching && mode !== item.k"
+          @click="emit('basemap', item.k)"
+        >
+          <img :src="item.img" alt="" />
+          <span>{{ item.n }}</span>
+        </button>
+      </div>
+      <label class="layer-row">
+        <input type="checkbox" :checked="xt" @change="onXtChange" />
+        <span>仙桃 0.5m 影像</span><small>按需加载</small>
+      </label>
+      <ul class="layer-tree">
+        <li v-for="group in groups" :key="group.name">
+          <details open>
+            <summary>
+              <svg class="layer-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path d="M4 2.5 8.2 6 4 9.5" />
+              </svg>
+              <strong>{{ group.name }}</strong>
+              <small>共 {{ group.items.length }} 个</small>
+            </summary>
+            <ul class="layer-tree layer-children">
+              <li v-for="layer in group.items" :key="layer.k">
+                <label class="layer-row" :title="layer.n">
+                  <input type="checkbox" :checked="layer.on" @change="onLayerChange(layer, $event)" />
+                  <i v-if="layer.c" class="layer-dot" :style="{ background: layer.c }" aria-hidden="true"></i>
+                  <span>{{ layer.n }}</span><small v-if="layer.src">{{ layer.src }}</small>
+                </label>
+              </li>
+            </ul>
+          </details>
+        </li>
+      </ul>
+    </div>
+  </section>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, nextTick } from 'vue'
 import { storeToRefs } from 'pinia'
 import { MAP_LAYERS, type MapLayerItem } from './config'
-import { CATALOG_LAYERS } from './catalog'
+import { ADMINISTRATIVE_LAYERS, CATALOG_LAYERS } from './catalog'
 import { useChainStore } from '@/stores/chain'
 import type { BasemapMode } from '@/components/map/mapLayerGroups'
 import vectorImg from '@/assets/theme/vector.png'
@@ -77,7 +96,7 @@ const emit = defineEmits<{
 const catalogLayers = CATALOG_LAYERS
 
 /** 目录服务图层也按业务分组展示，统一渲染；带 catalogId 的走 catalog 事件 */
-interface LayerRow extends MapLayerItem {
+interface LayerRow extends Pick<MapLayerItem, 'k' | 'n' | 'g' | 'src' | 'c' | 'on'> {
   catalogId?: string
 }
 
@@ -103,17 +122,25 @@ const layers = computed<LayerRow[]>(() => {
     k: `catalog:${layer.id}`,
     n: layer.name,
     g: '养 · 健康养殖',
-    seg: 'breed',
     src: layer.source,
     c: layer.color,
     on: props.catalog?.[layer.id] ?? false,
     catalogId: layer.id,
   }))
-  return [...base, ...catalogRows]
+  const administrativeRows: LayerRow[] = ADMINISTRATIVE_LAYERS.map(layer => ({
+    k: `catalog:${layer.id}`,
+    n: layer.name,
+    g: '图数融合',
+    src: '',
+    c: '',
+    on: props.catalog?.[layer.id] ?? false,
+    catalogId: layer.id,
+  }))
+  return [...administrativeRows, ...base, ...catalogRows]
 })
 
 const groups = computed(() => {
-  const result: Array<{ name: string; items: MapLayerItem[] }> = []
+  const result: Array<{ name: string; items: LayerRow[] }> = []
   layers.value.forEach(layer => {
     let group = result.find(item => item.name === layer.g)
     if (!group) {
@@ -125,16 +152,21 @@ const groups = computed(() => {
   return result
 })
 
-function onLayerChange(layer: LayerRow, value: string | number | boolean) {
-  if (layer.catalogId) emit('catalog', layer.catalogId, Boolean(value))
-  else emit('toggle', layer.k, Boolean(value), layer.n)
+async function onLayerChange(layer: LayerRow, event: Event) {
+  const input = event.target as HTMLInputElement
+  if (layer.catalogId) emit('catalog', layer.catalogId, input.checked)
+  else emit('toggle', layer.k, input.checked, layer.n)
+  // 图层初始化被拒绝时，将原生复选框同步回地图状态。
+  await nextTick()
+  input.checked = layers.value.find(item => item.k === layer.k)?.on ?? false
 }
 
-function onBasemap(value: string | number | boolean | undefined) {
-  if (value === 'vector' || value === 'imagery') emit('basemap', value)
-}
-
-function onXt(value: string | number | boolean) {
-  emit('xt', Boolean(value))
+async function onXtChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  emit('xt', input.checked)
+  await nextTick()
+  input.checked = props.xt ?? false
 }
 </script>
+
+<style scoped src="./layer-panel.css"></style>

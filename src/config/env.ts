@@ -22,14 +22,29 @@ export interface CatalogLayerItem {
   useMapToken: boolean
 }
 
+export interface AdministrativeLayerItem {
+  id: string
+  name: string
+  service: {
+    type: 'wfs'
+    url: string
+    typeName: string
+    version: string
+    outputFormat: string
+    srsName: string
+    color: string
+  }
+  useMapToken: false
+}
+
 interface RuntimeMapConfig {
   token?: unknown
   /** 图层管理「国土空间」分组：目录服务 WMTS 列表，来自 config.js */
   catalogLayers?: unknown
+  administrativeLayers?: unknown
   imageryUrl?: unknown
   imageryLayer?: unknown
   imageryAnnotationUrl?: unknown
-  wfsUrl?: unknown
   xtWmtsUrl?: unknown
   xtLayer?: unknown
   vectorTileUrl?: unknown
@@ -102,8 +117,6 @@ const DEFAULTS = {
       'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/ef6e6c5436bd713bcdc8c11a70db7ab5/ngcc/yx/img_c/wmts',
     imageryLayer: 'img',
     imageryAnnotationUrl: 'http://59.255.48.160:81/cia_c/wmts?',
-    wfsUrl:
-      'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/061adf1e43e39b2727bac4b40ea88c25/XZQH_YJ_A/wfs',
     xtWmtsUrl:
       'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/a1210f780ecd2d171aea053601f837a6/server/rest/services/xiantao2026_0d5m/MapServer/WMTS',
     xtLayer: 'xiantao2026_0d5m',
@@ -214,6 +227,18 @@ function readCatalogLayers(value: unknown): CatalogLayerItem[] {
   return result
 }
 
+/** 读取线上目录中的行政区划 WFS 配置，允许部署后调整服务地址。 */
+function readAdministrativeLayers(value: unknown): AdministrativeLayerItem[] {
+  if (!Array.isArray(value)) return []
+  return value.filter((item): item is AdministrativeLayerItem => {
+    const service = item?.service
+    return typeof item?.id === 'string' && !!item.id && typeof item.name === 'string' && !!item.name
+      && service?.type === 'wfs' && item.useMapToken === false
+      && [service.url, service.typeName, service.version, service.outputFormat, service.srsName, service.color]
+        .every(field => typeof field === 'string' && !!field)
+  })
+}
+
 /** 页面所在目录，兼容部署到子路径；dev / preview / 构建产物行为一致 */
 function resolveBaseUrl(): string {
   const base = new URL('.', document.baseURI).pathname
@@ -294,8 +319,8 @@ export const env = {
     token: pickString(runtimeMap.token, DEFAULTS.map.token),
     /** 图层管理目录服务：由 public/config.js 的 map.catalogLayers 提供，可在部署后直接改地址 */
     catalogLayers: readCatalogLayers(runtimeMap.catalogLayers),
+    administrativeLayers: readAdministrativeLayers(runtimeMap.administrativeLayers),
     /** 乡镇街道行政区划 WFS：市界、乡镇界线与区划筛选共用 */
-    wfsUrl: pickString(runtimeMap.wfsUrl, DEFAULTS.map.wfsUrl),
     xt: {
       // 必须用仙桃 0.5m 影像服务地址；此前误用全国影像地址，该服务没有该图层，返回白底瓦片
       wmtsUrl: xtWmtsUrl,

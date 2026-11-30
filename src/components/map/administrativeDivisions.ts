@@ -1,4 +1,8 @@
-/** 乡镇街道行政区划（与 cockpit 使用同一省「一张图」WFS 接口，地址见 config.js map.wfsUrl）。 */
+/** 乡镇街道行政区划几何及其空间查询。 */
+// 区划统计卡片的相机高度，保留滞后带以免临界反复切换。
+export const ENTER_COMMUNITY_HEIGHT = 30000;
+export const EXIT_COMMUNITY_HEIGHT = 38000;
+
 export interface AdministrativeDivision {
   code: string;
   name: string;
@@ -12,24 +16,6 @@ export interface AdministrativeDivision {
 /** 标签文案：只显示乡镇名称 */
 export function divisionLabelText(division: Pick<AdministrativeDivision, 'name'>) {
   return division.name;
-}
-
-export function buildTownshipUrl(authenticatedUrl: string) {
-  const url = new URL(authenticatedUrl);
-  const filter =
-    '<ogc:Filter xmlns:ogc="http://www.opengis.net/ogc"><ogc:PropertyIsLike wildCard="*" singleChar="?" escapeChar="!"><ogc:PropertyName>PolitCode</ogc:PropertyName><ogc:Literal>*429004*</ogc:Literal></ogc:PropertyIsLike></ogc:Filter>';
-  for (const [key, value] of Object.entries({
-    service: 'WFS',
-    typeName: 'XZQH_YJ_A',
-    request: 'GetFeature',
-    maxFeatures: '1000',
-    version: '1.1.0',
-    filter,
-    outputFormat: 'geojson',
-  })) {
-    url.searchParams.set(key, value);
-  }
-  return url.toString();
 }
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -85,10 +71,10 @@ export function parseAdministrativeDivisions(data: unknown): AdministrativeDivis
   const divisions: AdministrativeDivision[] = [];
   for (const feature of data.features) {
     if (!record(feature) || !record(feature.properties) || !record(feature.geometry)) continue;
-    const { Name, PolitCode } = feature.properties;
-    if (typeof Name !== 'string' || !Name.trim() || (typeof PolitCode !== 'string' && typeof PolitCode !== 'number')) continue;
-    const code = String(PolitCode).trim();
-    if (!code.includes('429004')) continue;
+    const { name, politcode } = feature.properties;
+    if (typeof name !== 'string' || !name.trim() || (typeof politcode !== 'string' && typeof politcode !== 'number')) continue;
+    const code = String(politcode).trim();
+    if (!/^429004\d{6}$/.test(code)) continue;
     const { type, coordinates } = feature.geometry;
     const polygons = normalizePolygons(type === 'Polygon' ? [coordinates] : type === 'MultiPolygon' ? coordinates : null);
     if (!polygons) continue;
@@ -96,7 +82,7 @@ export function parseAdministrativeDivisions(data: unknown): AdministrativeDivis
     if (!Number.isFinite(b.west)) continue;
     divisions.push({
       code,
-      name: Name.trim(),
+      name: name.trim(),
       center: [(b.west + b.east) / 2, (b.south + b.north) / 2],
       bbox: [b.west, b.south, b.east, b.north],
       polygons,

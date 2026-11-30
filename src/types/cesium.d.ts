@@ -161,6 +161,10 @@ interface CesiumSdk {
   PolylineGlowMaterialProperty: new (options: { color: unknown; glowPower?: number }) => unknown;
   PolylineDashMaterialProperty: new (options: { color: unknown; dashLength?: number; dashPattern?: number }) => unknown;
   CustomDataSource: new (name?: string) => MapCustomDataSource;
+  GeoJsonDataSource: {
+    load(data: object, options: { stroke: unknown; strokeWidth: number; clampToGround: boolean }):
+      Promise<{ show: boolean; name: string }>;
+  };
   EntityCluster: new (options?: Record<string, unknown>) => MapEntityCluster;
 }
 interface MapTilingScheme {

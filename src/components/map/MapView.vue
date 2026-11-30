@@ -30,6 +30,8 @@ import { useBusinessLayers } from './useBusinessLayers';
 import { useDisposalMarkers } from './useDisposalMarkers';
 import type { DisposalRow } from '@/api/modules/detection-disposals';
 import { useAdministrativeDivisions } from './useAdministrativeDivisions';
+import { useCommunityBoundaries } from './useCommunityBoundaries';
+import { COMMUNITY_LAYER, TOWNSHIP_LAYER } from '@/modules/map-layers/catalog';
 import { useChainStore } from '@/stores/chain';
 import { useRegionStore } from '@/stores/region';
 import ArchivePopup from './ArchivePopup.vue';
@@ -119,10 +121,16 @@ const SELECTION_GROUPS: Record<PopupState['kind'], string[]> = {
 };
 
 /** 区划标签只显示乡镇名称，不再拼接问题数 */
+const townEnabled = computed(() => !!TOWNSHIP_LAYER && !!catalogEnabled.value[TOWNSHIP_LAYER.id]);
+const communityEnabled = computed(() => !!COMMUNITY_LAYER && !!catalogEnabled.value[COMMUNITY_LAYER.id]);
 const { divisions, focus, error: divisionError } = useAdministrativeDivisions(
   viewer,
-  { labels: computed(() => !props.regionStats) },
+  {
+    labels: computed(() => !props.regionStats),
+    visible: townEnabled,
+  },
 );
+useCommunityBoundaries(viewer, divisions, communityEnabled);
 
 /** 区划统计卡片：全市乡镇级 / 放大到镇村级，随相机层级自动切换 */
 const {
