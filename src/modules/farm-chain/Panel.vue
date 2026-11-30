@@ -65,7 +65,7 @@
         overlay
         :farmer="drawerFarmer"
         @close="emit('farmer-close')"
-        @pond-locate="pond => emit('pond-locate', pond)"
+        @show-ponds="emit('show-ponds')"
       />
     </Teleport>
   </Teleport>
@@ -124,7 +124,7 @@ import FarmDetailDrawer from './components/FarmDetailDrawer.vue'
 import MemberListPanel from './components/MemberListPanel.vue'
 import { PIN_WQ_GREEN, PIN_TW_GREEN, PIN_FARMER_SQUARE } from '@/components/map/designMarkers'
 import pondIcon from '@/assets/image/farm/pond-legend.png'
-import type { FarmerPondRef, FarmerRecord } from './types'
+import type { FarmerRecord } from './types'
 
 defineProps<{
   /** 地图点击养殖户后打开的档案，浮在右侧面板之上展示 */
@@ -138,7 +138,7 @@ defineProps<{
 const emit = defineEmits<{
   notify: [message: string]
   'farmer-close': []
-  'pond-locate': [pond: FarmerPondRef]
+  'show-ponds': []
   'water-quality-locate': [payload: { lon: number; lat: number; zoom: number; label: string }]
   'member-list-open': []
   'member-list-close': []

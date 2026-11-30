@@ -134,7 +134,10 @@ export interface FarmChainData {
  * 项目已有的真实数据优先；仅无对应数据时才使用原型演示值（source 标注）。
  * ------------------------------------------------------------------ */
 
-/** 养殖户名下已上图塘口：字段取自 /pond-locations（hs_pond_location）真实返回 */
+/** 塘口面的外环及内环 */
+export type PondPolygon = [outer: number[][], ...holes: number[][][]];
+
+/** 养殖户名下塘口：字段取自 /pond-locations（hs_pond_location）真实返回 */
 export interface FarmerPondRef {
   id: string;
   /** 塘口编号：number，接口当前全为 null，展示时用序号兜底 */
@@ -146,6 +149,8 @@ export interface FarmerPondRef {
   /** 塘口经纬度（地图实体坐标优先，接口经纬度兜底） */
   lon?: number;
   lat?: number;
+  /** 塘口面：每个面保留外环和内环 */
+  polygons?: PondPolygon[];
   /** 更新时间：updateTime，缺失时取 createTime */
   updatedAt?: string;
 }
@@ -228,6 +233,7 @@ export interface PondRecord {
   lon: number;
   lat: number;
   ring: number[][];
+  polygons?: PondPolygon[];
   /** el_pond.member_id */
   memberId?: number;
   /** 反查到的所属养殖户（会员缺少坐标时为空） */

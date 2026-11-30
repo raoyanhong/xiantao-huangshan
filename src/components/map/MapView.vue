@@ -42,6 +42,8 @@ import type { MapPick, PopupState } from './businessTypes';
 import { openWaterQualityDetail } from '@/modules/farm-chain/waterQualitySelection';
 import { openTailWaterDevice } from '@/modules/farm-chain/tailWaterSelection';
 import { unionDivisionOutlines } from './administrativeDivisions';
+import { useFarmerSelection } from './useFarmerSelection';
+import { toast } from '@/utils/toast';
 
 const mapRef = ref<HTMLElement | null>(null);
 const {
@@ -107,6 +109,8 @@ const business = useBusinessLayers(
     activeVillage,
   },
 );
+const farmerSelection = useFarmerSelection(viewer);
+let pondRequest = 0;
 /** 各类点位的选中态分组：与图层开关联动 */
 const SELECTION_GROUPS: Record<PopupState['kind'], string[]> = {
   seed: ['seed'],
@@ -242,7 +246,7 @@ function openArchive(popup: Exclude<PopupState, { kind: 'seed' }>, fly = false) 
 
 /**
  * 打开养殖户档案：由右侧抽屉承载，这里只负责关掉其它弹窗、
- * 地图高亮 / 塘口归属连线，以及异步补齐详情与塘口清单。
+ * 显示独立的人员标记，并异步补齐详情与塘口清单。
  * 使用 reactive 代理，抽屉能随接口数据回填自动刷新。
  */
 function openFarmer(farmer: FarmerRecord, fly = false) {
@@ -251,7 +255,7 @@ function openFarmer(farmer: FarmerRecord, fly = false) {
   // 先通知档案打开：选中态绘制属于辅助展示，任何异常都不能阻断抽屉弹出
   emit('farmer-open', target);
   try {
-    business.selectFarmer(target);
+    farmerSelection.select(target);
     void business.loadFarmerProfile(target);
     void business.loadFarmerPonds(target);
   } catch (error) {
@@ -267,16 +271,18 @@ function openFarmer(farmer: FarmerRecord, fly = false) {
   }
 }
 
-/**
- * 养殖户抽屉塘口清单 → 地图定位并高亮。
- * 有坐标才会调用；地图上找不到该塘口实体时只飞行定位，不再补画选中圆圈。
- */
-function focusPond(id: string, lon?: number, lat?: number): boolean {
-  if (typeof lon !== 'number' || typeof lat !== 'number') return false;
-  if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
-  business.selectPondById(id);
-  flyTo(lon, lat, 4000);
-  return true;
+async function showFarmerPonds(farmer: FarmerRecord) {
+  if (!farmerSelection.isCurrent(farmer)) return;
+  const request = ++pondRequest;
+  await business.loadFarmerPonds(farmer);
+  // 切换或关闭户档后，迟到的塘口响应不能重新打开图层。
+  if (request !== pondRequest) return;
+  const count = farmerSelection.showPonds();
+  if (!count && farmer.pondsState === 'error') {
+    toast('塘口加载失败，请点击塘口数量重试');
+  } else if (count === 0) {
+    toast('该养殖户暂无可上图的塘口面');
+  }
 }
 
 /** 统一处理地图点位拾取 */
@@ -295,7 +301,7 @@ function handlePick(pick: MapPick) {
       openArchive({ kind: 'pond', pond: pick.pond });
       break;
     case 'waterQuality':
-      clearPopup();
+      activePopup.value = null;
       openWaterQualityDetail(pick.device);
       business.setSelectionPoint(
         pick.device.longitude ?? 0,
@@ -305,7 +311,7 @@ function handlePick(pick: MapPick) {
       );
       break;
     case 'tailwater':
-      clearPopup();
+      activePopup.value = null;
       // 「尾」字点位点击：切到右侧尾水页签对应村站，并给出同组选中光晕
       openTailWaterDevice(pick.point.deviceId);
       business.setSelectionPoint(pick.point.lon, pick.point.lat, 52, ['tailwater']);
@@ -334,6 +340,12 @@ function openFarmerFromPond(farmer: FarmerRecord) {
 /** 关掉弹窗与高亮 */
 function clearPopup() {
   activePopup.value = null;
+  clearSelection();
+}
+
+function clearSelection() {
+  pondRequest++;
+  farmerSelection.select(null);
   business.clearSelection();
 }
 
@@ -361,6 +373,7 @@ watch(viewer, v => {
 }, { immediate: true });
 
 onBeforeUnmount(() => {
+  pondRequest++;
   if (popupRaf) cancelAnimationFrame(popupRaf);
   unbindPopupCamera?.();
 });
@@ -385,8 +398,7 @@ defineExpose({
   focusDivision, focus, xtEnabled, setXtVisible, catalogEnabled, setCatalogVisible,
   clearRegion: () => region.clear(),
   selectSubject, openProc, openFarmer, clearPopup, clearSubject,
-  focusPond,
-  clearSelection: business.clearSelection,
+  showFarmerPonds, clearSelection,
   closeArchives: clearPopup,
 });
 </script>

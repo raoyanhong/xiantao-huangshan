@@ -32,7 +32,7 @@
       v-if="drawerFarmer"
       :farmer="drawerFarmer"
       @close="closeFarmerDrawer"
-      @pond-locate="onPondLocate"
+      @show-ponds="showFarmerPonds"
     />
   </div>
 </template>
@@ -52,7 +52,7 @@ import MapLayers from '@/modules/map-layers/MapLayers.vue';
 import HomeOverview from '@/modules/home-overview/HomeOverview.vue';
 import TopicDock from '@/modules/topic-dock/TopicDock.vue';
 import FarmDetailDrawer from '@/modules/farm-chain/components/FarmDetailDrawer.vue';
-import type { FarmerPondRef, FarmerRecord } from '@/modules/farm-chain/types';
+import type { FarmerRecord } from '@/modules/farm-chain/types';
 
 const chain = useChainStore();
 const region = useRegionStore();
@@ -114,9 +114,8 @@ function closeFarmerDrawer() {
   mapRef.value?.clearSelection();
 }
 
-/** 抽屉塘口清单 → 地图定位并高亮（无坐标的塘口已在抽屉内提示，不会走到这里） */
-function onPondLocate(pond: FarmerPondRef) {
-  mapRef.value?.focusPond(pond.id, pond.lon, pond.lat);
+function showFarmerPonds() {
+  if (drawerFarmer.value) void mapRef.value?.showFarmerPonds(drawerFarmer.value);
 }
 
 function onTownChange(name: string) {

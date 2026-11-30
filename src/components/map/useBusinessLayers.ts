@@ -16,7 +16,6 @@ import {
   type HsMemberApply,
   type HsPondLocation,
   type MemberApplyMapPoint,
-  type PondGeometry,
 } from '@/api/hs-api';
 import type {
   FarmerRecord,
@@ -43,6 +42,7 @@ import { getWaterQualityMapDevices } from '@/api/modules/iot-water-quality';
 import { getTailWaterMapPoints } from '@/api/tailwater-map';
 import { divisionContains } from './administrativeDivisions';
 import { flyToPoint } from './cameraView';
+import { pondPolygonsOf } from './pondGeometry';
 import type { MapPick } from './businessTypes';
 import type { RegionStatLevel } from './useRegionStatCards';
 
@@ -157,48 +157,13 @@ function farmerFromHsPoint(p: MemberApplyMapPoint): FarmerRecord | null {
   };
 }
 
-/** geometry（Polygon / MultiPolygon，可能是 JSON 字符串）→ 外环经纬度数组；无法解析返回 null */
-function pondRingOf(geometry: HsPondLocation['geometry']): number[][] | null {
-  let parsed: PondGeometry | null = null;
-  if (typeof geometry === 'string') {
-    try {
-      parsed = JSON.parse(geometry) as PondGeometry;
-    } catch {
-      return null;
-    }
-  } else if (geometry && typeof geometry === 'object') {
-    parsed = geometry;
-  }
-  if (!parsed) return null;
-  const coordinates = parsed.coordinates;
-  const polygon = parsed.type === 'MultiPolygon'
-    ? (Array.isArray(coordinates) ? coordinates[0] : null)
-    : coordinates;
-  const ring = Array.isArray(polygon) ? polygon[0] : null;
-  if (!Array.isArray(ring) || ring.length < 3) return null;
-
-  const points: number[][] = [];
-  for (const pair of ring) {
-    if (!Array.isArray(pair) || pair.length < 2) continue;
-    const lng = Number(pair[0]);
-    const lat = Number(pair[1]);
-    if (!Number.isFinite(lng) || !Number.isFinite(lat)) continue;
-    if (lng < -180 || lng > 180 || lat < -90 || lat > 90) continue;
-    points.push([lng, lat]);
-  }
-  if (points.length < 3) return null;
-  const first = points[0];
-  const last = points[points.length - 1];
-  if (first[0] !== last[0] || first[1] !== last[1]) points.push([first[0], first[1]]);
-  return points;
-}
-
 /**
  * 塘口位置（hs_pond_location）→ 地图塘口档案。
  * 只渲染接口返回 geometry 的塘口（面要素）；没有几何的塘口不再用点图标兜底。
  */
 function pondFromLocation(p: HsPondLocation, owner?: FarmerRecord): PondRecord | null {
-  const ring = pondRingOf(p.geometry);
+  const polygons = pondPolygonsOf(p.geometry);
+  const ring = polygons[0]?.[0];
   if (!ring) return null;
   const lon = Number((p.longitude || '').trim());
   const lat = Number((p.latitude || '').trim());
@@ -217,6 +182,7 @@ function pondFromLocation(p: HsPondLocation, owner?: FarmerRecord): PondRecord |
     lon,
     lat,
     ring,
+    polygons,
     memberId: p.memberId || undefined,
     ownerFarmer: owner,
     source: 'xthsyzt:pond-locations',
@@ -290,8 +256,6 @@ export function useBusinessLayers(
   /** 选中态实体（点光晕 / 面高亮）及其显隐分组 */
   let selectionEntities: MapEntity[] = [];
   let selectionGroups: string[] | null = null;
-  /** 当前选中的养殖户：塘口清单异步返回后需要重绘归属连线 */
-  let selectedFarmer: FarmerRecord | null = null;
   /** 环节切换后待执行的镜头 fit（数据异步渲染完成后消费） */
   let pendingFitGroups: string[] | null = null;
   const region = useRegionStore();
@@ -336,7 +300,6 @@ export function useBusinessLayers(
     if (v && !v.isDestroyed()) selectionEntities.forEach(e => v.entities.remove(e));
     selectionEntities = [];
     selectionGroups = null;
-    selectedFarmer = null;
   }
 
   function trackSelection(e: MapEntity, groups: string[]) {
@@ -377,7 +340,7 @@ export function useBusinessLayers(
   }
 
   /** 正在按 memberId 拉取塘口清单 / 会员详情的户，避免重复请求 */
-  const pondLoading = new WeakSet<FarmerRecord>();
+  const pondLoading = new WeakMap<FarmerRecord, Promise<void>>();
   const profileLoading = new WeakSet<FarmerRecord>();
 
   /**
@@ -407,21 +370,32 @@ export function useBusinessLayers(
    * 点击养殖户时按 /pond-locations?memberId= 拉取全量塘口清单。
    * 该表与「塘口总数」KPI（COUNT(hs_pond_location)）同口径，且 id 与地图塘口实体 HS-PL-* 可直接对应。
    */
-  async function loadFarmerPonds(farmer: FarmerRecord) {
-    if (!HS_API_ENABLED || !farmer.memberId) return;
-    if (farmer.pondsLoaded || farmer.pondsState === 'loading' || pondLoading.has(farmer)) return;
-    pondLoading.add(farmer);
+  function loadFarmerPonds(farmer: FarmerRecord): Promise<void> {
+    if (!HS_API_ENABLED || !farmer.memberId || farmer.pondsLoaded) return Promise.resolve();
+    const pending = pondLoading.get(farmer);
+    if (pending) return pending;
+    const request = fetchFarmerPonds(farmer, farmer.memberId);
+    pondLoading.set(farmer, request);
+    return request;
+  }
+
+  async function fetchFarmerPonds(farmer: FarmerRecord, memberId: number) {
     farmer.pondsState = 'loading';
     farmer.pondsError = undefined;
     try {
       // 地图会员 id 即 hs_member_apply.id，可直接作为 pond-locations 的 memberId
-      const { total, list: rows } = await getPondLocationsByMember(farmer.memberId);
+      const { total, list: rows } = await getPondLocationsByMember(memberId);
       const located = new Map((farmer.ponds || []).map(pond => [pond.id, pond]));
+      // 分页清单缺少面时，复用同一批次地图接口已有的几何。
+      const mapRows = rows.some(pond => !pond.geometry) && pondLocationsCache
+        ? new Map((await pondLocationsCache).filter(pond => pond.memberId === memberId).map(pond => [pond.id, pond]))
+        : undefined;
       farmer.ponds = rows.map(pond => {
         const id = `HS-PL-${pond.id}`;
         const loc = located.get(id);
         const rowLon = (pond.longitude || '').trim() ? Number(pond.longitude) : NaN;
         const rowLat = (pond.latitude || '').trim() ? Number(pond.latitude) : NaN;
+        const polygons = pondPolygonsOf(pond.geometry);
         return {
           id,
           no: (pond.number || '').trim(),
@@ -429,6 +403,7 @@ export function useBusinessLayers(
           district: (pond.district || '').trim(),
           lon: loc?.lon ?? (Number.isFinite(rowLon) ? rowLon : undefined),
           lat: loc?.lat ?? (Number.isFinite(rowLat) ? rowLat : undefined),
+          polygons: polygons.length ? polygons : loc?.polygons ?? pondPolygonsOf(mapRows?.get(pond.id)?.geometry),
           updatedAt: (pond.updateTime || pond.createTime || '').trim() || undefined,
         };
       });
@@ -436,8 +411,6 @@ export function useBusinessLayers(
       farmer.pond = total;
       farmer.pondsLoaded = true;
       farmer.pondsState = 'ready';
-      // 塘口清单晚于首次点击返回：若该户仍处于选中态，补画归属连线
-      if (selectedFarmer === farmer) selectFarmer(farmer);
     } catch (error) {
       farmer.pondsState = 'error';
       farmer.pondsError = error instanceof Error ? error.message : '网络异常';
@@ -446,45 +419,8 @@ export function useBusinessLayers(
     }
   }
 
-  /**
-   * 养殖户选中态：名下塘口归属连线。
-   * 塘口图层默认关闭，因此连线随养殖户图层显示，保证点击养殖户就能看出塘口归属。
-   */
-  function selectFarmer(farmer: FarmerRecord | null) {
-    const v = viewer.value;
-    const sdk = window.Cesium;
-    removeSelection();
-    if (!v || v.isDestroyed() || !sdk || !farmer) {
-      v?.scene.requestRender();
-      return;
-    }
-    const teal = theme.mode === 'dark' ? '#3FE3D2' : '#00A399';
-    const linkMaterial = sdk.Color.fromCssColorString(teal).withAlpha(0.55);
-    for (const pond of farmer.ponds || []) {
-      const pLon = pond.lon;
-      const pLat = pond.lat;
-      if (pLon === undefined || pLat === undefined) continue;
-      if (!Number.isFinite(pLon) || !Number.isFinite(pLat)) continue;
-      const link = v.entities.add({
-        id: `farmer-pond-link:${farmer.id}:${pond.id}`,
-        polyline: {
-          positions: sdk.Cartesian3.fromDegreesArray([farmer.lon, farmer.lat, pLon, pLat]),
-          width: 1.4,
-          material: linkMaterial,
-          clampToGround: false,
-          zIndex: 5,
-        },
-      }) as MapEntity;
-      selectionEntities.push(link);
-    }
-    // 选中态不受图层开关影响：从塘口反查养殖户时，即使养殖户/塘口图层关闭也能看到归属关系
-    selectionGroups = [];
-    selectedFarmer = farmer;
-    applyVisibility();
-  }
-
   /** 塘口面选中态（批次二）：深蓝覆盖面 + 深蓝菱形点 */
-  function selectPond(pond: PondRecord | null, alwaysVisible = false) {
+  function selectPond(pond: PondRecord | null) {
     const v = viewer.value;
     const sdk = window.Cesium;
     removeSelection();
@@ -529,17 +465,8 @@ export function useBusinessLayers(
       }) as MapEntity;
       selectionEntities.push(ownerLink);
     }
-    // 从抽屉清单定位时强制可见，避免塘口图层关闭导致高亮被隐藏
-    selectionGroups = alwaysVisible ? [] : ['pond'];
+    selectionGroups = ['pond'];
     applyVisibility();
-  }
-
-  /** 按塘口 id 取地图上已注册的塘口档案，用于清单点击定位高亮 */
-  function selectPondById(id: string): boolean {
-    const pick = pickIndex.get(`pond:${id}`) || pickIndex.get(`pond-line:${id}`);
-    if (!pick || pick.type !== 'pond') return false;
-    selectPond(pick.pond, true);
-    return true;
   }
 
   function clearSelection() {
@@ -821,6 +748,7 @@ export function useBusinessLayers(
           district: pond.town,
           lon: pond.lon,
           lat: pond.lat,
+          polygons: pond.polygons,
         }));
         if (!farmer.pond && list.length) farmer.pond = list.length;
       }
@@ -953,9 +881,7 @@ export function useBusinessLayers(
     setSelectionPoint,
     loadFarmerProfile,
     loadFarmerPonds,
-    selectFarmer,
     selectPond,
-    selectPondById,
     clearSelection,
   };
 }

@@ -45,8 +45,8 @@
         <button
           class="fd-stat is-pond"
           type="button"
-          aria-label="查看塘口清单"
-          @click="pondsOpen = true"
+          aria-label="在地图上查看关联塘口"
+          @click="emit('show-ponds')"
         >
           <span>塘口数量</span>
           <b>{{ pondCount }}<i>个</i></b>
@@ -199,16 +199,6 @@
       :farmer-name="farmer.name"
       @close="salesOpen = false"
     />
-    <PondListDialog
-      v-if="farmer"
-      :open="pondsOpen"
-      :ponds="pondRefs || []"
-      :state="pondState"
-      :error="pondsError"
-      :farmer-name="farmer.name"
-      @close="pondsOpen = false"
-      @locate="onPondLocate"
-    />
     <ReportPreviewDialog
       :open="!!report"
       :url="report?.url || ''"
@@ -268,11 +258,10 @@
 
 <script setup lang="ts">
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue';
-import type { FarmerPondRef, FarmerRecord } from '../types';
+import type { FarmerRecord } from '../types';
 import { fetchFarmerSales, fetchFarmerTrace } from '@/api/modules/farmer-detail';
 import type { FarmerSalesSummary, FarmerTraceRecord } from '../mock/farmerProfile';
 import SalesDetailDialog from './SalesDetailDialog.vue';
-import PondListDialog from './PondListDialog.vue';
 import ReportPreviewDialog from './ReportPreviewDialog.vue';
 import TraceListDialog from './TraceListDialog.vue';
 import BlockTitle from '@/components/panel/BlockTitle.vue';
@@ -289,7 +278,7 @@ const props = defineProps<{
   /** 专题页：浮在右侧面板之上（贴 #chain-panel 定位） */
   overlay?: boolean;
 }>();
-const emit = defineEmits<{ close: []; 'pond-locate': [pond: FarmerPondRef] }>();
+const emit = defineEmits<{ close: []; 'show-ponds': [] }>();
 
 const farmer = computed(() => props.farmer);
 
@@ -307,24 +296,14 @@ const pondCount = computed(() => {
   return f.pond || f.ponds?.length || 0;
 });
 
-const pondRefs = computed(() => farmer.value?.ponds);
-/** 未接入接口的演示数据没有 pondsState，按就绪展示已上图塘口 */
-const pondState = computed<'loading' | 'ready' | 'error'>(() => farmer.value?.pondsState ?? 'ready');
-const pondsError = computed(() => farmer.value?.pondsError ?? '');
-
 const areaText = computed(() => Number(farmer.value?.area) || 0);
 const cageText = computed(() => {
   const value = Number(farmer.value?.cage);
   return (Number.isFinite(value) ? value : 0).toLocaleString();
 });
 
-/* ---------- 弹框：销售明细 / 塘口清单 ---------- */
+/* ---------- 销售明细弹框 ---------- */
 const salesOpen = ref(false);
-const pondsOpen = ref(false);
-
-function onPondLocate(pond: FarmerPondRef) {
-  emit('pond-locate', pond);
-}
 
 /* ---------- 照片：主图 / 轮播 / 加载失败兜底 ---------- */
 const failed = ref<Record<string, boolean>>({});
@@ -550,7 +529,6 @@ watch(
     failed.value = {};
     previewOpen.value = false;
     salesOpen.value = false;
-    pondsOpen.value = false;
     report.value = null;
     traceAllOpen.value = false;
     traceTab.value = 'breed';

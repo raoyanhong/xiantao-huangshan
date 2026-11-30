@@ -36,7 +36,7 @@
         :member-list-open="memberListOpen"
         :member-active-id="memberActiveId"
         @farmer-close="closeFarmerDrawer"
-        @pond-locate="onPondLocate"
+        @show-ponds="showFarmerPonds"
         @water-quality-locate="locate"
         @notify="toast"
         @member-list-open="openMemberList"
@@ -95,7 +95,7 @@ import SaleChainPanel from '@/modules/sale-chain/Panel.vue';
 import SafetyChainPanel from '@/modules/safety-chain/Panel.vue';
 import ServiceChainPanel from '@/modules/service-chain/Panel.vue';
 import type { BreedingSubject } from '@/modules/seed-chain/types';
-import type { FarmerPondRef, FarmerRecord } from '@/modules/farm-chain/types';
+import type { FarmerRecord } from '@/modules/farm-chain/types';
 import type { ProcessCompany } from '@/modules/process-chain/types';
 import type { DisposalRow } from '@/api/modules/detection-disposals';
 
@@ -150,10 +150,9 @@ function closeMemberList() {
 /** 列表选中会员：切换到详情，返回时恢复列表与选中行 */
 function onMemberSelect(farmer: FarmerRecord) {
   memberActiveId.value = farmer.id;
-  memberListReturn.value = true;
-  memberListOpen.value = false;
-  // 列表 → 地图联动：高亮点位 / 飞行定位，并异步补齐详情与塘口清单
+  // 地图同步发出 farmer-open，详情打开后再记录返回列表的入口。
   mapRef.value?.openFarmer(farmer, true);
+  memberListReturn.value = true;
 }
 
 function fit() {
@@ -244,8 +243,8 @@ function closeFarmerDrawer() {
   }
 }
 
-function onPondLocate(pond: FarmerPondRef) {
-  mapRef.value?.focusPond(pond.id, pond.lon, pond.lat);
+function showFarmerPonds() {
+  if (drawerFarmer.value) void mapRef.value?.showFarmerPonds(drawerFarmer.value);
 }
 
 function onTownChange(name: string) {
