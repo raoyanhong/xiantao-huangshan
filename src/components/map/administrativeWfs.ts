@@ -24,6 +24,26 @@ export async function fetchAdministrativeFeatures(item: AdministrativeLayerItem,
   return data as { type: 'FeatureCollection'; features: Feature[]; crs?: object };
 }
 
+const communitiesByTown = new Map<string, ReturnType<typeof fetchAdministrativeFeatures>>();
+
+/** 社区边界线与统计气泡共用同一份镇街下辖区划。请求失败时允许重试。 */
+export function fetchCommunityFeatures(layer: AdministrativeLayerItem, townCode: string) {
+  const key = `${layer.service.url}|${layer.service.typeName}|${townCode}`;
+  const cached = communitiesByTown.get(key);
+  if (cached) return cached;
+  const request = fetchAdministrativeFeatures(layer, AbortSignal.timeout(15000), `upcode = '${townCode}'`)
+    .then(data => ({
+      ...data,
+      features: data.features.filter(feature => String(feature.properties?.upcode) === townCode),
+    }))
+    .catch(error => {
+      communitiesByTown.delete(key);
+      throw error;
+    });
+  communitiesByTown.set(key, request);
+  return request;
+}
+
 /** 显示区划的各条边线，保留多面及内环，不创建填充面。 */
 export function createAdministrativeLines(
   sdk: CesiumSdk, data: Awaited<ReturnType<typeof fetchAdministrativeFeatures>>,

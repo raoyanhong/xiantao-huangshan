@@ -7,7 +7,10 @@
       :class="`rsc-card--${card.level}`"
       :style="cardStyle(card)"
     >
-      <div class="rsc-name" :title="card.name">{{ card.name }}</div>
+      <div class="rsc-heading">
+        <div class="rsc-name" :title="card.name">{{ card.name }}</div>
+        <div class="rsc-farmers"><span>养殖户</span><b>{{ num(card.farmerCount) }}</b><span>户</span></div>
+      </div>
       <div class="rsc-grid">
         <div><span>塘口</span><b>{{ num(card.pondCount) }}</b></div>
         <div>
@@ -71,12 +74,16 @@ function cardStyle(card: RegionStatCard) {
   background-repeat: no-repeat;
   background-size: 100% 100%;
   box-sizing: border-box;
-  padding: 5px 8px 7px;
+  /* 矩形主体四周统一留 8px；背景底部箭头额外预留 4px，不计入内容边距。 */
+  padding: 8px 8px 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   text-align: center;
+  font-size: 12px;
+  line-height: 15px;
+  font-weight: 700;
   filter: drop-shadow(0 2px 6px rgba(9, 45, 92, 0.25));
 }
 
@@ -85,10 +92,38 @@ function cardStyle(card: RegionStatCard) {
   transform: translate(-50%, calc(-100% - var(--district-lift)));
 }
 
+.rsc-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+  width: 100%;
+  text-align: left;
+  line-height: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.rsc-farmers {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  flex-shrink: 0;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: 15px;
+  color: #164387;
+}
+
+.rsc-farmers b {
+  color: #2371f7;
+  font-size: inherit;
+}
+
 .rsc-name {
-  max-width: 100%;
-  font-size: 13px;
-  line-height: 16px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 15px;
   font-weight: 700;
   color: #164387;
   white-space: nowrap;
@@ -97,11 +132,12 @@ function cardStyle(card: RegionStatCard) {
 }
 
 .rsc-grid {
-  display: grid;
-  grid-template-columns: auto auto;
+  display: flex;
   column-gap: 8px;
   width: 100%;
-  justify-content: center;
+  justify-content: space-between;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .rsc-grid > div {
@@ -109,17 +145,17 @@ function cardStyle(card: RegionStatCard) {
   align-items: baseline;
   gap: 4px;
   white-space: nowrap;
-  line-height: 16px;
+  line-height: 15px;
 }
 
 .rsc-grid span {
-  font-size: 11px;
+  font-size: inherit;
   font-weight: 700;
   color: #164387;
 }
 
 .rsc-grid b {
-  font-size: 14px;
+  font-size: inherit;
   color: #2371f7;
 }
 
@@ -127,7 +163,7 @@ function cardStyle(card: RegionStatCard) {
 .rsc-grid b i {
   margin-left: 2px;
   font-style: normal;
-  font-size: 11px;
+  font-size: inherit;
   color: #164387;
 }
 </style>

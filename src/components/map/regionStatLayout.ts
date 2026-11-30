@@ -14,6 +14,7 @@ export interface RegionStatCard {
   key: string;
   name: string;
   level: 'district' | 'community';
+  farmerCount: number | null;
   pondCount: number | null;
   area: number | null;
   x: number;

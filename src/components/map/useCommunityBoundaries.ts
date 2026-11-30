@@ -2,7 +2,7 @@ import { watch, type Ref } from 'vue';
 import { COMMUNITY_LAYER } from '@/modules/map-layers/catalog';
 import { useThemeStore } from '@/stores/theme';
 import { findDivisionAt, type AdministrativeDivision } from './administrativeDivisions';
-import { createAdministrativeLines, fetchAdministrativeFeatures } from './administrativeWfs';
+import { createAdministrativeLines, fetchCommunityFeatures } from './administrativeWfs';
 import { getMapContentViewport } from './mapContentViewport';
 import { findVisibleTownship } from './visibleTownship';
 
@@ -21,7 +21,7 @@ export function useCommunityBoundaries(
     const sdk = window.Cesium;
     const { service } = layer;
     let source: Awaited<ReturnType<typeof createAdministrativeLines>> | undefined;
-    let inFlight: AbortController | undefined;
+    let requestId = 0;
     let timer: number | undefined;
     let query = '';
     let detailed = false;
@@ -29,8 +29,7 @@ export function useCommunityBoundaries(
 
     function clear() {
       window.clearTimeout(timer);
-      inFlight?.abort();
-      inFlight = undefined;
+      requestId++;
       if (source && !map.isDestroyed()) {
         map.dataSources.remove(source, true);
         map.scene.requestRender();
@@ -39,21 +38,17 @@ export function useCommunityBoundaries(
     }
 
     async function load(code: string, color: string) {
-      const controller = new AbortController();
-      inFlight = controller;
-      const timeout = window.setTimeout(() => controller.abort(), 15000);
+      const request = ++requestId;
       try {
-        // 同一镇街只请求一次，平移至另一镇街后才重新加载它所属的社区村。
-        const data = await fetchAdministrativeFeatures(layer, controller.signal, `upcode = '${code}'`);
-        const features = data.features.filter(feature => String(feature.properties?.upcode) === code);
-        if (!features.length || inFlight !== controller || map.isDestroyed()) return;
-        const next = await createAdministrativeLines(sdk, { ...data, features }, service.srsName, color, 2);
-        if (inFlight !== controller || map.isDestroyed()) return;
+        const data = await fetchCommunityFeatures(layer, code);
+        if (!data.features.length || request !== requestId || map.isDestroyed()) return;
+        const next = await createAdministrativeLines(sdk, data, service.srsName, color, 2);
+        if (request !== requestId || map.isDestroyed()) return;
         next.name = layer.name;
         next.show = false;
         await map.dataSources.add(next);
         if (map.isDestroyed()) return;
-        if (inFlight !== controller) {
+        if (request !== requestId) {
           map.dataSources.remove(next, true);
           return;
         }
@@ -61,13 +56,10 @@ export function useCommunityBoundaries(
         next.show = true;
         map.scene.requestRender();
       } catch (error) {
-        if (inFlight === controller && !map.isDestroyed()) {
+        if (request === requestId && !map.isDestroyed()) {
           query = '';
           console.warn('[map] 视域内社区区划加载失败', error);
         }
-      } finally {
-        window.clearTimeout(timeout);
-        if (inFlight === controller) inFlight = undefined;
       }
     }
 
@@ -85,7 +77,8 @@ export function useCommunityBoundaries(
           : findVisibleTownship(divisions.value, view.corners, view.center);
         if (town) activeCode = town.code.slice(0, 9);
       }
-      const color = theme.mode === 'dark' ? '#6eddf7' : '#1689bc';
+      // 社区使用绿色，与蓝青色镇街边界保持层级区分。
+      const color = theme.mode === 'dark' ? '#69dca5' : '#35a56f';
       const code = activeCode;
       const next = code ? `${code}|${color}` : '';
       if (query === next) return;

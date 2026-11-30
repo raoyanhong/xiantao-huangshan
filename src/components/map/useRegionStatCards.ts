@@ -1,14 +1,17 @@
 import { onBeforeUnmount, ref, shallowRef, watch, type Ref } from 'vue';
-import { ENTER_COMMUNITY_HEIGHT, EXIT_COMMUNITY_HEIGHT, type AdministrativeDivision } from './administrativeDivisions';
+import {
+  ENTER_COMMUNITY_HEIGHT, EXIT_COMMUNITY_HEIGHT, parseAdministrativeDivisions, type AdministrativeDivision,
+} from './administrativeDivisions';
+import { COMMUNITY_LAYER } from '@/modules/map-layers/catalog';
+import { fetchCommunityFeatures } from './administrativeWfs';
 import {
   HS_API_ENABLED,
   getBaolianDrillDown,
-  getMemberApplyMapPoints,
   type BaolianAreaStats,
 } from '@/api/hs-api';
 import {
-  buildTownCentroids, buildVillageCentroids, nearestVillage, resolveDistrictAt, toMerged, villageKey,
-  type ApiFarmerPoint, type MergedStat, type PointAnchor,
+  buildTownCentroids, buildVillageCentroids, nearestVillage, resolveDistrictAt, statTownName, toMerged, villageKey,
+  type MergedStat, type PointAnchor,
 } from './regionStatData';
 import { placeRegionStatCards, showDistrictCardsAtHeight, type RegionStatCard, type RegionStatLevel } from './regionStatLayout';
 
@@ -17,6 +20,9 @@ export type { RegionStatLevel } from './regionStatLayout';
 /** 缩放层级阈值（相机高度）：带滞后带，避免临界闪烁 */
 const ENTER_POINT_HEIGHT = 9000;
 const EXIT_POINT_HEIGHT = 14000;
+/** 原种场按乡镇汇总，但它的实际边界在沙湖镇下辖区划图层。 */
+const SHA_HU_TOWN_CODE = '429004108';
+const ORIGINAL_FARM_NAME = '仙桃市国营沙湖原种场';
 
 /** 根据相机视野切换乡镇统计、村组统计和养殖户点位。 */
 export function useRegionStatCards(
@@ -30,12 +36,11 @@ export function useRegionStatCards(
   const activeVillage = ref<string | null>(null);
   const districtStats = shallowRef<MergedStat[]>([]);
   const communityStats = shallowRef<Record<string, MergedStat[]>>({});
+  const originalFarmDivision = shallowRef<AdministrativeDivision>();
   const townCentroids = shallowRef<Map<string, PointAnchor>>(new Map());
   const villageCentroids = shallowRef<Map<string, PointAnchor>>(new Map());
   const loading = ref(false);
 
-  /** 接口点位缓存：锚点推导与 villages 匹配共用，避免重复请求 */
-  let farmerPoints: ApiFarmerPoint[] = [];
   const pendingDistricts = new Set<string>();
   let loaded = false;
   let showDistrictCards = false;
@@ -75,13 +80,14 @@ export function useRegionStatCards(
     for (const stat of showCommunity ? communityRows : districtStats.value) {
       const center = showCommunity
         ? villageCentroids.value.get(villageKey(stat))
-        : townCentroids.value.get(stat.name);
+        : townCentroids.value.get(stat.town);
       const point = center && project(center.lon, center.lat);
       if (!point) continue;
       projected.push({
         key: stat.key,
         name: stat.name,
         level: showCommunity ? 'community' : 'district',
+        farmerCount: stat.farmerCount,
         pondCount: stat.pondCount,
         area: stat.area,
         ...point,
@@ -98,30 +104,28 @@ export function useRegionStatCards(
     raf = requestAnimationFrame(build);
   }
 
-  function buildAnchors(townNames: string[]) {
-    const towns = buildTownCentroids(townNames, farmerPoints, divisions.value);
-    townCentroids.value = towns;
-    // WFS 后到时，用最新乡镇质心重算已下钻村组的锚点。
-    villageCentroids.value = new Map(Object.values(communityStats.value).flatMap(rows => [
-      ...buildVillageCentroids(rows, farmerPoints, towns),
-    ]));
-    schedule();
-  }
-
   async function ensureCommunity(town: string) {
-    if (!town || communityStats.value[town] || pendingDistricts.has(town)) return;
+    if (!COMMUNITY_LAYER || communityStats.value[town] || pendingDistricts.has(town)) return;
+    const division = divisions.value.find(item => item.name === town || statTownName(item) === town);
+    if (!division) return;
     pendingDistricts.add(town);
     loading.value = true;
     try {
-      const rows = await getBaolianDrillDown({ town, includeUnassigned: false })
-        .catch(() => [] as BaolianAreaStats[]);
+      // 用统计镇名请求指标，按区划编码取该镇下辖的村组边界。
+      const [rows, data] = await Promise.all([
+        getBaolianDrillDown({ town, includeUnassigned: false }),
+        fetchCommunityFeatures(COMMUNITY_LAYER, division.code.slice(0, 9)),
+      ]);
+      if (disposed) return;
       const stats = rows.map(toMerged);
-      communityStats.value = { ...communityStats.value, [town]: stats };
-      const anchors = buildVillageCentroids(stats, farmerPoints, townCentroids.value);
+      const anchors = buildVillageCentroids(stats, parseAdministrativeDivisions(data));
+      communityStats.value = { ...communityStats.value, [town]: stats.filter(stat => anchors.has(villageKey(stat))) };
       villageCentroids.value = new Map([...villageCentroids.value, ...anchors]);
+    } catch (error) {
+      if (!disposed) console.warn('[map] 村组统计或区划加载失败', error);
     } finally {
       pendingDistricts.delete(town);
-      loading.value = false;
+      loading.value = pendingDistricts.size > 0;
       schedule();
     }
   }
@@ -141,7 +145,7 @@ export function useRegionStatCards(
     showDistrictCards = showDistrictCardsAtHeight(height, showDistrictCards);
     const district = resolveDistrictAt(lon, lat, divisions.value, townCentroids.value);
     // 后端只对部分镇录入了村级区划编码：无下钻数据的镇不切层级
-    const drillable = !!district && districtStats.value.some(stat => stat.key === district);
+    const drillable = !!district && districtStats.value.some(stat => stat.town === district);
 
     let nextLevel = level.value;
     let nextDistrict = activeDistrict.value;
@@ -155,6 +159,7 @@ export function useRegionStatCards(
       else if (district !== activeDistrict.value) {
         nextDistrict = district;
         nextVillage = nearestVillage(communityStats.value[district] || [], villageCentroids.value, lon, lat);
+        if (!nextVillage) nextLevel = 'community';
       }
     } else if (height < ENTER_POINT_HEIGHT) {
       const village = district && nearestVillage(communityStats.value[district] || [], villageCentroids.value, lon, lat);
@@ -228,22 +233,22 @@ export function useRegionStatCards(
     if (!HS_API_ENABLED) return;
     loading.value = true;
     try {
-      const [rows, points] = await Promise.all([
-        // 乡镇级卡片取 drill-down 第一层，与 TOP5 同源；村级下钻仍走同一接口
-        getBaolianDrillDown({ includeUnassigned: false }).catch(() => [] as BaolianAreaStats[]),
-        getMemberApplyMapPoints().catch(() => [] as Awaited<ReturnType<typeof getMemberApplyMapPoints>>),
-      ]);
-      farmerPoints = points
-        .map(point => ({
-          lon: Number(point.longitude),
-          lat: Number(point.latitude),
-          address: point.address || '',
-        }))
-        .filter(point => Number.isFinite(point.lon) && Number.isFinite(point.lat));
+      // 乡镇卡片指标取 drill-down 第一层，位置由区划中心提供。
+      const rows = await getBaolianDrillDown({ includeUnassigned: false }).catch(() => [] as BaolianAreaStats[]);
+      if (disposed) return;
       districtStats.value = rows.map(toMerged);
-      buildAnchors(rows.map(row => row.town));
+      if (COMMUNITY_LAYER && rows.some(row => row.town === '沙湖原种场')) {
+        try {
+          const data = await fetchCommunityFeatures(COMMUNITY_LAYER, SHA_HU_TOWN_CODE);
+          if (!disposed) {
+            originalFarmDivision.value = parseAdministrativeDivisions(data).find(item => item.name === ORIGINAL_FARM_NAME);
+          }
+        } catch (error) {
+          if (!disposed) console.warn('[map] 沙湖原种场区划加载失败', error);
+        }
+      }
     } finally {
-      loading.value = false;
+      loading.value = pendingDistricts.size > 0;
       schedule();
     }
   }
@@ -265,10 +270,11 @@ export function useRegionStatCards(
     }
   }, { immediate: true });
 
-  // WFS 面到达晚于接口时，补上无点位乡镇的质心锚点
-  watch(divisions, () => {
-    if (districtStats.value.length) buildAnchors(districtStats.value.map(stat => stat.town));
-  }, { deep: false });
+  // 统计与 WFS 分别到达，两者齐备后才显示有区划的乡镇卡片。
+  watch([divisions, districtStats, originalFarmDivision], () => {
+    const areas = originalFarmDivision.value ? [...divisions.value, originalFarmDivision.value] : divisions.value;
+    townCentroids.value = buildTownCentroids(districtStats.value.map(stat => stat.town), areas);
+  });
 
   // WFS 区划 / 统计异步到达后重判层级，否则首屏缩放不会下钻
   watch([divisions, districtStats, communityStats, townCentroids, villageCentroids], () => {

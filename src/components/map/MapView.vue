@@ -265,7 +265,7 @@ function openFarmer(farmer: FarmerRecord, fly = false) {
   try {
     farmerSelection.select(target);
     void business.loadFarmerProfile(target);
-    void business.loadFarmerPonds(target);
+    void showFarmerPonds(target);
   } catch (error) {
     console.error('[farmer] 选中态绘制失败', error);
   }
@@ -284,7 +284,7 @@ async function showFarmerPonds(farmer: FarmerRecord) {
   const request = ++pondRequest;
   await business.loadFarmerPonds(farmer);
   // 切换或关闭户档后，迟到的塘口响应不能重新打开图层。
-  if (request !== pondRequest) return;
+  if (request !== pondRequest || !farmerSelection.isCurrent(farmer)) return;
   const count = farmerSelection.showPonds();
   if (!count && farmer.pondsState === 'error') {
     toast('塘口加载失败，请点击塘口数量重试');

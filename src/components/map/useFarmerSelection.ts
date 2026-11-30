@@ -1,7 +1,7 @@
 import { onBeforeUnmount, watch, type Ref } from 'vue';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
 import { flyToPoint } from './cameraView';
-import { PIN_FARMER_SQUARE, PIN_SIZE_SMALL } from './designMarkers';
+import { LABELS, PIN_FARMER_SQUARE, PIN_SIZE_SMALL } from './designMarkers';
 import { pondRingCentroid } from './pondGeometry';
 
 type MapCoordinate = { lon: number; lat: number };
@@ -33,14 +33,17 @@ export function useFarmerSelection(viewer: Ref<MapViewer | undefined>) {
     const entities = source.entities;
     const owner = hasPosition(farmer) ? farmer : null;
     if (owner) {
+      // 复用通用点的坐标与完整图标样式（包括不合格户标色），确保两个图层完全重合。
+      const original = map.entities.values.find(entity => entity.id === `farmer-hs:${owner.memberId}`);
       entities.add({
         id: `current-farmer:${owner.id}`,
-        position: sdk.Cartesian3.fromDegrees(owner.lon, owner.lat, 4),
-        billboard: {
+        position: original?.position ?? sdk.Cartesian3.fromDegrees(owner.lon, owner.lat, 2),
+        billboard: original?.billboard ?? {
           image: PIN_FARMER_SQUARE,
-          ...PIN_SIZE_SMALL,
-          verticalOrigin: sdk.VerticalOrigin.BOTTOM,
-          disableDepthTestDistance: Number.POSITIVE_INFINITY,
+          width: PIN_SIZE_SMALL.width * LABELS.farmer.scale,
+          height: PIN_SIZE_SMALL.height * LABELS.farmer.scale,
+          heightReference: sdk.HeightReference.NONE,
+          disableDepthTestDistance: 0,
         },
       });
     }
