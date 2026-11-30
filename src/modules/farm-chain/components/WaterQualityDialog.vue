@@ -1,24 +1,15 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    class="xt-dialog wqd-dialog"
-    width="1120px"
-    append-to="#stage"
-    align-center
-    :lock-scroll="false"
+  <GlassDialog
+    :open="open"
+    title="在线监测设备明细"
+    width="852px"
+    height="598px"
+    dialog-class="wq-device-dialog"
     :z-index="80"
-    :show-close="false"
-    modal-class="xt-mask"
-    aria-label="在线监测设备明细"
+    @close="emit('close')"
   >
-    <template #header>
-      <div class="wqd-head">
-        <span class="wqd-dia" />
-        <div class="wqd-txt">
-          <h2 id="wqd-title">在线监测设备明细<em>物联水质 · 最新上报值</em></h2>
-        </div>
-        <button class="wqd-close" type="button" aria-label="关闭" @click="visible = false">✕</button>
-      </div>
+    <template #header-extra>
+      <span class="wqd-sub">物联水质 · 最新上报值</span>
     </template>
 
     <DataTable
@@ -30,15 +21,21 @@
       :height="'100%'"
       unit="台"
       fill
-    />
-  </el-dialog>
+    >
+      <template #cell-status="{ row }">
+        <i class="wqd-status" :class="statusTone(deviceOf(row))">
+          {{ statusText(deviceOf(row)) }}
+        </i>
+      </template>
+    </DataTable>
+  </GlassDialog>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { ref, watch } from 'vue'
+import GlassDialog from '@/components/common/GlassDialog.vue'
 import DataTable from '@/components/data-widgets/DataTable.vue'
 import type { DataTableColumn } from '@/components/data-widgets/data-table'
-import { useEscapeClose } from '@/composables/useEscapeClose'
 import type { WaterQualityData, WaterQualityDevice } from '../types'
 
 const props = defineProps<{
@@ -49,16 +46,6 @@ const props = defineProps<{
 const emit = defineEmits<{
   close: []
 }>()
-
-/** el-dialog 双向绑定：关闭时交给父级收口 */
-const visible = computed({
-  get: () => props.open,
-  set: value => {
-    if (!value) emit('close')
-  },
-})
-
-useEscapeClose(visible, () => emit('close'))
 
 function metric(value: number | null, digits: number) {
   return value == null ? '—' : value.toFixed(digits)
@@ -71,6 +58,11 @@ const page = ref(1)
 watch(() => props.open, open => {
   if (open) page.value = 1
 })
+
+/** el-table 插槽把 row 推断为 DefaultRow，这里收口回设备类型 */
+function deviceOf(row: unknown) {
+  return row as WaterQualityDevice
+}
 
 function statusText(device: WaterQualityDevice) {
   if (!device.hasData) return '无数据'
@@ -101,76 +93,41 @@ const columns: DataTableColumn[] = [
 </script>
 
 <style>
-.wqd-dialog {
-  width: 1120px;
-  max-height: 820px;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 14px;
-  border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow: 0 24px 60px #041a3359;
-  overflow: hidden;
-}
-.wqd-head {
-  flex: none;
-  min-height: 60px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 18px;
-  background: var(--heading, linear-gradient(110deg, #ffffff, #e3f2fc));
-  border-bottom: 1px solid var(--divider, var(--line));
-}
-.wqd-dia {
-  width: 15px;
-  height: 15px;
-  flex: none;
-  transform: rotate(45deg);
-  border: 2px solid #fff;
-  background: linear-gradient(135deg, #1685cf, #44b3ef);
-  box-shadow: 0 0 0 1px var(--line);
-}
-.wqd-txt {
-  flex: 1;
-  min-width: 0;
-}
-.wqd-txt h2 {
-  margin: 0;
-  font-size: 24px;
-  line-height: 32px;
-  font-weight: 700;
-  color: var(--brand);
+/* 弹框外壳沿用 GlassDialog（与销售明细一致），仅保留表头副标题与表格贴边 */
+.wq-device-dialog .wqd-sub {
+  margin-left: auto;
+  margin-right: 12px;
+  font-size: 16px;
+  line-height: 22px;
+  color: #4b83b4;
   white-space: nowrap;
 }
-.wqd-txt h2 em {
-  margin-left: 8px;
+#stage .wq-device-dialog .xgd-close {
+  margin-left: 0;
+}
+.wq-device-dialog .xt-table-box {
+  margin: 0;
+}
+/* 数据状态：沿用销售明细的口袋标签样式 */
+.wq-device-dialog .wqd-status {
+  display: inline-block;
+  padding: 2px 10px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  font-size: 16px;
   font-style: normal;
-  font-size: 15px;
-  font-weight: 400;
-  color: var(--sub);
+  line-height: 18px;
+  white-space: nowrap;
 }
-.wqd-close {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: var(--tab);
-  color: var(--brand);
-  font-size: 17px;
-  line-height: 1;
-  cursor: pointer;
+.wq-device-dialog .wqd-status.good {
+  color: #1fc45a;
+  background: #11ca1433;
 }
-.wqd-close:hover {
-  background: var(--selected);
-  border-color: var(--brand);
-  color: #fff;
+.wq-device-dialog .wqd-status.mid {
+  color: #ff7b00;
 }
-/* 表格与分页已抽到 DataTable，弹窗内仅保留外层 flex 占位 */
-.wqd-dialog > .xt-table-box {
-  flex: 1;
-  min-height: 0;
+.wq-device-dialog .wqd-status.none {
+  color: #8aa4bb;
 }
 </style>

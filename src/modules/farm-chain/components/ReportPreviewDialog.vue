@@ -1,37 +1,27 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    class="xt-dialog xt-detail-dialog report-dialog"
+  <GlassDialog
+    :open="open"
+    :title="dialogTitle"
     width="1180px"
-    append-to="#stage"
-    align-center
-    :lock-scroll="false"
+    height="calc(100% - 52px)"
+    dialog-class="report-dialog"
     :z-index="95"
-    :show-close="false"
     destroy-on-close
-    modal-class="xt-mask"
-    :aria-label="title || '报告预览'"
+    @close="emit('close')"
   >
-    <template #header>
-      <div class="dt-head">
-        <span class="dt-dia" />
-        <div class="dt-txt">
-          <h2>{{ title || '报告预览' }}<em v-if="code">编号 {{ code }}</em></h2>
-        </div>
-        <a class="rp-open" :href="url" target="_blank" rel="noopener noreferrer">
-          在新窗口打开 ↗
-        </a>
-        <button class="dt-close" type="button" aria-label="关闭" @click="visible = false">✕</button>
-      </div>
+    <template #header-extra>
+      <a class="rp-open" :href="url" target="_blank" rel="noopener noreferrer">
+        在新窗口打开 ↗
+      </a>
     </template>
 
     <div class="rp-body">
       <iframe
-        v-if="visible && url"
+        v-if="open && url"
         :key="url"
         class="rp-frame"
         :src="url"
-        :title="title || '报告预览'"
+        :title="dialogTitle"
         @load="onLoad"
       ></iframe>
 
@@ -47,12 +37,12 @@
         </a>
       </div>
     </div>
-  </el-dialog>
+  </GlassDialog>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import { useEscapeClose } from '@/composables/useEscapeClose';
+import GlassDialog from '@/components/common/GlassDialog.vue';
 
 const props = defineProps<{
   open: boolean;
@@ -63,14 +53,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>();
 
-const visible = computed({
-  get: () => props.open,
-  set: value => {
-    if (!value) emit('close');
-  },
+/** 与销售明细弹框共用 GlassDialog 外壳：菱形标题 + 统一关闭按钮 */
+const dialogTitle = computed(() => {
+  const title = props.title || '报告预览';
+  return props.code ? `${title} 编号 ${props.code}` : title;
 });
-
-useEscapeClose(visible, () => emit('close'));
 
 const loaded = ref(false);
 const timedOut = ref(false);
@@ -105,38 +92,36 @@ watch([() => props.open, () => props.url], reset, { immediate: true });
 onBeforeUnmount(clearTimer);
 </script>
 
-<style>
-/* 报告预览：按报告页常规宽度展示，舞台缩放后仍不溢出 */
-.el-dialog.report-dialog {
-  width: 1180px;
-  max-width: calc(100% - 56px);
-  height: calc(100% - 52px);
-  max-height: 980px;
-}
+<style scoped>
+/* 外壳沿用 GlassDialog（与销售明细一致），仅保留报告页自身的白底边框与加载态 */
 .report-dialog .rp-open {
-  flex: none;
-  margin-right: 10px;
-  padding: 5px 12px;
-  border: 1px solid var(--line);
-  border-radius: 6px;
-  background: var(--edge);
-  font-size: 12.5px;
-  line-height: 18px;
-  color: var(--brand-2);
+  margin-left: auto;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #eaf6ff;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #cbe5f8 100%);
+  font-size: 16px;
+  line-height: 30px;
+  color: #164387;
   text-decoration: none;
   white-space: nowrap;
 }
 .report-dialog .rp-open:hover {
-  border-color: var(--teal);
-  color: var(--teal);
+  color: #2371f7;
 }
+:global(#stage .report-dialog .xgd-close) {
+  margin-left: 12px;
+}
+
 .report-dialog .rp-body {
   position: relative;
   flex: 1;
   min-height: 0;
-  margin: 10px 18px 14px;
-  border: 1px solid var(--line);
-  background: #fff;
+  margin: 10px 0 4px;
+  border: 1px solid #8dceff;
+  border-radius: 4px;
+  background: #ffffff;
   overflow: hidden;
 }
 .report-dialog .rp-frame {
@@ -144,7 +129,7 @@ onBeforeUnmount(clearTimer);
   width: 100%;
   height: 100%;
   border: 0;
-  background: #fff;
+  background: #ffffff;
 }
 .report-dialog .rp-state {
   position: absolute;
@@ -153,38 +138,43 @@ onBeforeUnmount(clearTimer);
   align-items: center;
   justify-content: center;
   gap: 10px;
-  background: var(--panel);
-  font-size: 13.5px;
-  color: var(--sub);
+  background: #ffffffd9;
+  font-size: 16px;
+  color: #164387;
 }
 .report-dialog .rp-state.is-blocked {
   flex-direction: column;
   gap: 14px;
   padding: 24px;
-  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  background: #ffffffeb;
   text-align: center;
 }
 .report-dialog .rp-state.is-blocked p {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 20px;
-  color: var(--ink);
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
 }
 .report-dialog .rp-btn {
-  padding: 7px 18px;
-  border-radius: 7px;
-  background: var(--selected);
-  font-size: 13.5px;
-  line-height: 20px;
-  color: #fff;
+  height: 32px;
+  padding: 0 16px;
+  border: 1px solid #eaf6ff;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #ffffff 0%, #cbe5f8 100%);
+  font-size: 16px;
+  line-height: 30px;
+  color: #164387;
   text-decoration: none;
+}
+.report-dialog .rp-btn:hover {
+  color: #2371f7;
 }
 .report-dialog .rp-spinner {
   flex: none;
   width: 16px;
   height: 16px;
-  border: 2px solid var(--line);
-  border-top-color: var(--teal);
+  border: 2px solid #eaf6ff;
+  border-top-color: #2371f7;
   border-radius: 50%;
   animation: rp-spin 0.8s linear infinite;
 }

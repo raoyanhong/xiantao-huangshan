@@ -208,19 +208,19 @@ function onLegendToggle(key: string, label: string) {
   border: 1px solid #8fc7e8;
   border-radius: 3px;
   background: #ffffffcc;
-  padding: 1px 12px;
+  padding: 1px 10px;
+  font-family: inherit;
   font-size: 16px;
   line-height: 24px;
   color: #164387;
+  cursor: pointer;
 }
 button.farm-header-badge {
   font-family: inherit;
   cursor: pointer;
 }
 button.farm-header-badge:hover {
-  border-color: #2371f7;
-  background: #ffffff;
-  color: #2371f7;
+  background: #d8eeff;
 }
 /* 地图图例：竖排；贴左面板右缘，抬高到底部导航栏之上 */
 .farm-map-legend {

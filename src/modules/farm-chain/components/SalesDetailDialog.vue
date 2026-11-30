@@ -29,6 +29,7 @@
       :total="total"
       :page-size="PAGE_SIZE"
       :loading="loading"
+      :stripe="false"
       row-key="id"
       @update:page="go"
     >
@@ -204,12 +205,9 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 }
 
 .sd-periods button {
-  min-width: 52px;
-  height: 32px;
-  padding: 0 8px;
-  border: 1px solid rgba(143, 199, 232, 0.9);
-  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
-  font-family: inherit;
+  padding: 0 10px;
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
   font-size: 16px;
   font-weight: 700;
   color: #164387;
@@ -221,10 +219,9 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 }
 
 .sd-periods button.on {
-  border-color: #2471f7;
-  background: linear-gradient(180deg, #4a9af5 0%, #2471f7 100%);
   color: #fff;
   box-shadow: inset 0 -3px 0 #ffcf3f;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
 }
 
 .sd-periods button:focus-visible {
@@ -233,7 +230,6 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 }
 
 .sd-code {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
   letter-spacing: 0.5px;
   color: #164387;
@@ -241,11 +237,10 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 
 .sd-status {
   display: inline-block;
-  padding: 0 6px;
+  padding: 2px 10px;
   border: 1px solid currentColor;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.35);
-  font-family: inherit;
   font-size: 16px;
   font-style: normal;
   line-height: 18px;
@@ -254,6 +249,7 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 
 .sd-status.done {
   color: #1fc45a;
+  background: #11CA1433;
 }
 
 .sd-status.sent {
@@ -281,7 +277,6 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 
 .sd-qty {
   grid-column: 5;
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: #2471f7;
@@ -290,7 +285,6 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 .sd-qty i,
 .sd-amount i {
   margin-left: 4px;
-  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
   font-size: 16px;
   font-style: normal;
   font-weight: 700;
@@ -299,7 +293,6 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 
 .sd-amount {
   grid-column: 6;
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
   font-weight: 700;
   color: #ff7b00;

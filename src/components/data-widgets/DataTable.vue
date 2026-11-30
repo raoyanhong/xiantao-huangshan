@@ -114,7 +114,7 @@ const props = withDefaults(
     total: undefined,
     manual: false,
     unit: '条',
-    stripe: true,
+    stripe: false,
     fit: true,
     height: undefined,
     maxHeight: undefined,
@@ -202,54 +202,72 @@ const headerCellStyle = {}
   height: 100%;
 }
 
-/* ---- el-table 皮肤：完全对齐现有手写表格（表头 / 斑马纹 / 虚线 / 字体 / 滚动条） ---- */
+/* ---- el-table 皮肤：与销售明细 / 种苗企业表统一（蓝框 + 无底色表头 + 渐变数据区） ---- */
 .xt-table {
-  --el-table-border-color: var(--line);
-  --el-table-border: 1px solid var(--line);
-  --el-table-text-color: var(--ink);
-  --el-table-header-text-color: var(--sub);
-  --el-table-row-hover-bg-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  --el-table-border-color: transparent;
+  --el-table-border: 1px solid #8dceff;
+  --el-table-text-color: #164387;
+  --el-table-header-text-color: #164387;
+  --el-table-row-hover-bg-color: #eaf6ff;
   --el-table-current-row-bg-color: transparent;
-  --el-table-bg-color: var(--edge);
+  --el-table-bg-color: transparent;
   --el-table-tr-bg-color: transparent;
-  --el-table-header-bg-color: var(--edge);
-  --el-fill-color-lighter: color-mix(in srgb, var(--accent) 5%, transparent);
+  --el-table-header-bg-color: transparent;
+  --el-fill-color-lighter: transparent;
   font-size: 16px;
-  background: var(--edge);
-  border: 1px solid var(--line);
+  background: transparent;
+  border: 1px solid #8dceff;
+  border-radius: 4px;
+  overflow: hidden;
 }
 .xt-table :deep(.el-table__inner-wrapper::before) {
   display: none;
 }
 .xt-table :deep(.el-table__header-wrapper th.el-table__cell) {
-  height: 38px;
+  height: auto;
   padding: 0;
   font-size: 16px;
-  font-weight: 400;
-  color: var(--sub);
-  background: var(--edge);
-  border-bottom: 1px solid var(--line);
+  font-weight: 700;
+  color: #164387;
+  background: transparent;
+  border-bottom: 1px solid #8fc7e888;
 }
 .xt-table :deep(.el-table__header-wrapper th .cell) {
-  padding: 0 4px;
-  line-height: 20px;
+  padding: 12px 10px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #164387;
+  white-space: nowrap;
+}
+.xt-table :deep(.el-table__body-wrapper) {
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
 }
 .xt-table :deep(.el-table__body tr) {
-  color: var(--ink);
+  color: #164387;
 }
 .xt-table :deep(.el-table__body-wrapper td.el-table__cell) {
-  height: 38px;
+  height: auto;
   padding: 0;
-  border-bottom: 1px dashed color-mix(in srgb, var(--line) 45%, transparent);
+  border-bottom: 1px solid #eaf6ff;
+  background: transparent;
 }
 .xt-table :deep(.el-table__body-wrapper .cell) {
-  padding: 0 4px;
+  padding: 8px 10px;
   line-height: 22px;
+  color: #164387;
   white-space: nowrap;
+}
+/* 去掉斑马纹，悬停与企业表一致 */
+.xt-table :deep(.el-table__body tr.el-table__row--striped td.el-table__cell) {
+  background: transparent;
 }
 .xt-table :deep(.el-table__body tr.hover-row > td.el-table__cell),
 .xt-table :deep(.el-table__body tr.hover-row.el-table__row--striped > td.el-table__cell) {
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  background: #eaf6ff;
+}
+.xt-table :deep(.el-table__empty-block) {
+  background: transparent;
 }
 /* 滚动条：与原型 6px 细滚动条一致 */
 .xt-table :deep(.el-scrollbar__bar.is-vertical) {
@@ -269,27 +287,21 @@ const headerCellStyle = {}
 
 /* ---- 单元格预设样式 ---- */
 .xt-table :deep(.dt-cell--no .cell) {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
-  color: var(--sub);
+  color: #164387;
 }
 .xt-table :deep(.dt-cell--code .cell) {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
   letter-spacing: 0.5px;
-  color: var(--brand);
+  color: #164387;
 }
 .xt-table :deep(.dt-cell--num .cell) {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 16px;
-  color: var(--accent);
+  color: #2471f7;
 }
 .xt-table :deep(.dt-cell--time .cell) {
   font-size: 16px;
-  color: var(--sub);
-}
-.xt-table :deep(.dt-cell--status .cell) {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+  color: #164387;
 }
 .xt-table :deep(.dt-rate) {
   font-size: 16px;
@@ -300,16 +312,17 @@ const headerCellStyle = {}
 .xt-table :deep(.dt-rate.bad) { color: var(--red); }
 .xt-table :deep(.dt-rate.none) { color: var(--gray); }
 
-/* ---- 底部分页：沿用现有按钮风格 ---- */
+/* ---- 底部分页：与销售明细弹框保持一致 ---- */
 .xt-table-foot {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin: 10px 0 0;
-  font-size: 12.5px;
-  color: var(--sub);
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: #164387;
+  font-weight: 700;
 }
 .xt-table-pager {
   display: flex;
@@ -317,28 +330,67 @@ const headerCellStyle = {}
   gap: 4px;
 }
 .xt-table-pager button {
-  min-width: 28px;
+  min-width: 26px;
   height: 26px;
-  padding: 0 7px;
-  border: 1px solid var(--line);
+  padding: 0 6px;
+  border: 1px solid rgba(143, 199, 232, 0.9);
   border-radius: 4px;
-  background: var(--edge);
-  color: var(--sub);
-  font-size: 12.5px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #164387;
+  font-size: 16px;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
 .xt-table-pager button:hover:not(:disabled) {
-  border-color: var(--brand);
-  color: var(--brand);
+  border-color: #2471f7;
+  color: #2471f7;
 }
 .xt-table-pager button.on {
-  background: var(--selected);
-  border-color: var(--brand);
+  background: #2471f7;
+  border-color: #2471f7;
   color: #fff;
 }
 .xt-table-pager button:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* 深色主题 */
+body.dark .xt-table {
+  border-color: #1b5a93;
+  --el-table-text-color: #d8ecff;
+  --el-table-header-text-color: #d8ecff;
+  --el-table-header-bg-color: transparent;
+  --el-table-row-hover-bg-color: #0d3a6b;
+}
+body.dark .xt-table :deep(.el-table__header-wrapper th.el-table__cell) {
+  background: linear-gradient(90deg, #0d3a6b, #123f6e);
+  border-bottom-color: #2f7fc2;
+}
+body.dark .xt-table :deep(.el-table__header-wrapper th .cell),
+body.dark .xt-table :deep(.el-table__body tr),
+body.dark .xt-table :deep(.el-table__body-wrapper .cell),
+body.dark .xt-table-foot {
+  color: #d8ecff;
+}
+body.dark .xt-table :deep(.el-table__body-wrapper) {
+  background: linear-gradient(91.86deg, #0b2e57dd, #082646cc);
+}
+body.dark .xt-table :deep(.el-table__body-wrapper td.el-table__cell) {
+  border-bottom-color: rgba(72, 163, 214, 0.25);
+}
+body.dark .xt-table :deep(.el-table__body tr.hover-row > td.el-table__cell) {
+  background: #0d3a6b;
+}
+body.dark .xt-table-pager button {
+  border-color: rgba(49, 173, 225, 0.6);
+  background: #0d3a6b;
+  color: #d8ecff;
+}
+body.dark .xt-table-pager button.on {
+  border-color: #4fc3f7;
+  background: #1668b8;
+  color: #fff;
 }
 </style>
