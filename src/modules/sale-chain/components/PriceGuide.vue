@@ -19,7 +19,7 @@
         <div class="cp-guide-right">
           <span class="cp-guide-mom">
             {{ quote.changeLabel }}
-            <i class="cp-guide-arrow">{{ quote.tone === 'red' ? '↑' : '↓' }}</i>
+            <i class="cp-guide-arrow">{{ changeMarks[quote.tone] }}</i>
           </span>
           <em class="cp-guide-pct">{{ quote.change }}</em>
         </div>
@@ -30,9 +30,11 @@
 
 <script setup lang="ts">
 import { SALE_PURCHASE_ICON } from '../assets'
-import type { FigmaPriceGuide } from '../figmaData'
+import type { SalePriceGuide } from '../priceData'
 
-defineProps<{ guide: FigmaPriceGuide }>()
+defineProps<{ guide: SalePriceGuide }>()
+
+const changeMarks = { red: '↑', green: '↓', neutral: '—' }
 </script>
 
 <style scoped>
@@ -182,6 +184,10 @@ defineProps<{ guide: FigmaPriceGuide }>()
 .cp-guide-item.tone-red .cp-guide-arrow,
 .cp-guide-item.tone-red .cp-guide-pct {
   color: #ff4f52;
+}
+.cp-guide-item.tone-neutral .cp-guide-arrow,
+.cp-guide-item.tone-neutral .cp-guide-pct {
+  color: #4a6890;
 }
 body.dark .cp-guide-main,
 body.dark .cp-guide-item {

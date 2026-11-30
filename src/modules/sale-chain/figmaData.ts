@@ -1,21 +1,5 @@
 import type { KpiItem } from '@/api/types'
-import type { MarketAnalysis, MarketWarning, PriceGuide, PriceTrend, SalePhoto } from './types'
-
-export interface FigmaPriceQuote {
-  label: string
-  value: string
-  unit: string
-  changeLabel: string
-  change: string
-  /** 涨跌方向色：green(跌) / red(涨) */
-  tone: 'red' | 'green'
-  /** 价格主数值色（对齐 Figma 四格颜色） */
-  valueTone: 'blue' | 'orange' | 'purple'
-}
-
-export interface FigmaPriceGuide extends Omit<PriceGuide, 'quotes'> {
-  quotes: FigmaPriceQuote[]
-}
+import type { MarketAnalysis, SalePhoto } from './types'
 
 export interface FigmaPromoRow {
   label: string
@@ -27,9 +11,6 @@ export interface FigmaPromoRow {
 export interface SaleFigmaData {
   year: string
   kpis: KpiItem[]
-  priceGuide: FigmaPriceGuide
-  priceTrend: PriceTrend
-  warnings: MarketWarning[]
   marketAnalysis: {
     domestic: MarketAnalysis
     export: MarketAnalysis
@@ -52,26 +33,6 @@ export const SALE_FIGMA_DATA: SaleFigmaData = {
     { label: '终端渠道', value: '2000+', unit: '家门店' },
     { label: '上半年销量', value: '38,198', unit: '吨' },
     { label: '上半年交易额', value: '24.83', unit: '亿USD' },
-  ],
-  priceGuide: {
-    month: '11月26',
-    purchase: { label: '当日托底收购价', value: '30.3', unit: '元/斤' },
-    quotes: [
-      { label: '批发价格', value: '32.8', unit: '元/斤', changeLabel: '环比', change: '-1.50 %', tone: 'green', valueTone: 'blue' },
-      { label: '零售价格', value: '36.1', unit: '元/斤', changeLabel: '环比', change: '-0.28 %', tone: 'green', valueTone: 'orange' },
-      { label: '中等规模', value: '37.6', unit: '元/斤', changeLabel: '环比', change: '+0.53 %', tone: 'red', valueTone: 'purple' },
-      { label: '大规模', value: '34.6', unit: '元/斤', changeLabel: '环比', change: '-1.14 %', tone: 'green', valueTone: 'blue' },
-    ],
-  },
-  priceTrend: {
-    range: '近7天',
-    labels: ['11-20', '11-21', '11-22', '11-23', '11-24', '11-25', '11-26'],
-    values: [30.92, 30.76, 31.08, 30.89, 31.46, 31.23, 31.02],
-  },
-  warnings: [
-    { icon: 'red', title: '白沙洲报价偏离基准', time: '2026/11/26 15:50' },
-    { icon: 'yellow', title: '北京市批发价连续3天上涨，上浮 +18.8%', time: '2026/11/26 15:50' },
-    { icon: 'blue', title: '深圳市批发价2日内上涨，累计+2.7%', time: '2026/11/26 15:50' },
   ],
   marketAnalysis: {
     domestic: {

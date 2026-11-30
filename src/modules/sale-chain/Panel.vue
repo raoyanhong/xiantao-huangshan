@@ -84,7 +84,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
@@ -94,19 +94,29 @@ import TrendLine from '@/components/charts/TrendLine.vue'
 import '@/styles/topic-panel.css'
 import { resolveSaleImage, SALE_KPI_ICONS } from './assets'
 import { SALE_FIGMA_DATA } from './figmaData'
+import { createSalePrices, createSaleWarnings, getSaleDay } from './priceData'
 import { useSaleChain } from './useSaleChain'
 import PriceGuide from './components/PriceGuide.vue'
 import WarningList from './components/WarningList.vue'
 import MarketAnalysis from './components/MarketAnalysis.vue'
 
 const mounted = ref(false)
+const saleDay = ref(getSaleDay())
+const saleDayTimer = window.setInterval(() => {
+  saleDay.value = getSaleDay()
+}, 1000)
+onUnmounted(() => window.clearInterval(saleDayTimer))
 onMounted(() => {
   mounted.value = true
 })
 
 /** 保留真实接口加载口子：后续接入后端数据时可从 apiData 覆盖 SALE_FIGMA_DATA 对应字段 */
 const { data: _apiData } = useSaleChain()
-const viewData = computed(() => SALE_FIGMA_DATA)
+const viewData = computed(() => ({
+  ...SALE_FIGMA_DATA,
+  ...createSalePrices(saleDay.value),
+  warnings: createSaleWarnings(saleDay.value),
+}))
 
 const analysisTabs = ['国内', '出口'] as const
 const analysisTab = ref<(typeof analysisTabs)[number]>('国内')
