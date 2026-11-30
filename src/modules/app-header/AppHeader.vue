@@ -32,13 +32,12 @@
       >
         <el-icon><Sunny v-if="isDark" /><Moon v-else /></el-icon>
       </button>
-      <!-- TODO: 资源全景的目标页面尚未在设计稿中明确，当前沿用门户跳转 -->
       <button
         class="header-button resource-button"
         type="button"
         title="资源全景"
         aria-label="资源全景"
-        @click="emit('portal')"
+        @click="emit('resource-overview')"
       >
         <el-icon><Menu /></el-icon>
         <span>资源全景</span>
@@ -71,6 +70,8 @@ import logoUrl from '@/assets/image/home/header-logo.png';
 
 const emit = defineEmits<{
   'theme-change': [mode: 'light' | 'dark'];
+  /** 资源全景：打开图层管理面板 */
+  'resource-overview': [];
   portal: [];
 }>();
 

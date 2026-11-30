@@ -58,7 +58,7 @@ const yMax = computed(() => {
 
 const option = computed<EChartsOption>(() => ({
   animation: false,
-  grid: { left: 2, right: 14, top: 10, bottom: 2, containLabel: true },
+  grid: { left: 2, right: 0, top: 10, bottom: 2, containLabel: true },
   tooltip: {
     trigger: 'axis',
     formatter: (params: unknown) => {

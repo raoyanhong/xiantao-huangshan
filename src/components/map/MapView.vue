@@ -1,5 +1,19 @@
 <template>
   <div ref="mapRef" class="map-view">
+    <div v-show="farmerClustersVisible" class="farmer-cluster-layer" aria-hidden="true">
+      <span
+        v-for="badge in farmerClusterBadges"
+        :key="badge.key"
+        class="farmer-cluster-badge"
+        :style="{
+          left: `${badge.x}px`,
+          top: `${badge.y}px`,
+          width: `${badge.diameter}px`,
+          height: `${badge.diameter}px`,
+        }"
+      >{{ badge.count }}</span>
+    </div>
+    <RegionStatCards v-if="props.regionStats" :cards="regionStatCards" />
     <!-- 档案弹窗：仅塘口保留气泡；繁育主体 / 加工企业点位只联动右侧面板 -->
     <div
       v-if="activePopup?.kind === 'pond'"
@@ -29,6 +43,8 @@ import { useAdministrativeDivisions } from './useAdministrativeDivisions';
 import { useChainStore } from '@/stores/chain';
 import { useRegionStore } from '@/stores/region';
 import ArchivePopup from './ArchivePopup.vue';
+import RegionStatCards from './RegionStatCards.vue';
+import { useRegionStatCards } from './useRegionStatCards';
 import type { BreedingSubject } from '@/modules/seed-chain/types';
 import type { ProcessCompany } from '@/modules/process-chain/types';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
@@ -50,6 +66,8 @@ const { active: activeChain, hiddenLayers } = storeToRefs(chain);
 const props = defineProps<{
   /** 首页总览：只渲染行政区区划气泡，不加载任何业务图层 */
   bubblesOnly?: boolean;
+  /** 显示区划统计卡片：全市显示乡镇四指标，放大到镇显示村级四指标 */
+  regionStats?: boolean;
   disposalPoints?: DisposalRow[];
 }>();
 
@@ -91,6 +109,7 @@ const business = useBusinessLayers(
     enabled: computed(() => !props.bubblesOnly),
   },
 );
+const { farmerClusterBadges, farmerClustersVisible } = business;
 
 /** 各类点位的选中态分组：与图层开关联动 */
 const SELECTION_GROUPS: Record<PopupState['kind'], string[]> = {
@@ -100,7 +119,17 @@ const SELECTION_GROUPS: Record<PopupState['kind'], string[]> = {
 };
 
 /** 区划标签只显示乡镇名称，不再拼接问题数 */
-const { divisions, focus, error: divisionError } = useAdministrativeDivisions(viewer);
+const { divisions, focus, error: divisionError } = useAdministrativeDivisions(
+  viewer,
+  { labels: computed(() => !props.regionStats) },
+);
+
+/** 区划统计卡片：全市乡镇级 / 放大到镇村级，随相机层级自动切换 */
+const { cards: regionStatCards } = useRegionStatCards(
+  viewer,
+  divisions,
+  computed(() => !!props.regionStats),
+);
 
 /**
  * 市界白线与外围遮罩：优先用 WFS 乡镇面 union 生成，几何与乡镇轮廓天然重合；
@@ -341,6 +370,32 @@ defineExpose({
   width: 100%;
   height: 100%;
   overflow: hidden;
+}
+.farmer-cluster-layer {
+  position: absolute;
+  inset: 0;
+  /* 高于地图画布，低于左右面板(9)、顶部栏与筛选栏 */
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+.farmer-cluster-badge {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  border: 2px solid #2371f7;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 10px rgba(35, 113, 247, 0.5);
+  color: #2371f7;
+  font-family: Arial, 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 .map-view :deep(.cesium-viewer-bottom) {
   display: none !important;

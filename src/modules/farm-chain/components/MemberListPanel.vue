@@ -165,31 +165,28 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 .ml-search input {
   flex: 1 1 auto;
   min-width: 0;
-  height: 42px;
-  padding: 0 12px;
-  border: 0;
+  height: 40px;
+  padding: 0 15px;
+  border: 1px solid #EAF6FF;
   border-radius: 4px;
-  background: #ffffff;
+  background: linear-gradient(90.68deg, rgba(254, 254, 255, 0.88) -10.5%, rgba(220, 238, 255, 0.78) 107.48%);
   box-shadow: 0 2px 8px #2b7cc414;
   font: inherit;
-  font-size: 14px;
+  font-size: 16px;
   color: #164387;
   outline: none;
 }
-.ml-search input:focus-visible {
-  box-shadow: 0 0 0 2px #7fb4f8;
-}
+
 .ml-search button {
   display: grid;
   flex: none;
   place-items: center;
-  width: 46px;
-  height: 42px;
+  width: 44px;
+  height: 40px;
   padding: 0;
-  border: 0;
   border-radius: 4px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px #2b7cc414;
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
   cursor: pointer;
 }
 .ml-search button:hover {
@@ -203,7 +200,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   width: 20px;
   height: 20px;
   fill: none;
-  stroke: #2471f7;
+  stroke: #4B8FDA;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
@@ -213,7 +210,7 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  gap: 9px;
+  gap: 10px;
   min-height: 0;
   padding-right: 2px;
   overflow-y: auto;
@@ -231,14 +228,15 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   display: flex;
   flex: none;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
-  min-height: 70px;
-  padding: 10px 12px;
+  min-height: 64px;
+  padding: 10px 15px;
   border: 0;
-  border-radius: 8px;
-  background: #ffffff;
-  box-shadow: 0 2px 8px #2b7cc41c;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 2px 8px rgba(220, 238, 255, 0.78);
+  border: 1px solid #EAF6FF;
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -246,7 +244,8 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 }
 .ml-card:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 14px #2b7cc42e;
+  box-shadow: 0 6px 14px rgba(220, 238, 255, 0.78);
+
 }
 .ml-card:focus-visible {
   outline: 2px solid #2471f7;
@@ -272,8 +271,8 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 .ml-row b {
   overflow: hidden;
   font-size: 16px;
-  font-weight: 800;
-  line-height: 22px;
+  font-weight: 700;
+  line-height: 16px;
   color: #174387;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -281,12 +280,11 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 .ml-tel {
   display: inline-flex;
   flex: none;
-  align-items: center;
+  align-items: baseline;
   gap: 3px;
-  font-size: 13.5px;
-  font-weight: 700;
+  font-size: 14px;
   letter-spacing: 0.2px;
-  color: #2471f7;
+  color: #2371F7;
 }
 .ml-tel img {
   display: block;
@@ -296,18 +294,18 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
 }
 .ml-addr {
   overflow: hidden;
-  margin: 5px 0 0;
-  font-size: 13.5px;
-  line-height: 19px;
-  color: #3a6692;
+  margin:  0;
+  font-size: 16px;
+  color: #164387;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 /* 选中态：蓝色渐变卡 + 橙色定位标 + 白字 */
 .ml-card.on {
-  background: linear-gradient(100deg, #6aa9f8 0%, #317ae9 62%, #2868d8 100%);
-  box-shadow: 0 4px 12px #2b76e84d;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
+  border-color: #EAF6FF;
+  /* box-shadow: 0 4px 12px #2b76e84d; */
 }
 .ml-card.on .ml-row b,
 .ml-card.on .ml-tel,
@@ -331,13 +329,12 @@ onBeforeUnmount(() => window.clearTimeout(searchTimer));
   padding: 10px 16px 14px;
 }
 .ml-total {
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   color: #164387;
   white-space: nowrap;
 }
 .ml-total b {
-  font-size: 17px;
   color: #2471f7;
 }
 

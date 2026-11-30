@@ -1,18 +1,19 @@
 <template>
   <div id="stage" ref="stageRef">
     <div id="map">
-      <MapView ref="mapRef" bubbles-only @farmer-open="onFarmerOpen" />
+      <MapView ref="mapRef" bubbles-only region-stats @farmer-open="onFarmerOpen" />
       <div id="base-tint"></div>
     </div>
     <div class="map-shade"></div>
 
-    <AppHeader @theme-change="onThemeChange" @portal="goPortal" />
+    <AppHeader @theme-change="onThemeChange" @portal="goPortal" @resource-overview="layerOpen = !layerOpen" />
 
     <RegionFilter :selected="town" @select="onTownChange" />
 
     <HomeOverview />
 
     <MapLayers
+      v-model:open="layerOpen"
       :mode="basemapMode"
       :switching="mapRef?.switching ?? false"
       :xt="mapRef?.xtEnabled ?? false"
@@ -59,6 +60,8 @@ const theme = useThemeStore();
 
 const stageRef = ref<HTMLElement | null>(null);
 const mapRef = ref<InstanceType<typeof MapView> | null>(null);
+/** 图层面板：由右上角「资源全景」控制显隐 */
+const layerOpen = ref(false);
 /** 当前底图档位（矢量 / 影像），由 MapView 暴露 */
 const basemapMode = computed(() => mapRef.value?.mode ?? 'imagery');
 

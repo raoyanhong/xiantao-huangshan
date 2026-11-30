@@ -91,18 +91,13 @@ defineExpose({ focus: () => rootEl.value?.focus() })
   flex-direction: column;
   overflow: hidden;
   background-color: #e2f2fe;
-  background-image:
-    var(--sp-panel-bg),
-    radial-gradient(120% 34% at 50% 0%, #c9e6fc 0%, #e2f2fe 52%, #eaf7ff 100%),
-    linear-gradient(180deg, #e8f5ff 0%, #d9eefc 100%);
+  background-image: var(--sp-panel-bg);
+  border: 1px solid #E2F2FFB2;
   background-repeat: no-repeat;
   background-size: 100% 100%;
-  border: 1px solid #ffffff;
-  border-radius: 10px;
-  box-shadow: 0 12px 34px #0a4f8a38, inset 0 0 0 1px #ffffffb3;
+  box-shadow: 0 12px 34px #8DCEFF80, inset 0 0 0 1px #ffffffb3;
   clip-path: none;
   color: #164387;
-  font-size: 14.5px;
 }
 
 /* 头部：菱形标识 + 标题 + 关闭 */

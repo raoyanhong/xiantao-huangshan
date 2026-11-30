@@ -30,6 +30,8 @@ interface MapViewer {
     wall?: { positions: unknown; minimumHeights: number[]; maximumHeights: number[]; material: unknown; outline: boolean };
   }): unknown; remove(entity: unknown): boolean; suspendEvents(): void; resumeEvents(): void };
   imageryLayers: { addImageryProvider(provider: MapImageryProvider): MapImageryLayer; removeAll(destroy: boolean): void; remove(layer: MapImageryLayer, destroy: boolean): boolean; raiseToTop(layer: MapImageryLayer): void };
+  /** 数据源集合：养殖户点聚合使用独立 CustomDataSource */
+  dataSources: { add(dataSource: unknown): unknown; remove(dataSource: unknown, destroy?: boolean): boolean; removeAll(destroy?: boolean): void };
   camera: {
     flyTo(options: { destination: unknown; duration?: number }): void;
     flyToBoundingSphere(boundingSphere: unknown, options?: { offset?: unknown; duration?: number }): void;
@@ -64,6 +66,55 @@ interface MapImageryProvider {
   actors?: Array<{ target?: { terminate(): void } }>;
   _moveEnd?: () => void;
 }
+
+/** CustomDataSource：用于给养殖户点位开启 EntityCluster 聚合 */
+interface MapEntityCollection {
+  add(options: Record<string, unknown>): unknown;
+  remove(entity: unknown): boolean;
+  removeAll(): void;
+}
+interface MapClusterBillboard {
+  show?: boolean;
+  position?: unknown;
+  image?: string;
+  width?: number;
+  height?: number;
+  verticalOrigin?: unknown;
+  horizontalOrigin?: unknown;
+  disableDepthTestDistance?: number;
+}
+interface MapClusterLabel {
+  show?: boolean;
+  text?: string;
+  font?: string;
+  style?: unknown;
+  fillColor?: unknown;
+  outlineColor?: unknown;
+  outlineWidth?: number;
+  showBackground?: boolean;
+  backgroundColor?: unknown;
+  horizontalOrigin?: unknown;
+  verticalOrigin?: unknown;
+  disableDepthTestDistance?: number;
+}
+interface MapCluster {
+  billboard?: MapClusterBillboard;
+  label?: MapClusterLabel;
+  point?: { show?: boolean; position?: unknown };
+}
+interface MapEntityCluster {
+  enabled?: boolean;
+  pixelRange?: number;
+  minimumClusterSize?: number;
+  clusterBillboards?: boolean;
+  clusterLabels?: boolean;
+  clusterEvent: { addEventListener(listener: (entities: unknown[], cluster: MapCluster) => void): () => void };
+}
+interface MapCustomDataSource {
+  show: boolean;
+  entities: MapEntityCollection;
+  clustering?: MapEntityCluster;
+}
 interface CesiumSdk {
   Cartesian2: new (x: number, y: number) => unknown;
   Event: new () => MapEvent<unknown>;
@@ -73,7 +124,7 @@ interface CesiumSdk {
   CameraEventType: { LEFT_DRAG: unknown; RIGHT_DRAG: unknown; MIDDLE_DRAG: unknown; WHEEL: unknown; PINCH: unknown };
   NearFarScalar: new (near: number, nearValue: number, far: number, farValue: number) => unknown;
   SceneTransforms: { worldToWindowCoordinates(scene: unknown, position: unknown, result?: unknown): { x: number; y: number } | undefined };
-  LabelStyle: { FILL_AND_OUTLINE: unknown };
+  LabelStyle: { FILL: unknown; FILL_AND_OUTLINE: unknown };
   HeightReference: { CLAMP_TO_GROUND: unknown; NONE: unknown };
   VerticalOrigin: { BOTTOM: unknown; CENTER: unknown; TOP: unknown };
   HorizontalOrigin: { LEFT: unknown; CENTER: unknown; RIGHT: unknown };
@@ -98,6 +149,8 @@ interface CesiumSdk {
   PolygonHierarchy: new (positions: unknown, holes?: unknown[]) => unknown;
   ImageMaterialProperty: new (options: { image: HTMLCanvasElement; transparent: boolean }) => unknown;
   PolylineDashMaterialProperty: new (options: { color: unknown; dashLength?: number; dashPattern?: number }) => unknown;
+  CustomDataSource: new (name?: string) => MapCustomDataSource;
+  EntityCluster: new (options?: Record<string, unknown>) => MapEntityCluster;
 }
 interface MapTilingScheme {
   tileXYToRectangle(x: number, y: number, level: number): { west: number; east: number; south: number; north: number };

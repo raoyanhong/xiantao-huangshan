@@ -111,10 +111,9 @@ function go(next: number) {
   min-width: 26px;
   height: 26px;
   padding: 0 5px;
-  border: 1px solid #d9ecfb;
-  border-radius: 4px;
-  background: #ffffffcc;
-  font-size: 13px;
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
+  font-size: 16px;
   font-weight: 700;
   line-height: 1;
   color: #164387;

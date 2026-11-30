@@ -311,6 +311,44 @@ export interface MemberApplyOverviewStats {
   categoryCount: number;
 }
 
+/** 区划统计行公共字段：member-applies / pond-locations 的 by-area · by-community · drill-down 共用 */
+export interface AreaStatsBase {
+  areaLevel: 'district' | 'community';
+  areaCode: string;
+  areaName: string;
+  districtId?: string | null;
+  district?: string | null;
+  communityCode?: string | null;
+  communityName?: string | null;
+  unassigned?: boolean;
+  canDrillDown?: boolean;
+  nextLevel?: 'community' | null;
+}
+
+/** 养殖户按区划统计：不传 district 为区镇级，传 district 为社区级 */
+export interface MemberApplyAreaStats extends AreaStatsBase {
+  memberCount: number;
+  locatedCount: number;
+  totalArea: number;
+  totalCageNumber: number;
+  totalPondNumber: number;
+}
+
+/** 塘口按区划统计：不传 district 为区镇级，传 district 为社区级 */
+export interface PondLocationAreaStats extends AreaStatsBase {
+  locationCount: number;
+  locatedCount: number;
+  memberCount: number;
+}
+
+/** 塘口整体概况：/pond-locations/stats/overview */
+export interface PondLocationOverviewStats {
+  locationCount: number;
+  locatedCount: number;
+  memberCount: number;
+  districtCount?: number;
+}
+
 /* ------------------------------------------------------------------ */
 /* 健康检查 / 演示                                                      */
 /* ------------------------------------------------------------------ */
@@ -497,6 +535,41 @@ export function getMemberApplyCategories(): Promise<MemberCategoryOption[]> {
   return hsGet<MemberCategoryOption[]>('/member-applies/categories');
 }
 
+/** 养殖户区镇筛选项（替代旧 /members/towns） */
+export function getMemberApplyDistricts(): Promise<string[]> {
+  return hsGet<string[]>('/member-applies/districts');
+}
+
+/** 养殖户社区筛选项：可按区镇过滤 */
+export function getMemberApplyCommunities(query?: HsQuery): Promise<string[]> {
+  return hsGet<string[]>('/member-applies/communities', query);
+}
+
+/** 养殖户整体概况（新）：养殖会员数 / 面积 / 网箱 */
+export function getMemberApplyStatsOverview(query?: HsQuery): Promise<MemberApplyOverviewStats> {
+  return hsGet<MemberApplyOverviewStats>('/member-applies/stats/overview', query);
+}
+
+/** 塘口整体概况（新）：塘口总数 */
+export function getPondLocationStatsOverview(query?: HsQuery): Promise<PondLocationOverviewStats> {
+  return hsGet<PondLocationOverviewStats>('/pond-locations/stats/overview', query);
+}
+
+/** 养殖户按区镇统计 */
+export function getMemberApplyStatsByDistrict(query?: HsQuery): Promise<MemberApplyAreaStats[]> {
+  return hsGet<MemberApplyAreaStats[]>('/member-applies/stats/by-district', query);
+}
+
+/** 塘口按区镇统计 */
+export function getPondLocationStatsByDistrict(query?: HsQuery): Promise<PondLocationAreaStats[]> {
+  return hsGet<PondLocationAreaStats[]>('/pond-locations/stats/by-district', query);
+}
+
+/** 养殖户按社区统计：可按区镇过滤 */
+export function getMemberApplyStatsByCommunity(query?: HsQuery): Promise<MemberApplyAreaStats[]> {
+  return hsGet<MemberApplyAreaStats[]>('/member-applies/stats/by-community', query);
+}
+
 /** 申请整体概况：产业规模面板的申请审核摘要数据源 */
 export function getMemberApplyOverview(query?: HsQuery): Promise<MemberApplyOverviewStats> {
   return hsGet<MemberApplyOverviewStats>('/member-applies/stats/overview', query);
@@ -509,6 +582,19 @@ export function getMemberApplyStatsByCategory(query?: HsQuery): Promise<MemberGr
 /** groupName：待审核 / 审核通过 / 审核拒绝 */
 export function getMemberApplyStatsByAuditStatus(query?: HsQuery): Promise<MemberGroupStats[]> {
   return hsGet<MemberGroupStats[]>('/member-applies/stats/by-audit-status', query);
+}
+
+/**
+ * 养殖户区划下钻：不传 district / districtId 返回区镇级，传入后返回该区镇各社区。
+ * 社区码 communityCode 与官方村/社区边界编码一致，可直接用于地图定位。
+ */
+export function getMemberApplyStatsDrillDown(query?: HsQuery): Promise<MemberApplyAreaStats[]> {
+  return hsGet<MemberApplyAreaStats[]>('/member-applies/stats/drill-down', query);
+}
+
+/** 塘口区划下钻：与养殖户同协议，返回 locationCount（塘口数） */
+export function getPondLocationStatsDrillDown(query?: HsQuery): Promise<PondLocationAreaStats[]> {
+  return hsGet<PondLocationAreaStats[]>('/pond-locations/stats/drill-down', query);
 }
 
 /* ------------------------------------------------------------------ */

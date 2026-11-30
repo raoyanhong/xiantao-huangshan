@@ -18,6 +18,7 @@ const LABEL_IMAGE = `${env.baseUrl}assets/label.png`;
 
 export function useAdministrativeDivisions(
   viewer: Ref<MapViewer | undefined>,
+  options: { labels?: Ref<boolean> } = {},
 ) {
   const divisions = shallowRef<AdministrativeDivision[]>([]);
   const error = shallowRef('');
@@ -65,6 +66,8 @@ export function useAdministrativeDivisions(
             }) as unknown);
           }
         }
+        // 区划统计卡片开启时，用带指标的 HTML 卡片替代原生文字标签，避免重复
+        if (options.labels && options.labels.value === false) continue;
         const text = divisionLabelText(division);
         entities.push(v.entities.add({
           id: `division-label:${division.code}`,
@@ -179,6 +182,7 @@ export function useAdministrativeDivisions(
   }, { immediate: true });
 
   watch(() => [divisions.value, theme.mode], draw);
+  watch(() => options.labels?.value, draw);
   watch(() => region.selected, selected => {
     drawHighlight();
     if (selected) focus(selected);

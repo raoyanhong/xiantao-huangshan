@@ -47,9 +47,13 @@
   stroke-linejoin: round;
 }
 
-#layer-pop {
-  top: auto;
-  bottom: 360px;
+/* 图层面板：贴在右侧业务面板左侧，与面板同高 */
+#layer-pop,
+body.map-only #layer-pop {
+  right: 436px;
+  top: 120px;
+  bottom: 60px;
+  max-height: none;
   overflow-x: hidden;
   overflow-y: auto;
 }

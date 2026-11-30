@@ -1,30 +1,30 @@
 /**
  * 「养殖会员列表」数据层。
  *
- * 真实数据：GET /members?page=&size=&keyword=，返回 { total, page, pageSize, list }。
+ * 真实数据：GET /member-applies?page=&size=&keyword=，返回 { total, page, pageSize, list }。
  * 离线兜底：设计稿演示名单（仅接口不可用 / 未启用真实接口时展示，不参与 KPI 汇总）。
  * 列表行统一映射成 FarmerRecord，详情抽屉据此按 HS-M-<id> 继续走真实销售 / 溯源接口。
  */
-import { HS_API_ENABLED, getMembers, type HsMember } from '@/api/hs-api';
+import { HS_API_ENABLED, getMemberApplies, type HsMemberApply } from '@/api/hs-api';
 import { memberPhotoList } from './memberPhotos';
 import type { FarmerRecord } from './types';
 
 /** 与右侧面板高度匹配：一屏约 10 张会员卡 */
 export const MEMBER_PAGE_SIZE = 10;
 
-/** /members 行 → 地图户档口径；坐标缺失时保留 0，由地图侧自行判断是否定位 */
-export function memberToFarmer(m: HsMember): FarmerRecord {
+/** /member-applies 行 → 地图户档口径；坐标缺失时保留 0，由地图侧自行判断是否定位 */
+export function memberToFarmer(m: HsMemberApply): FarmerRecord {
   const lon = Number(m.longitude);
   const lat = Number(m.latitude);
   return {
     id: `HS-M-${m.id}`,
     name: m.name || '—',
-    town: m.town || '',
+    town: m.district || '',
     addr: m.address || m.orientation || '暂无地址',
     type: m.categoryName || '养殖户',
-    pond: Number(m.pondNumber) || 0,
+    pond: Number(m.oriNumber) || 0,
     area: Number(m.area) || 0,
-    cage: Number(m.cageNumber) || 0,
+    cage: Number(m.number) || 0,
     sale: 0,
     tel: m.contactPhone || '',
     no: `HS-M-${m.id}`,
@@ -33,7 +33,7 @@ export function memberToFarmer(m: HsMember): FarmerRecord {
     memberId: m.id,
     certPhoto: memberPhotoList(m.certPic)[0],
     photos: memberPhotoList(m.pics),
-    source: 'xthsyzt:members',
+    source: 'xthsyzt:member-applies',
   };
 }
 
@@ -75,7 +75,7 @@ export async function fetchMemberPage(page: number, keyword: string): Promise<Me
   const kw = keyword.trim();
   if (HS_API_ENABLED) {
     try {
-      const res = await getMembers({ page, size: MEMBER_PAGE_SIZE, keyword: kw || undefined });
+      const res = await getMemberApplies({ page, size: MEMBER_PAGE_SIZE, keyword: kw || undefined });
       return {
         rows: (res.list || []).map(memberToFarmer),
         total: Number(res.total) || 0,

@@ -57,26 +57,40 @@ export const LABELS = {
   farmer: { font: '700 11px "Microsoft YaHei",sans-serif', bg: { color: '#0A4F8A', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 7.5, scale: 0.88 },
 } satisfies Record<string, LabelPreset>;
 
-/** 水质监测点：「进」字水滴，颜色由接口 pointColor 决定（PNG 位图，非运行时绘制） */
-export const PIN_WQ_GREEN = iconUrl('pin-jin-green');
-export const PIN_WQ_RED = iconUrl('pin-jin-red');
-export const PIN_WQ_GRAY = iconUrl('pin-jin-gray');
+/** 监测点图标画布 70×84，按同比例缩放显示，避免拉伸 */
+export const PIN_MONITOR_SIZE = { width: 40, height: 48 } as const;
+
+/** 水质监测点：圆形监测图标（红/黄/绿/灰），颜色由接口 pointColor 决定（PNG 位图） */
+export const PIN_WQ_RED = iconUrl('pin-water-quality-red');
+export const PIN_WQ_YELLOW = iconUrl('pin-water-quality-yellow');
+export const PIN_WQ_GREEN = iconUrl('pin-water-quality-green');
+export const PIN_WQ_GRAY = iconUrl('pin-water-quality-gray');
 
 /** pointColor → 独立 PNG 资源；未知色按 gray 处理，不猜颜色 */
 export const waterQualityPin = (color: string): string =>
-  color === 'red' ? PIN_WQ_RED : color === 'green' ? PIN_WQ_GREEN : PIN_WQ_GRAY;
+  color === 'red'
+    ? PIN_WQ_RED
+    : color === 'yellow'
+      ? PIN_WQ_YELLOW
+      : color === 'green'
+        ? PIN_WQ_GREEN
+        : PIN_WQ_GRAY;
 
-/**
- * 尾水监测点：复用原水质监测「尾」字水滴图标（红/绿/灰），显示尺寸与水质一致。
- * 旧六边形 pin-tailwater-* 已废弃删除，不再引用。
- */
-export const PIN_TW_GREEN = iconUrl('pin-tail-green');
-export const PIN_TW_RED = iconUrl('pin-tail-red');
-export const PIN_TW_GRAY = iconUrl('pin-tail-gray');
-export const PIN_TW_SIZE = PIN_SIZE_SMALL;
+/** 尾水监测点：圆形监测图标（红/黄/绿/灰），显示尺寸与水质一致 */
+export const PIN_TW_GREEN = iconUrl('pin-tail-water-green');
+export const PIN_TW_RED = iconUrl('pin-tail-water-red');
+export const PIN_TW_YELLOW = iconUrl('pin-tail-water-yellow');
+export const PIN_TW_GRAY = iconUrl('pin-tail-water-gray');
+export const PIN_TW_SIZE = PIN_MONITOR_SIZE;
 
 export const tailWaterPin = (color: string): string =>
-  color === 'red' ? PIN_TW_RED : color === 'green' ? PIN_TW_GREEN : PIN_TW_GRAY;
+  color === 'red'
+    ? PIN_TW_RED
+    : color === 'yellow'
+      ? PIN_TW_YELLOW
+      : color === 'green'
+        ? PIN_TW_GREEN
+        : PIN_TW_GRAY;
 
 /** 抽样塘口：4 点菱形（默认青 / 选中深蓝） */
 export const pondMarker = (color = '#00A399', _radius = 4.7) =>

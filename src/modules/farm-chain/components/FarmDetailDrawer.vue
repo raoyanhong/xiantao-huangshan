@@ -17,11 +17,7 @@
             <b>{{ nameText }}</b>
             <span class="fd-tag">{{ typeText }}</span>
             <span v-if="telText" class="fd-tel">
-              <svg viewBox="0 0 16 16" aria-hidden="true">
-                <path
-                  d="M5.4 2.6H3.5c-.5 0-.9.4-.9.9 0 5.8 4.7 10.5 10.5 10.5.5 0 .9-.4.9-.9v-1.9l-2.6-.8-1.2 1.4c-1.9-.8-3.4-2.3-4.2-4.2l1.4-1.2-.8-2.6z"
-                />
-              </svg>
+              <img :src="phoneIcon" alt="">
               {{ telText }}
             </span>
           </div>
@@ -171,9 +167,9 @@
           <div class="fd-tr-top">
             <time>{{ item.row.date }}</time>
           </div>
-          <div class="fd-tr-main">
+          <div class="fd-tr-main" :class="{ 'with-view': !!item.url }">
             <span class="fd-chip">{{ item.row.type }}</span>
-            <p>{{ item.row.content }}</p>
+            <p :title="item.row.content">{{ item.row.content }}</p>
             <button
               v-if="item.url"
               class="fd-view"
@@ -285,6 +281,7 @@ import saleAmountIcon from '@/assets/image/farm/half-year-sales.png';
 import saleOrdersIcon from '@/assets/image/farm/current-year-orders.png';
 import salePrevVolumeIcon from '@/assets/image/farm/previous-years-sales.png';
 import salePrevOrdersIcon from '@/assets/image/farm/previous-years-orders.png';
+import phoneIcon from '@/assets/image/farm/icon-phone.png';
 
 const props = defineProps<{
   /** 养殖户会员档案 */
@@ -575,49 +572,46 @@ watch(
   display: flex;
   align-items: stretch;
   gap: 10px;
-  padding: 15px;
+  padding: 10px 10px 10px 15px;
   border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(254, 254, 255, 0.88);
   background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
-
 }
 .fd-profile-main {
   display: flex;
   flex: 1;
   flex-direction: column;
   justify-content: center;
-  gap: 9px;
+  gap: 10px;
   min-width: 0;
 }
 .fd-name-row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
+  gap: 5px;
 }
 .fd-name-row b {
-  font-size: 20px;
-  line-height: 26px;
-  font-weight: 800;
+  font-size: 16px;
+  line-height: 16px;
+  font-weight: 700;
   letter-spacing: 0.5px;
   color: #174387;
 }
 .fd-tag {
   flex: none;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
-  background: linear-gradient(180deg, #ff6f6f, #ef4b4b);
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 21px;
+  background: #FF4F52;
+  font-size: 14px;
   color: #fff;
   box-shadow: 0 2px 6px #ef4b4b38;
 }
 .fd-tel {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  font-size: 14.5px;
-  font-weight: 700;
+  gap: 2px;
+  font-size: 14px;
   letter-spacing: 0.2px;
   color: #2471f7;
 }
@@ -632,19 +626,18 @@ watch(
 }
 .fd-addr {
   margin: 0;
-  font-size: 14.5px;
-  line-height: 20px;
-  color: #3a6692;
+  font-size: 16px;
+  color: #164387;
 }
 .fd-hero {
   position: relative;
   flex: none;
-  width: 76px;
-  height: 92px;
+  width: 80px;
+  height: 80px;
   padding: 0;
   overflow: hidden;
   border: 0;
-  border-radius: 6px;
+  border-radius: 8px;
   background: #dcebf9;
   box-shadow: 0 3px 8px #2b7cc433;
   cursor: zoom-in;
@@ -709,43 +702,41 @@ watch(
   gap: 6px;
   padding: 10px 11px 11px;
   border: 0;
-  border-radius: 8px;
-  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
-  box-shadow: 0 4px 10px #2b7cc41c, inset 0 -2px 0 #bfe6ffb3;
+  border-radius: 6px;
+  background-image: url('@/assets/image/process/prod-tag-bg1.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
   font: inherit;
   text-align: left;
   color: inherit;
 }
 .fd-stat > span {
-  font-size: 13.5px;
-  line-height: 18px;
-  font-weight: 800;
+  font-weight: 700;
+  font-size: 16px;
   color: #174387;
 }
 .fd-stat > b {
   display: flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 5px;
   font-family: Bebas, 'Microsoft YaHei', sans-serif;
-  font-size: 26px;
-  line-height: 28px;
-  font-weight: 400;
+  font-size: 22px;
   letter-spacing: 0.5px;
   color: #2471f7;
 }
 .fd-stat > b i {
   font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  font-size: 13px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0;
   color: #174387;
 }
 .fd-stat > b.tone-green {
-  color: #11ca15;
+  color: #11CA14;
 }
 .fd-stat > b.tone-orange {
-  color: #ff7b02;
+  color:#FF7B00;
 }
 button.fd-stat {
   cursor: pointer;
@@ -762,10 +753,10 @@ button.fd-stat:focus-visible {
 
 /* ---------- 相关照片 ---------- */
 .fd-photos {
-  padding: 10px 10px 7px;
-  border-radius: 9px;
-  background: linear-gradient(155deg, #ffffff 0%, #f2faff 58%, #e9f5ff 100%);
-  box-shadow: 0 4px 12px #2b7cc41c, inset 0 0 0 1px #ffffff;
+  padding: 10px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  box-shadow: 0 2px 6px rgba(254, 254, 255, 0.88);
 }
 .fd-photo-track {
   display: flex;
@@ -839,15 +830,11 @@ button.fd-stat:focus-visible {
 .fd-link {
   flex: none;
   margin-left: auto;
-  padding: 4px 12px;
-  border: 1px solid #cfe5f9;
-  border-radius: 5px;
-  background: #ffffffd9;
-  font-size: 13px;
-  font-weight: 700;
-  line-height: 18px;
-  color: #2471f7;
-  box-shadow: 0 2px 6px #2b7cc41a;
+  padding: 4px 10px;
+  border: 1px solid #EAF6FF;
+  font-size: 16px;
+  color: #164387;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
   cursor: pointer;
 }
 .fd-link:hover {
@@ -862,23 +849,22 @@ button.fd-stat:focus-visible {
 .fd-sale {
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 10px 9px;
-  border-radius: 8px;
-  background: linear-gradient(155deg, #ffffff 0%, #f2faff 56%, #e9f5ff 100%);
-  box-shadow: 0 4px 10px #2b7cc41c, inset 0 -2px 0 #bfe6ffb3;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 4px;
+  background-image: url('@/assets/image/process/prod-tag-bg1.png');
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 .fd-sale-main {
   display: flex;
   flex-direction: column;
-  gap: 2px;
   min-width: 0;
 }
 .fd-sale-main span {
   overflow: hidden;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 17px;
+  font-weight: 700;
+  font-size: 16px;
   color: #174387;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -886,18 +872,16 @@ button.fd-stat:focus-visible {
 .fd-sale-main b {
   display: flex;
   align-items: baseline;
-  gap: 2px;
+  gap: 5px;
   font-family: Bebas, 'Microsoft YaHei', sans-serif;
   font-size: 22px;
-  font-weight: 400;
-  line-height: 25px;
   letter-spacing: 0.5px;
-  color: #2471f7;
+  color: #2371F7;
   white-space: nowrap;
 }
 .fd-sale-main b i {
   font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  font-size: 12px;
+  font-size: 16px;
   font-style: normal;
   font-weight: 700;
   letter-spacing: 0;
@@ -914,26 +898,37 @@ button.fd-stat:focus-visible {
 /* ---------- 溯源页签：白卡分段 + 选中蓝渐变 + 底部黄条（对齐数据图页签） ---------- */
 .fd-tabs {
   display: flex;
-  gap: 3px;
-  padding: 1px 0 2px;
+  gap: 4px;
+  padding: 0 0 5px;
   overflow-x: auto;
   scrollbar-width: none;
+  container-type: inline-size;
+}
+/* 窄面板兜底：略微收紧字号与内边距，保证五个页签仍能一行完整显示，不触发横向滚动 */
+@container (max-width: 390px) {
+  .fd-tabs button {
+    font-size: 13px;
+    padding: 0 3px;
+  }
 }
 .fd-tabs::-webkit-scrollbar {
   display: none;
 }
 .fd-tabs button {
   position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-  height: 34px;
+  /* 按文字内容定宽：不拉伸、不压缩到比文字窄，「承诺达标合格证」这类长页签不会溢出 */
+  flex: 0 0 auto;
+  min-width: max-content;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
   padding: 0 5px;
-  border: 1px solid #ffffffd9;
-  border-radius: 4px;
-  background: linear-gradient(180deg, #ffffff 0%, #cfe7f9 100%);
-  font-size: 12.5px;
+  border: 1px solid #EAF6FF;
+  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
+  font-size: 14px;
   font-weight: 700;
-  line-height: 32px;
+  line-height: 1.2;
   color: #174387;
   white-space: nowrap;
   cursor: pointer;
@@ -944,20 +939,19 @@ button.fd-stat:focus-visible {
 }
 .fd-tabs button.on {
   z-index: 1;
-  border-color: #317ae9;
-  background: linear-gradient(180deg, #77b5fe 0%, #317ae9 100%);
+  border-color: #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
   color: #fff;
-  box-shadow: 0 2px 6px #317ae94d;
 }
 .fd-tabs button.on::after {
-  content: '';
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
-  background: #ffad02;
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 1px;
+    background: #ffcf3f;
 }
 
 /* ---------- 溯源记录列表：无外框卡片 + 左侧时间线（对齐设计稿） ---------- */
@@ -969,10 +963,10 @@ button.fd-stat:focus-visible {
 }
 .fd-trace {
   position: relative;
-  padding: 12px 10px 12px 30px;
-  border: 1px solid #ffffffd9;
+  padding: 10px 10px 10px 30px;
+  border: 1px solid #fefeffe0;
   border-radius: 4px;
-  background: linear-gradient(180deg, #ffffffb8 0%, #dbeefd8c 100%);
+  background: #E2F2FF66;
   cursor: pointer;
   transition: background 0.16s;
 }
@@ -984,7 +978,7 @@ button.fd-stat:focus-visible {
   content: '';
   position: absolute;
   top: 26px;
-  bottom: -10px;
+  bottom: 3px;
   left: 15px;
   width: 1.5px;
   background: linear-gradient(180deg, #bcd8f6, #7faadc);
@@ -1024,50 +1018,51 @@ button.fd-stat:focus-visible {
 }
 .fd-tr-top time {
   font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
   line-height: 20px;
   letter-spacing: 0.3px;
   color: #174387;
 }
+/* 三列网格：标签 / 内容 / 查看各自占据独立列，长编号不会溢出压到按钮上 */
 .fd-tr-main {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 8px;
-  min-width: 0;
-  min-height: 23px;
-  margin-top: 6px;
+  gap: 6px;
+  margin-top: 5px;
+}
+.fd-tr-main.with-view {
+  grid-template-columns: auto minmax(0, 1fr) auto;
 }
 .fd-chip {
-  flex: none;
-  height: 23px;
   padding: 0 9px;
+  height: 24px;
+  line-height: 24px;
   border-radius: 999px;
-  background: #11ca15;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 23px;
+  background: #11CA14;
+  font-size: 14px;
   color: #fff;
   white-space: nowrap;
 }
 .fd-tr-main p {
-  flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: -0.3px;
   color: #174387;
+  /* 20 位合格证编号属于不可断长串，允许在列内换行，避免画到右侧「查看」上 */
+  overflow-wrap: anywhere;
 }
 .fd-view {
-  flex: none;
   height: 24px;
-  margin-left: auto;
-  padding: 0 10px;
+  line-height: 24px;
+  padding: 0 5px;
   border: 1px solid #2471f7;
   border-radius: 4px;
   background: transparent;
-  font-size: 12.5px;
-  line-height: 22px;
+  font-size: 14px;
   color: #2471f7;
   white-space: nowrap;
   cursor: pointer;
@@ -1076,9 +1071,9 @@ button.fd-stat:focus-visible {
   background: #2471f71a;
 }
 .fd-trace.is-on {
-  border-color: #ffffffb3;
-  background: linear-gradient(180deg, #77b5fe 0%, #317ae9 100%);
-  box-shadow: inset 0 -3px 0 #ffad02;
+  border-color: #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
+  box-shadow: inset 0 -3px 0 #ffcf3f;
 }
 .fd-trace.is-on .fd-dot {
   background: #f5453c;

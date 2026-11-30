@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { HS_API_ENABLED, getMemberTowns } from '@/api/hs-api'
+import { HS_API_ENABLED, getMemberApplyDistricts } from '@/api/hs-api'
 import { TOWNS } from './config'
 
 defineProps<{
@@ -37,7 +37,7 @@ const townNames = ref(TOWNS.map(item => item.n))
 onMounted(async () => {
   if (!HS_API_ENABLED) return
   try {
-    const list = await getMemberTowns()
+    const list = await getMemberApplyDistricts()
     const names = (Array.isArray(list) ? list : []).filter(name => typeof name === 'string' && name.trim() && name !== '全市')
     if (names.length) townNames.value = Array.from(new Set(names.map(name => name.trim())))
   } catch {

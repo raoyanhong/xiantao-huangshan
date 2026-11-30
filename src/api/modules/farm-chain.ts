@@ -1,6 +1,6 @@
 /** 六环节「养」业务域接口映射。 */
 import { get } from '@/api/request';
-import { HS_API_ENABLED, getFarmBreedingStats } from '@/api/hs-api';
+import { HS_API_ENABLED, getFarmBreedingStats, getMemberApplyStatsOverview, getPondLocationStatsOverview } from '@/api/hs-api';
 import { emptyWeather } from '@/api/modules/weather';
 import type {
   FarmChainData,
@@ -91,15 +91,30 @@ export async function getFarmChain(): Promise<FarmChainData> {
   const base = await loadBase();
 
   try {
-    const stats = await getFarmBreedingStats();
+    // 四项 KPI 按新文档取数：会员数/面积/网箱 ← member-applies 概览，塘口总数 ← pond-locations 概览
+    const [applyStats, pondStats] = await Promise.all([
+      getMemberApplyStatsOverview(),
+      getPondLocationStatsOverview(),
+    ]);
     lastKpi = {
-      memberCount: Number(stats.farmerCount) || 0,
-      totalArea: Number(stats.totalArea) || 0,
-      totalCage: Number(stats.totalCageNumber) || 0,
-      pondCount: Number(stats.pondCount) || 0,
+      memberCount: Number(applyStats.applyCount) || 0,
+      totalArea: Number(applyStats.totalArea) || 0,
+      totalCage: Number(applyStats.totalCageNumber) || 0,
+      pondCount: Number(pondStats.locationCount) || 0,
     };
   } catch {
-    // 接口失败：保持当前展示（上次成功值 / 现有 mock 底数）
+    // 新接口失败时回退合一统计，再失败则保持上次成功值
+    try {
+      const stats = await getFarmBreedingStats();
+      lastKpi = {
+        memberCount: Number(stats.farmerCount) || 0,
+        totalArea: Number(stats.totalArea) || 0,
+        totalCage: Number(stats.totalCageNumber) || 0,
+        pondCount: Number(stats.pondCount) || 0,
+      };
+    } catch {
+      // 保持当前展示
+    }
   }
 
   const values = lastKpi;

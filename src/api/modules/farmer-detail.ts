@@ -22,7 +22,6 @@ import {
   getSaleStatsByFarmer,
   getSalesByFarmer,
   getWaterQualities,
-  resolveMemberApplyId,
   type HsDetectionReport,
   type HsElectronicCert,
   type HsFarmingFeed,
@@ -74,8 +73,7 @@ export async function fetchFarmerSales(farmerId: string): Promise<FarmerSalesSum
   const memberId = memberIdOf(farmerId);
   if (!HS_API_ENABLED || memberId === null) return mockSales(farmerId);
   try {
-    const applyId = (await resolveMemberApplyId(memberId)) ?? memberId;
-    const stats = await getSaleStatsByFarmer(applyId);
+    const stats = await getSaleStatsByFarmer(memberId);
     return {
       yearVolume: money(stats.thisYearAmountWan),
       yearOrders: money(stats.thisYearOrders),
@@ -120,9 +118,8 @@ export async function fetchFarmerSalesOrders(
   }
   const { from, to } = yearRange(period);
   try {
-    const applyId = (await resolveMemberApplyId(memberId)) ?? memberId;
     const res = await getSalesByFarmer({
-      memberId: applyId,
+      memberId,
       dealTimeFrom: from,
       dealTimeTo: to,
       page,
@@ -206,31 +203,27 @@ export async function fetchFarmerTrace(
   const memberId = memberIdOf(farmerId);
   if (!HS_API_ENABLED || memberId === null) return mockTrace(farmerId, tab);
   try {
-    // 销售 / 检测 / 合格证 / 养殖记录按申请 id 关联；水质按会员 id，空结果时再试申请 id
-    const applyId = (await resolveMemberApplyId(memberId)) ?? memberId;
+    // memberId 即 hs_member_apply.id，销售 / 检测 / 合格证 / 养殖记录 / 水质均按该 id 关联
     switch (tab) {
       case 'breed': {
-        const res = await getFarmingRecordsByFarmer('feeds', { memberId: applyId, size: 50 });
+        const res = await getFarmingRecordsByFarmer('feeds', { memberId, size: 50 });
         return (res.list || []).map(feedTrace);
       }
       case 'cert': {
-        const res = await getElectronicCertsByFarmer({ memberId: applyId, size: 50 });
+        const res = await getElectronicCertsByFarmer({ memberId, size: 50 });
         return (res.list || []).map(certTrace);
       }
       case 'market': {
-        const res = await getDetectionReportsByFarmer({ memberId: applyId, checkKind: 'market', size: 50 });
+        const res = await getDetectionReportsByFarmer({ memberId, checkKind: 'market', size: 50 });
         return (res.list || []).map(row => detectionTrace(row, 'market'));
       }
       case 'pond': {
-        const res = await getDetectionReportsByFarmer({ memberId: applyId, checkKind: 'pond', size: 50 });
+        const res = await getDetectionReportsByFarmer({ memberId, checkKind: 'pond', size: 50 });
         return (res.list || []).map(row => detectionTrace(row, 'pond'));
       }
       case 'water': {
         const res = await getWaterQualities({ memberId, size: 50 });
-        if (res.list?.length) return res.list.map(waterTrace);
-        if (applyId === memberId) return [];
-        const byApply = await getWaterQualities({ memberId: applyId, size: 50 });
-        return (byApply.list || []).map(waterTrace);
+        return (res.list || []).map(waterTrace);
       }
     }
   } catch {

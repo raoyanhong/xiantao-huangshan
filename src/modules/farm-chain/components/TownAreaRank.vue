@@ -6,25 +6,58 @@
         <div class="farm-rank-line">
           <span class="farm-rank-tag" :class="`t${index + 1}`">TOP{{ index + 1 }}</span>
           <b class="farm-rank-name">{{ row.name }}</b>
-          <span class="farm-rank-value">{{ row.value }}<small>万亩</small></span>
+          <span class="farm-rank-value">{{ row.text }}<small>{{ row.unit }}</small></span>
         </div>
-        <div class="farm-rank-bar"><i :style="{ width: `${(row.value / ROWS[0]!.value) * 100}%` }" /></div>
+        <div class="farm-rank-bar"><i :style="{ width: `${(row.raw / (ROWS[0]?.raw || 1)) * 100}%` }" /></div>
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { onMounted, ref } from 'vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
+import { HS_API_ENABLED, getMemberApplyStatsByDistrict } from '@/api/hs-api'
 
-/** 原型展示口径：乡镇养殖面积（万亩），与地图面积标注同源演示值 */
-const ROWS = [
-  { name: '张沟镇', value: 5.6 },
-  { name: '郭河镇', value: 3.25 },
-  { name: '西流河镇', value: 2.16 },
-  { name: '剅河镇', value: 1.8 },
-  { name: '杨林尾镇', value: 1.03 },
+interface RankRow {
+  name: string
+  /** 排序与进度条统一用「亩」原值 */
+  raw: number
+  /** 展示数值与单位：≥1 万亩用万亩，否则用亩 */
+  text: string
+  unit: string
+}
+
+/** 接口不可用时的演示兜底 */
+const FALLBACK_ROWS: RankRow[] = [
+  { name: '张沟镇', raw: 56000, text: '5.60', unit: '万亩' },
+  { name: '郭河镇', raw: 32500, text: '3.25', unit: '万亩' },
+  { name: '西流河镇', raw: 21600, text: '2.16', unit: '万亩' },
+  { name: '剅河镇', raw: 18000, text: '1.80', unit: '万亩' },
+  { name: '杨林尾镇', raw: 10300, text: '1.03', unit: '万亩' },
 ]
+const ROWS = ref<RankRow[]>(FALLBACK_ROWS)
+
+/** 乡镇养殖面积 TOP5：取 member-applies/stats/by-district 的 totalArea（亩） */
+onMounted(async () => {
+  if (!HS_API_ENABLED) return
+  try {
+    const stats = await getMemberApplyStatsByDistrict({ includeUnassigned: false })
+    const rows = stats
+      .map(row => ({ name: row.areaName, raw: Number(row.totalArea) || 0 }))
+      .filter(row => row.name && row.raw > 0)
+      .sort((a, b) => b.raw - a.raw)
+      .slice(0, 5)
+      .map(row =>
+        row.raw >= 10000
+          ? { ...row, text: (row.raw / 10000).toFixed(2), unit: '万亩' }
+          : { ...row, text: Math.round(row.raw).toString(), unit: '亩' },
+      )
+    if (rows.length) ROWS.value = rows
+  } catch {
+    // 保留演示兜底
+  }
+})
 </script>
 
 <style scoped>
