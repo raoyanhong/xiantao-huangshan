@@ -50,6 +50,7 @@
         :points="trendPoints"
         :legend="TAIL_LEGEND"
         :active-key="activeMetric"
+        :standard="activeStandard"
         @select="key => activeMetric = key as TailMetricKey"
       />
       <div v-else class="twm-table">
@@ -65,9 +66,18 @@
           </div>
         </div>
         <div class="twm-pager">
-          <button type="button" :disabled="page <= 1" @click="page -= 1">上一页</button>
-          <em>{{ page }} / {{ pageCount }} 页 · 共 {{ historyRows.length }} 条</em>
-          <button type="button" :disabled="page >= pageCount" @click="page += 1">下一页</button>
+          <Pager
+            :page="page"
+            :total="historyRows.length"
+            :page-size="PAGE_SIZE"
+            :span="3"
+            label="尾水监测数据分页"
+            @change="page = $event"
+          >
+            <template #prefix>
+              <em>{{ page }} / {{ pageCount }} 页 · 共 {{ historyRows.length }} 条</em>
+            </template>
+          </Pager>
         </div>
       </div>
     </div>
@@ -89,6 +99,7 @@ import {
   type TailMetricMeta,
   type TailValues,
 } from '@/api/iot-tailwater'
+import Pager from '@/components/data-widgets/Pager.vue'
 import MetricStrip from './MetricStrip.vue'
 import FarmTrendChart, { type FarmTrendPoint } from './FarmTrendChart.vue'
 import { tailWaterSelection } from '../tailWaterSelection'
@@ -113,6 +124,11 @@ const siteRef = ref<HTMLElement | null>(null)
 const selectorOpen = ref(false)
 const view = ref<'chart' | 'table'>('chart')
 const activeMetric = ref<TailMetricKey>('dissolvedOxygen')
+/** 当前指标的排放标准上下限：口径来自 TAIL_METRICS，传给折线图画标准虚线 */
+const activeStandard = computed(() => {
+  const meta = TAIL_METRICS.find(item => item.key === activeMetric.value)
+  return meta ? { min: meta.standardMin, max: meta.standardMax, unit: meta.unit } : undefined
+})
 const rangeStart = ref<Date | null>(new Date(Date.now() - 24 * 60 * 60 * 1000))
 const rangeEnd = ref<Date | null>(new Date())
 const historyRows = ref<TailHistoryRow[]>([])
@@ -420,33 +436,38 @@ defineExpose({
   border: 1px dashed #8fc7e8aa;
   border-radius: 6px;
 }
-/* 数据表样式与水质监测 .wqs-table 同款：浅蓝细边 + 蓝色表头 + 斑马纹 */
+/* 数据表样式与水质监测 .wqs-table 同款：蓝框 + 无底色表头 + 渐变浅蓝数据区 + 深蓝字 */
 .twm-table {
   box-sizing: border-box;
   height: 100%;
   display: flex;
   flex-direction: column;
-  border: 1px solid #8fc7e866;
-  border-radius: 6px;
+  border: 1px solid #8dceff;
+  border-radius: 4px;
   overflow: hidden;
 }
 .twm-tbody {
-  flex: 1 1 auto;
+  flex: 1;
   min-height: 0;
   overflow: auto;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  scrollbar-width: thin;
+  scrollbar-color: #8fc7e855 transparent;
 }
+.twm-tbody::-webkit-scrollbar { width: 4px; }
+.twm-tbody::-webkit-scrollbar-thumb { background: #8fc7e855; border-radius: 2px; }
 .twm-tr {
   display: grid;
-  grid-template-columns: 1.25fr repeat(5, 1fr);
+  grid-template-columns: 1.4fr repeat(5, 1fr);
   align-items: center;
-  padding: 0 6px;
-  height: 28px;
   min-height: 28px;
+  padding: 10px;
   font-size: 16px;
-  line-height: 28px;
+  line-height: 22px;
   color: #164387;
 }
-.twm-tbody .twm-tr:nth-child(even) { background: #eaf6ff80; }
+.twm-tbody .twm-tr { border-bottom: 1px solid #eaf6ff; }
+.twm-tbody .twm-tr:last-child { border-bottom: 0; }
 .twm-tr span {
   min-width: 0;
   text-align: center;
@@ -458,7 +479,7 @@ defineExpose({
 .twm-tr span.on { color: #2371f7; font-weight: 700; }
 .twm-th {
   flex: none;
-  background: #dceeff;
+  border-bottom: 1px solid #8fc7e888;
   font-weight: 700;
 }
 .twm-pager {
@@ -468,32 +489,15 @@ defineExpose({
   gap: 5px;
   height: 27px;
   padding: 0 6px;
-  border-top: 1px solid #8fc7e866;
+  border-top: 1px solid #8fc7e888;
   background: #eaf6ffb3;
 }
 .twm-pager em {
-  flex: 1;
   font-style: normal;
   font-size: 16px;
   color: #4b83b4;
-  text-align: center;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
-.twm-pager button {
-  flex: none;
-  border: 1px solid #2e86d8;
-  border-radius: 3px;
-  background: #eaf6ff;
-  padding: 0 7px;
-  font-family: inherit;
-  font-size: 16px;
-  line-height: 20px;
-  color: #164387;
-  cursor: pointer;
-}
-.twm-pager button:disabled { opacity: 0.45; cursor: not-allowed; }
 body.dark .twm-select,
 body.dark .twm-state { background: #0b2e57; border-color: #7fdbff; }
 body.dark .twm-opt { color: #d7ecff; }
@@ -505,10 +509,12 @@ body.dark .twm-tr { color: #d8ecff; }
 body.dark .twm-updated,
 body.dark .twm-group > em,
 body.dark .twm-pager em { color: #8fbee4; }
-body.dark .twm-table { border-color: #1b5a93; }
-body.dark .twm-th { background: #0d3a6b; }
+body.dark .twm-table { border-color: #1B5A93; }
+body.dark .twm-th {
+  background: linear-gradient(90deg, #0D3A6B, #123F6E);
+  border-bottom-color: #2F7FC2;
+}
 body.dark .twm-views button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
 body.dark .twm-views button.on { background: linear-gradient(#2e86d8, #0a4f8a); color: #fff; }
 body.dark .twm-pager { background: #0a2a52cc; }
-body.dark .twm-pager button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
 </style>

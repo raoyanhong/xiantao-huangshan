@@ -145,7 +145,7 @@ const DEFAULTS = {
   weather: {
     // Open-Meteo 免密钥预报接口；内网无法直连时改为同源反代地址
     baseUrl: 'https://api.open-meteo.com/v1/forecast',
-    location: '仙桃市 · 张沟镇养殖区',
+    location: '仙桃市',
     latitude: 30.3615,
     longitude: 113.4539,
   },

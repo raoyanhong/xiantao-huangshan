@@ -9,7 +9,7 @@
  * - 合格证     ← /electronic-certs/by-farmer
  * - 入市/塘口检测 ← /detection-reports/by-farmer?checkKind=market|pond
  * - 水质监测   ← /water-qualities?memberId=
- * 请求失败回退 mock；真实接口返回空列表是合法结果，不伪造记录。
+ * 接口失败 / 非真实户档时返回空结果，不再回退本地 mock。
  *
  * 口径说明：销售 / 检测 / 合格证 / 养殖记录按 hs_member_apply.id 关联，
  * 而地图户档 id 是 hs_member.id；这里先用姓名 + 手机号把会员解析成申请 id。
@@ -28,11 +28,6 @@ import {
   type HsSale,
   type HsWaterQuality,
 } from '@/api/hs-api';
-import {
-  fetchFarmerSales as mockSales,
-  fetchFarmerSalesOrders as mockOrders,
-  fetchFarmerTrace as mockTrace,
-} from '@/modules/farm-chain/mock/farmerProfile';
 import type {
   FarmerSalesOrderPage,
   FarmerSalesPeriod,
@@ -69,9 +64,16 @@ function statusOf(conclusion?: string | null): FarmerTraceRecord['status'] {
 /* 销售                                                               */
 /* ------------------------------------------------------------------ */
 
+const EMPTY_SALES: FarmerSalesSummary = {
+  yearVolume: 0,
+  yearOrders: 0,
+  prevVolume: 0,
+  prevOrders: 0,
+};
+
 export async function fetchFarmerSales(farmerId: string): Promise<FarmerSalesSummary> {
   const memberId = memberIdOf(farmerId);
-  if (!HS_API_ENABLED || memberId === null) return mockSales(farmerId);
+  if (!HS_API_ENABLED || memberId === null) return { ...EMPTY_SALES };
   try {
     const stats = await getSaleStatsByFarmer(memberId);
     return {
@@ -81,7 +83,7 @@ export async function fetchFarmerSales(farmerId: string): Promise<FarmerSalesSum
       prevOrders: money(stats.prevYearOrders),
     };
   } catch {
-    return mockSales(farmerId);
+    return { ...EMPTY_SALES };
   }
 }
 
@@ -113,9 +115,10 @@ export async function fetchFarmerSalesOrders(
   pageSize = 9,
 ): Promise<FarmerSalesOrderPage> {
   const memberId = memberIdOf(farmerId);
-  if (!HS_API_ENABLED || memberId === null) {
-    return mockOrders(farmerId, period, page, pageSize);
-  }
+  const empty: FarmerSalesOrderPage = {
+    list: [], total: 0, page, pageSize, summary: { quantity: 0, amount: 0 }, scope: 'page',
+  };
+  if (!HS_API_ENABLED || memberId === null) return empty;
   const { from, to } = yearRange(period);
   try {
     const res = await getSalesByFarmer({
@@ -142,7 +145,7 @@ export async function fetchFarmerSalesOrders(
       scope: 'page',
     };
   } catch {
-    return mockOrders(farmerId, period, page, pageSize);
+    return empty;
   }
 }
 
@@ -201,7 +204,7 @@ export async function fetchFarmerTrace(
   tab: FarmerTraceTabKey,
 ): Promise<FarmerTraceRecord[]> {
   const memberId = memberIdOf(farmerId);
-  if (!HS_API_ENABLED || memberId === null) return mockTrace(farmerId, tab);
+  if (!HS_API_ENABLED || memberId === null) return [];
   try {
     // memberId 即 hs_member_apply.id，销售 / 检测 / 合格证 / 养殖记录 / 水质均按该 id 关联
     switch (tab) {
@@ -227,6 +230,6 @@ export async function fetchFarmerTrace(
       }
     }
   } catch {
-    return mockTrace(farmerId, tab);
+    return [];
   }
 }

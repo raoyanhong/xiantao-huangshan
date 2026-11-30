@@ -1518,7 +1518,7 @@ body.dark .head-right button,body.dark .head-right .stamp{color:#d9eeff;backgrou
 .cr span{font-size:15px;line-height:20px;border-radius:4px;background:#eef8ffed;color:var(--brand);box-shadow:none}
 .cr.active i{    box-shadow: rgba(22, 133, 207, 0.2) 0px 0px 0px 3px, rgba(22, 133, 207, 0.267) 0px 4px 16px;background: var(--selected);border-color: rgb(255, 255, 255);}
 body.dark .cr span{background:#12335bf2;color:#d9eeff}
-body.map-only #filterbar{top:120px;left:490px;right:806px;justify-content:flex-start}
+body.map-only #filterbar{top:120px;left:440px;right:806px;justify-content:flex-start}
 select{height:38px;border-radius:6px;font-size:17px;background:#f8fcffed}
 .pill{font-size:15px;border-radius:4px;white-space:nowrap}
 body.map-only #map-actions{top:120px;right:554px;gap:8px;z-index:12}

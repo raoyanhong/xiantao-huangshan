@@ -4,7 +4,6 @@
       v-for="item in items"
       :key="item.layerKey"
       class="cp-kpi"
-      :class="{ 'cp-kpi-act': isToggleable(item) }"
       :data-farm-toggle="item.layerKey"
       :title="layerTitle(item)"
       @click="onClick(item)"
@@ -20,21 +19,17 @@
 
 <script setup lang="ts">
 import type { FarmKpi, FarmLayerKey } from '../types'
+
 import iconFarmer from '@/assets/image/farm/kpi-member.png'
 import iconArea from '@/assets/image/farm/kpi-area.png'
 import iconPond from '@/assets/image/farm/kpi-pond.png'
 import iconBox from '@/assets/image/farm/kpi-cage.png'
 
-const props = defineProps<{
+defineProps<{
   items: FarmKpi[]
-  /** 当前已叠加的图层（与地图可见性一致） */
-  activeKeys: FarmLayerKey[]
-  /** 可切换的地图图层；未列出的 KPI 仅展示数值，不提供点击入口 */
-  toggleable: FarmLayerKey[]
 }>()
 
 const emit = defineEmits<{
-  'toggle-layer': [key: FarmLayerKey, label: string]
   /** 点击「养殖会员」统计：打开右侧会员列表面板 */
   'member-list': []
 }>()
@@ -47,26 +42,15 @@ const ICONS: Record<FarmLayerKey, string> = {
   box: iconBox,
 }
 
-function isToggleable(item: FarmKpi) {
-  return props.toggleable.includes(item.layerKey)
-}
-
+/** KPI 只做数值展示；「养殖会员」额外作为会员列表入口，图层显隐统一由图层管理控制 */
 function onClick(item: FarmKpi) {
-  // 「养殖会员」是会员列表入口，不再承担图层开关
-  if (item.layerKey === 'farmer') {
-    emit('member-list')
-    return
-  }
-  if (!isToggleable(item)) return
-  emit('toggle-layer', item.layerKey, item.label)
+  if (item.layerKey === 'farmer') emit('member-list')
 }
 
-/** 悬停提示用当前数据值，避免写死原型演示数字 */
 function layerTitle(item: FarmKpi) {
   const value = `${item.value}${item.unit || ''}`
-  if (item.layerKey === 'farmer') return `查看养殖会员列表：${value}`
-  return isToggleable(item)
-    ? `叠加：${value} ${item.label}图层（再次点击收起）`
+  return item.layerKey === 'farmer'
+    ? `查看养殖会员列表：${value}`
     : `${value} ${item.label}`
 }
 </script>

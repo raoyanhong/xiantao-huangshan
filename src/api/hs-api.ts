@@ -196,19 +196,41 @@ export interface PondGroupStats {
   avgArea: number;
 }
 
+/** GeoJSON Polygon / MultiPolygon（部分接口以字符串返回） */
+export interface PondGeometry {
+  type?: string;
+  coordinates?: unknown;
+}
+
 export interface HsPondLocation {
   id: number;
   number?: string | null;
   memberId?: number | null;
   orientation?: string | null;
+  geometry?: PondGeometry | string | null;
   longitude?: string | null;
   latitude?: string | null;
   province?: string | null;
   city?: string | null;
   district?: string | null;
+  communityName?: string | null;
   isDel?: number;
   createTime?: string | null;
   updateTime?: string | null;
+}
+
+/** /pond-locations/map：仅返回有经纬度的塘口，字段较列表精简 */
+export interface PondLocationMapPoint {
+  id: number;
+  number?: string | null;
+  memberId?: number | null;
+  district?: string | null;
+  communityName?: string | null;
+  area?: number | null;
+  orientation?: string | null;
+  longitude?: string | null;
+  latitude?: string | null;
+  geometry?: PondGeometry | string | null;
 }
 
 /** 会员申请全字段：与 api.md 的 66 个 camelCase 字段一致 */
@@ -442,9 +464,14 @@ export function getPondLocations(query?: HsQuery): Promise<PageResult<HsPondLoca
   return hsGet<PageResult<HsPondLocation>>('/pond-locations', query);
 }
 
+/** 塘口地图打点：直接取全量有坐标塘口，不再分页拉列表 */
+export function getPondLocationMapPoints(query?: HsQuery): Promise<PondLocationMapPoint[]> {
+  return hsGet<PondLocationMapPoint[]>('/pond-locations/map', query);
+}
+
 /**
  * 养殖户名下塘口清单：按申请登记 id（hs_member_apply.id）查 /pond-locations，分页拉全量。
- * 口径集中在这里：调用方需先用 resolveMemberApplyId 把地图会员 id 解析成申请 id。
+ * 地图会员 id 即 hs_member_apply.id，可直接作为 memberId 使用。
  */
 export async function getPondLocationsByMember(
   applyId: number,
@@ -488,38 +515,6 @@ export async function getAllMemberApplies(): Promise<HsMemberApply[]> {
     ),
   );
   return [first, ...rest].flatMap(res => res.list || []);
-}
-
-/** hs_member.id → hs_member_apply.id 解析缓存（销售 / 质检 / 塘口位置均按申请 id 关联） */
-const applyIdCache = new Map<number, Promise<number | null>>();
-
-/**
- * 按会员 id 解析对应的申请登记 id：手机号优先，其次同名。
- * 地图气泡带来的是 hs_member.id，而 /pond-locations 与详情数据按申请 id 存储。
- */
-export async function resolveMemberApplyId(memberId: number): Promise<number | null> {
-  let pending = applyIdCache.get(memberId);
-  if (!pending) {
-    pending = (async () => {
-      try {
-        const member = await getMember(memberId);
-        const name = (member.name || '').trim();
-        if (!name) return null;
-        const res = await getMemberApplies({ keyword: name, size: 20 });
-        const phone = (member.contactPhone || '').trim();
-        const list = res.list || [];
-        const matched =
-          (phone && list.find(row => (row.contactPhone || '').trim() === phone)) ||
-          list.find(row => (row.name || '').trim() === name) ||
-          null;
-        return matched ? Number(matched.id) : null;
-      } catch {
-        return null;
-      }
-    })();
-    applyIdCache.set(memberId, pending);
-  }
-  return pending;
 }
 
 export function getMemberApply(id: number): Promise<HsMemberApply> {
@@ -611,6 +606,67 @@ export interface FarmBreedingStats {
 
 export function getFarmBreedingStats(): Promise<FarmBreedingStats> {
   return hsGet<FarmBreedingStats>('/farm-breeding/stats');
+}
+
+/* ------------------------------------------------------------------ */
+/* 包联黄鳝养殖户：全市 / 乡镇 / 村组四级同口径统计                    */
+/* ------------------------------------------------------------------ */
+
+/** /baolian-ponds/stats/overview：四项底数同源，替代本地快照底数 */
+export interface BaolianOverviewStats {
+  farmerCount: number;
+  pondCount: number;
+  totalArea: number;
+  totalCageCount: number;
+  townCount: number;
+  villageCount: number;
+}
+
+/** /baolian-ponds/stats/drill-down：第一层 town（village=null），第二层 village */
+export interface BaolianAreaStats {
+  town: string;
+  village: string | null;
+  farmerCount: number;
+  pondCount: number;
+  totalArea: number;
+  totalCageCount: number;
+}
+
+/** 全市四项底数：健康养殖 KPI 与地图统计使用同一口径 */
+export function getBaolianOverview(query?: HsQuery): Promise<BaolianOverviewStats> {
+  return hsGet<BaolianOverviewStats>('/baolian-ponds/stats/overview', query);
+}
+
+/**
+ * 区划下钻：不传 town 返回全部乡镇；传 town 返回该乡镇下所有村组。
+ * 四指标一次返回，无需再拼接 member-applies / pond-locations 两套统计。
+ */
+export function getBaolianDrillDown(query?: HsQuery): Promise<BaolianAreaStats[]> {
+  return hsGet<BaolianAreaStats[]>('/baolian-ponds/stats/drill-down', query);
+}
+
+/** 乡镇筛选项 */
+export function getBaolianTowns(): Promise<string[]> {
+  return hsGet<string[]>('/baolian-ponds/towns');
+}
+
+/** 检测不合格名单：为地图养殖户点位标黄，替代本地 pond-unqualified.json */
+export async function getAllUnqualifiedDetections(): Promise<
+  Array<{ phone: string; memberId: number | null; detDate: string | null }>
+> {
+  const pageSize = 200;
+  const first = await getDetectionReports({ conclusion: '不合格', page: 1, pageSize });
+  const total = Number(first.total) || 0;
+  const rows = [...(first.list || [])];
+  for (let page = 2; page <= Math.ceil(total / pageSize); page += 1) {
+    const res = await getDetectionReports({ conclusion: '不合格', page, pageSize });
+    rows.push(...(res.list || []));
+  }
+  return rows.map(row => ({
+    phone: (row.phone || '').trim(),
+    memberId: row.memberId ?? null,
+    detDate: row.detDate ?? null,
+  }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -728,6 +784,7 @@ export interface HsDetectionReport {
   type?: number | null;
   attUrl?: string | null;
   checkKind?: string | null;
+  memberId?: number | null;
 }
 
 /** 质检报告子项明细（药残分项） */

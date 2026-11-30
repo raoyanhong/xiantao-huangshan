@@ -10,9 +10,6 @@
         <template v-if="data">
           <FarmKpiGrid
             :items="data.kpis"
-            :active-keys="activeKeys"
-            :toggleable="TOGGLE_LAYERS"
-            @toggle-layer="onToggleLayer"
             @member-list="emit('member-list-open')"
           />
           <TownAreaRank />
@@ -25,11 +22,36 @@
         title="气象服务"
         body-class="cp-body cp-farmbody cp-farmweather"
       >
-        <template #header-extra><span class="farm-header-badge">近7日预报</span></template>
+        <template #header-extra>
+          <button type="button" class="farm-header-badge" @click="forecastOpen = true">
+            近7日预报
+          </button>
+        </template>
         <WeatherTab v-if="data" :weather="data.weather" />
         <div v-else-if="error" class="cp-note">{{ error }}</div>
       </PanelShell>
     </div>
+
+    <!-- 地图左下角图例：竖排两项，点击切换对应监测点图层显隐 -->
+    <div class="farm-map-legend">
+      <button
+        v-for="item in LEGEND_LAYERS"
+        :key="item.key"
+        type="button"
+        class="farm-map-legend-item"
+        :class="{ off: hiddenLayers.includes(item.key) }"
+        :title="`${hiddenLayers.includes(item.key) ? '显示' : '隐藏'}${item.label}`"
+        @click="onLegendToggle(item.key, item.label)"
+      >
+        <img :src="item.icon" alt="" /><span>{{ item.label }}</span>
+      </button>
+    </div>
+
+    <WeatherForecastDialog
+      :open="forecastOpen"
+      :weather="data?.weather"
+      @close="forecastOpen = false"
+    />
 
     <Teleport to="#stage">
       <MemberListPanel
@@ -96,10 +118,13 @@ import TownAreaRank from './components/TownAreaRank.vue'
 import WaterQualityStation from './components/WaterQualityStation.vue'
 import TailWaterTab from './components/TailWaterTab.vue'
 import WeatherTab from './components/WeatherTab.vue'
+import WeatherForecastDialog from './components/WeatherForecastDialog.vue'
 import FarmHeaderActions from './components/FarmHeaderActions.vue'
 import FarmDetailDrawer from './components/FarmDetailDrawer.vue'
 import MemberListPanel from './components/MemberListPanel.vue'
-import type { FarmLayerKey, FarmerPondRef, FarmerRecord } from './types'
+import { PIN_WQ_GREEN, PIN_TW_GREEN, PIN_FARMER_SQUARE } from '@/components/map/designMarkers'
+import pondIcon from '@/assets/image/farm/pond-legend.png'
+import type { FarmerPondRef, FarmerRecord } from './types'
 
 defineProps<{
   /** 地图点击养殖户后打开的档案，浮在右侧面板之上展示 */
@@ -112,7 +137,6 @@ defineProps<{
 
 const emit = defineEmits<{
   notify: [message: string]
-  'toggle-layer': [key: string, label: string]
   'farmer-close': []
   'pond-locate': [pond: FarmerPondRef]
   'water-quality-locate': [payload: { lon: number; lat: number; zoom: number; label: string }]
@@ -122,27 +146,30 @@ const emit = defineEmits<{
 }>()
 
 const { data, error, waterQualityError } = useFarmChain()
-const { hiddenLayers } = storeToRefs(useChainStore())
+const chain = useChainStore()
+const { hiddenLayers } = storeToRefs(chain)
 const waterStationRef = ref<InstanceType<typeof WaterQualityStation> | null>(null)
 const tailRef = ref<InstanceType<typeof TailWaterTab> | null>(null)
+/** 「近7日预报」弹框 */
+const forecastOpen = ref(false)
 
-/** 可叠加到地图的 KPI 图层：养殖面积、养殖网箱已无地图点位，仅保留数值展示 */
-const TOGGLE_LAYERS: FarmLayerKey[] = ['farmer', 'pond']
-
-/** KPI 开启态：与地图图层可见性同源（养殖户还受图层面板 subject 开关约束） */
-const activeKeys = computed<FarmLayerKey[]>(() =>
-  TOGGLE_LAYERS.filter(key =>
-    key === 'farmer'
-      ? !hiddenLayers.value.includes('farmer') && !hiddenLayers.value.includes('subject')
-      : !hiddenLayers.value.includes(key),
-  ),
-)
+/**
+ * 图例项与图层管理同源：key 对应 map-layers/config 的图层 key。
+ */
+const LEGEND_LAYERS = [
+  { key: 'subject', label: '养殖户', icon: PIN_FARMER_SQUARE },
+  { key: 'pond', label: '塘口', icon: pondIcon },
+  { key: 'waterQuality', label: '水质监测', icon: PIN_WQ_GREEN },
+  { key: 'tailwater', label: '尾水监测', icon: PIN_TW_GREEN },
+] as const
 
 const stationCount = computed(() => data.value?.waterQuality.devices.length ?? 0)
 
-function onToggleLayer(key: string, label: string) {
-  if (!TOGGLE_LAYERS.includes(key as FarmLayerKey)) return
-  emit('toggle-layer', key, label)
+/** 图例点击：与图层面板共用 hiddenLayers，切换对应图层显隐 */
+function onLegendToggle(key: string, label: string) {
+  const on = hiddenLayers.value.includes(key)
+  chain.setLayer(key, on)
+  emit('notify', `${on ? '已显示：' : '已隐藏：'}${label}`)
 }
 </script>
 
@@ -185,6 +212,61 @@ function onToggleLayer(key: string, label: string) {
   font-size: 16px;
   line-height: 24px;
   color: #164387;
+}
+button.farm-header-badge {
+  font-family: inherit;
+  cursor: pointer;
+}
+button.farm-header-badge:hover {
+  border-color: #2371f7;
+  background: #ffffff;
+  color: #2371f7;
+}
+/* 地图图例：竖排；贴左面板右缘，抬高到底部导航栏之上 */
+.farm-map-legend {
+  position: absolute;
+  left: 440px;
+  bottom: 120px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px;
+  box-shadow: 0px 4px 20px 0px #8DCEFF80 inset;
+  border: 1px solid #E2F2FFB2;
+  background: #E2F2FFB2;
+  border-radius: 4px;
+  color: #164387;
+  font-size: 16px;
+  line-height: 24px;
+}
+.farm-map-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.farm-map-legend-item img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+.farm-map-legend-item.off {
+  opacity: 0.45;
+}
+.farm-map-legend-item:hover:not(.off) {
+  color: #2371f7;
+}
+.farm-map-legend-item:focus-visible {
+  outline: 1px solid #2371f7;
+  outline-offset: 2px;
 }
 </style>
 
@@ -444,6 +526,12 @@ body.dark .cp-farm-left-col .cp-kpis.cp-kpis-icon .cp-kpi b {
 #chain-panel .twm-select-btn b,
 #chain-panel .twm-hd > span {
   font-size: 18px !important;
+}
+body.dark .farm-map-legend {
+  border-color: #1b5a93;
+  background: #0a2a52dd;
+  color: #d8ecff;
+  box-shadow: none;
 }
 body.dark .farm-header-badge {
   background: #0a2a52cc;

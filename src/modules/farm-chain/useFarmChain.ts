@@ -5,12 +5,12 @@ import { getIotWaterQualityData } from '@/api/modules/iot-water-quality'
 import { getWeather } from '@/api/modules/weather'
 import type { FarmChainData } from './types'
 
-/** 「养」面板取数：底数 / 尾水本地快照 + 实时气象 + 物联水质设备最新上报值。 */
+/** 「养」面板取数：四项底数 + 实时气象 + 物联水质设备，全部来自接口。 */
 export function useFarmChain() {
   const data = ref<FarmChainData | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
-  /** 水质接口失败时保留本地数据，并给出轻量提示 */
+  /** 水质接口失败时留空壳，并给出轻量提示 */
   const waterQualityError = ref<string | null>(null)
   let requestSeq = 0
 
@@ -43,7 +43,7 @@ export function useFarmChain() {
       if (live) {
         data.value = { ...data.value, waterQuality: live }
       } else if (env.iotWaterQuality.enabled) {
-        waterQualityError.value = '物联水质接口不可用，当前显示本地数据'
+        waterQualityError.value = '物联水质接口不可用，暂无实时数据'
       }
     } catch (e) {
       if (current === requestSeq) error.value = e instanceof Error ? e.message : '健康养殖数据加载失败'

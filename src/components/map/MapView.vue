@@ -1,19 +1,9 @@
 <template>
   <div ref="mapRef" class="map-view">
-    <div v-show="farmerClustersVisible" class="farmer-cluster-layer" aria-hidden="true">
-      <span
-        v-for="badge in farmerClusterBadges"
-        :key="badge.key"
-        class="farmer-cluster-badge"
-        :style="{
-          left: `${badge.x}px`,
-          top: `${badge.y}px`,
-          width: `${badge.diameter}px`,
-          height: `${badge.diameter}px`,
-        }"
-      >{{ badge.count }}</span>
-    </div>
-    <RegionStatCards v-if="props.regionStats" :cards="regionStatCards" />
+    <RegionStatCards
+      v-if="props.regionStats && !hiddenLayers.includes('subject')"
+      :cards="regionStatCards"
+    />
     <!-- 档案弹窗：仅塘口保留气泡；繁育主体 / 加工企业点位只联动右侧面板 -->
     <div
       v-if="activePopup?.kind === 'pond'"
@@ -33,7 +23,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, reactive, ref, watch } from 'vue';
+import { computed, nextTick, onBeforeUnmount, reactive, ref, watch } from 'vue';
 import { storeToRefs } from 'pinia';
 import { useEelMap } from './useEelMap';
 import { useBusinessLayers } from './useBusinessLayers';
@@ -44,7 +34,7 @@ import { useChainStore } from '@/stores/chain';
 import { useRegionStore } from '@/stores/region';
 import ArchivePopup from './ArchivePopup.vue';
 import RegionStatCards from './RegionStatCards.vue';
-import { useRegionStatCards } from './useRegionStatCards';
+import { useRegionStatCards, type RegionStatLevel } from './useRegionStatCards';
 import type { BreedingSubject } from '@/modules/seed-chain/types';
 import type { ProcessCompany } from '@/modules/process-chain/types';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
@@ -99,6 +89,11 @@ const popStyle = computed(() => ({
   ...(popDescH.value ? { '--pop-desc-h': `${popDescH.value}px` } : {}),
 }));
 
+/** 健康养殖三级缩放：乡镇统计 → 村级统计 → 村级养殖户点位（由统计卡片同步） */
+const regionLevel = ref<RegionStatLevel>('district');
+const activeDistrict = ref<string | null>(null);
+const activeVillage = ref<string | null>(null);
+
 const business = useBusinessLayers(
   viewer,
   activeChain,
@@ -107,10 +102,11 @@ const business = useBusinessLayers(
     onPick: handlePick,
     onUnregisteredPick: onDisposalPick,
     enabled: computed(() => !props.bubblesOnly),
+    regionLevel,
+    activeDistrict,
+    activeVillage,
   },
 );
-const { farmerClusterBadges, farmerClustersVisible } = business;
-
 /** 各类点位的选中态分组：与图层开关联动 */
 const SELECTION_GROUPS: Record<PopupState['kind'], string[]> = {
   seed: ['seed'],
@@ -125,11 +121,21 @@ const { divisions, focus, error: divisionError } = useAdministrativeDivisions(
 );
 
 /** 区划统计卡片：全市乡镇级 / 放大到镇村级，随相机层级自动切换 */
-const { cards: regionStatCards } = useRegionStatCards(
+const {
+  cards: regionStatCards,
+  level: cardLevel,
+  activeDistrict: cardDistrict,
+  activeVillage: cardVillage,
+} = useRegionStatCards(
   viewer,
   divisions,
   computed(() => !!props.regionStats),
 );
+
+// 业务图层按同一层级切换点位显隐：点位级只显示当前村养殖户
+watch(cardLevel, value => { regionLevel.value = value; }, { immediate: true });
+watch(cardDistrict, value => { activeDistrict.value = value; }, { immediate: true });
+watch(cardVillage, value => { activeVillage.value = value; }, { immediate: true });
 
 /**
  * 市界白线与外围遮罩：优先用 WFS 乡镇面 union 生成，几何与乡镇轮廓天然重合；
@@ -251,17 +257,24 @@ function openFarmer(farmer: FarmerRecord, fly = false) {
   } catch (error) {
     console.error('[farmer] 选中态绘制失败', error);
   }
-  if (fly) flyTo(target.lon, target.lat, 6000);
+  if (
+    fly &&
+    Number.isFinite(target.lon) &&
+    Number.isFinite(target.lat) &&
+    !(target.lon === 0 && target.lat === 0)
+  ) {
+    flyTo(target.lon, target.lat, 6000);
+  }
 }
 
 /**
  * 养殖户抽屉塘口清单 → 地图定位并高亮。
- * 有坐标才会调用；地图上找不到该塘口实体时退回点位光晕。
+ * 有坐标才会调用；地图上找不到该塘口实体时只飞行定位，不再补画选中圆圈。
  */
 function focusPond(id: string, lon?: number, lat?: number): boolean {
   if (typeof lon !== 'number' || typeof lat !== 'number') return false;
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return false;
-  if (!business.selectPondById(id)) business.setSelectionPoint(lon, lat, 60, []);
+  business.selectPondById(id);
   flyTo(lon, lat, 4000);
   return true;
 }
@@ -330,12 +343,27 @@ function clearSubject() {
 }
 
 /** 相机飞行 / 交互后重新投影弹窗，避免点位移动导致弹窗脱锚 */
+let unbindPopupCamera: (() => void) | undefined;
+let popupRaf = 0;
 watch(viewer, v => {
   if (!v || v.isDestroyed() || !window.Cesium) return;
   v.scene.camera.moveEnd.addEventListener(() => {
     if (activePopup.value) void placePop();
   });
+  // 平移/滚轮缩放过程中也跟随锚点；rAF 节流，每帧最多重排一次
+  unbindPopupCamera = v.scene.camera.changed.addEventListener(() => {
+    if (!activePopup.value || popupRaf) return;
+    popupRaf = requestAnimationFrame(() => {
+      popupRaf = 0;
+      if (activePopup.value) void placePop();
+    });
+  });
 }, { immediate: true });
+
+onBeforeUnmount(() => {
+  if (popupRaf) cancelAnimationFrame(popupRaf);
+  unbindPopupCamera?.();
+});
 
 /**
  * 环节切换镜头联动（原型 applySegMap）：
@@ -356,7 +384,7 @@ defineExpose({
   error, divisionError, mode, switching, setMode, flyTo, zoomBy, resetView,
   focusDivision, focus, xtEnabled, setXtVisible, catalogEnabled, setCatalogVisible,
   clearRegion: () => region.clear(),
-  selectSubject, openProc, clearPopup, clearSubject,
+  selectSubject, openProc, openFarmer, clearPopup, clearSubject,
   focusPond,
   clearSelection: business.clearSelection,
   closeArchives: clearPopup,
@@ -370,32 +398,6 @@ defineExpose({
   width: 100%;
   height: 100%;
   overflow: hidden;
-}
-.farmer-cluster-layer {
-  position: absolute;
-  inset: 0;
-  /* 高于地图画布，低于左右面板(9)、顶部栏与筛选栏 */
-  z-index: 8;
-  overflow: hidden;
-  pointer-events: none;
-}
-.farmer-cluster-badge {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  border: 2px solid #2371f7;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 0 10px rgba(35, 113, 247, 0.5);
-  color: #2371f7;
-  font-family: Arial, 'Microsoft YaHei', sans-serif;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 1;
-  white-space: nowrap;
 }
 .map-view :deep(.cesium-viewer-bottom) {
   display: none !important;

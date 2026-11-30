@@ -50,6 +50,7 @@
         </div>
       </button>
       <p v-if="loading" class="ml-note">正在加载养殖会员…</p>
+      <p v-else-if="error" class="ml-note">{{ error }}</p>
       <p v-else-if="!rows.length" class="ml-note">未找到匹配的养殖会员</p>
     </div>
 
@@ -71,9 +72,10 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, watch } from 'vue';
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue';
 import SidePanel from '@/components/panel/SidePanel.vue';
 import Pager from '@/components/data-widgets/Pager.vue';
+import { useRegionStore } from '@/stores/region';
 import markNormal from '@/assets/image/farm/member-mark.png';
 import markSelected from '@/assets/image/farm/member-mark-sel.png';
 import phoneIcon from '@/assets/image/farm/icon-phone.png';
@@ -96,7 +98,11 @@ const page = ref(1);
 const keyword = ref('');
 const keywordInput = ref('');
 const loading = ref(false);
+const error = ref('');
 const selectedId = ref(props.activeId || '');
+const region = useRegionStore();
+/** 列表跟随地图区划筛选：选中乡镇时只查该镇养殖户 */
+const district = computed(() => region.selected?.name || '全市');
 
 watch(
   () => props.activeId,
@@ -111,18 +117,30 @@ let loadSeq = 0;
 async function load() {
   const seq = ++loadSeq;
   loading.value = true;
+  error.value = '';
   try {
-    const result = await fetchMemberPage(page.value, keyword.value);
+    const result = await fetchMemberPage(page.value, keyword.value, district.value);
     if (seq !== loadSeq) return;
     rows.value = result.rows;
     total.value = result.total;
     if (page.value > Math.max(1, Math.ceil(total.value / MEMBER_PAGE_SIZE))) {
       page.value = Math.max(1, Math.ceil(total.value / MEMBER_PAGE_SIZE));
     }
+  } catch (e) {
+    if (seq !== loadSeq) return;
+    rows.value = [];
+    total.value = 0;
+    error.value = e instanceof Error ? `养殖会员加载失败：${e.message}` : '养殖会员加载失败';
   } finally {
     if (seq === loadSeq) loading.value = false;
   }
 }
+
+/** 区划切换后回到第一页并重新查询 */
+watch(district, () => {
+  page.value = 1;
+  void load();
+});
 
 function go(next: number) {
   if (next === page.value) return;

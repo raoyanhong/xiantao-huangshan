@@ -14,6 +14,11 @@ interface Cartesian3Ctor {
 interface MapEvent<T> {
   addEventListener(listener: (value: T) => void): () => void;
 }
+type MapCameraChangedEvent = {
+  addEventListener(listener: (value?: unknown) => void, scope?: unknown): () => void;
+  removeEventListener(listener: (value?: unknown) => void, scope?: unknown): void;
+  raiseEvent(): void;
+};
 interface MapViewer {
   terrainProvider: unknown;
   clock: { currentTime: unknown };
@@ -33,6 +38,7 @@ interface MapViewer {
   /** 数据源集合：养殖户点聚合使用独立 CustomDataSource */
   dataSources: { add(dataSource: unknown): unknown; remove(dataSource: unknown, destroy?: boolean): boolean; removeAll(destroy?: boolean): void };
   camera: {
+    changed: MapCameraChangedEvent;
     flyTo(options: { destination: unknown; duration?: number }): void;
     flyToBoundingSphere(boundingSphere: unknown, options?: { offset?: unknown; duration?: number }): void;
     setView(options: { destination: unknown; orientation: { heading: number; pitch: number; roll: number } | { direction: unknown; up: unknown } }): void;
@@ -52,7 +58,7 @@ interface MapViewer {
     morphTo2D(duration?: number): void;
     pick(position: unknown): { id?: unknown } | undefined;
     globe: { show: boolean; baseColor?: unknown; ellipsoid?: unknown; tileLoadProgressEvent: MapEvent<number>; terrainProvider: unknown; depthTestAgainstTerrain: boolean };
-    camera: { moveEnd: { addEventListener(listener: () => void, scope?: unknown): () => void; removeEventListener(listener: () => void, scope?: unknown): void; raiseEvent(): void } };
+    camera: { changed: MapCameraChangedEvent; moveEnd: { addEventListener(listener: () => void, scope?: unknown): () => void; removeEventListener(listener: () => void, scope?: unknown): void; raiseEvent(): void } };
     screenSpaceCameraController: { enableTilt: boolean; enableRotate: boolean; enableLook: boolean; zoomEventTypes?: unknown[] };
     requestRender(): void;
   };

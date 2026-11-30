@@ -17,7 +17,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
-import { HS_API_ENABLED, getMemberApplyStatsByDistrict } from '@/api/hs-api'
+import { HS_API_ENABLED, getBaolianDrillDown } from '@/api/hs-api'
 
 interface RankRow {
   name: string
@@ -28,23 +28,16 @@ interface RankRow {
   unit: string
 }
 
-/** 接口不可用时的演示兜底 */
-const FALLBACK_ROWS: RankRow[] = [
-  { name: '张沟镇', raw: 56000, text: '5.60', unit: '万亩' },
-  { name: '郭河镇', raw: 32500, text: '3.25', unit: '万亩' },
-  { name: '西流河镇', raw: 21600, text: '2.16', unit: '万亩' },
-  { name: '剅河镇', raw: 18000, text: '1.80', unit: '万亩' },
-  { name: '杨林尾镇', raw: 10300, text: '1.03', unit: '万亩' },
-]
-const ROWS = ref<RankRow[]>(FALLBACK_ROWS)
+const ROWS = ref<RankRow[]>([])
 
-/** 乡镇养殖面积 TOP5：取 member-applies/stats/by-district 的 totalArea（亩） */
+/** 乡镇养殖面积 TOP5：取 /baolian-ponds/stats/drill-down 第一层 totalArea（亩），与地图卡片同源 */
 onMounted(async () => {
   if (!HS_API_ENABLED) return
   try {
-    const stats = await getMemberApplyStatsByDistrict({ includeUnassigned: false })
+    const stats = await getBaolianDrillDown({ includeUnassigned: false })
     const rows = stats
-      .map(row => ({ name: row.areaName, raw: Number(row.totalArea) || 0 }))
+      .filter(row => !row.village)
+      .map(row => ({ name: row.town, raw: Number(row.totalArea) || 0 }))
       .filter(row => row.name && row.raw > 0)
       .sort((a, b) => b.raw - a.raw)
       .slice(0, 5)
@@ -53,9 +46,10 @@ onMounted(async () => {
           ? { ...row, text: (row.raw / 10000).toFixed(2), unit: '万亩' }
           : { ...row, text: Math.round(row.raw).toString(), unit: '亩' },
       )
-    if (rows.length) ROWS.value = rows
+    ROWS.value = rows
   } catch {
-    // 保留演示兜底
+    // 接口不可用时留空，不展示写死数值
+    ROWS.value = []
   }
 })
 </script>

@@ -12,7 +12,7 @@ export const useChainStore = defineStore('chain', {
     active: 'seed' as ChainKey,
     /**
      * 被关闭的业务图层（图层弹层勾选状态，地图实体同步隐藏）。
-     * 养殖环节的塘口为「叠加层」，按原型默认关闭，由「养」面板 KPI 开启。
+     * 养殖环节的塘口为「叠加层」，按原型默认关闭，统一由图层管理 / 左侧图例开启。
      */
     hiddenLayers: [...DEFAULT_HIDDEN_LAYERS] as string[],
   }),

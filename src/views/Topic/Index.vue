@@ -35,7 +35,6 @@
         :drawer-farmer="drawerFarmer"
         :member-list-open="memberListOpen"
         :member-active-id="memberActiveId"
-        @toggle-layer="onPanelLayer"
         @farmer-close="closeFarmerDrawer"
         @pond-locate="onPondLocate"
         @water-quality-locate="locate"
@@ -140,6 +139,8 @@ function openMemberList() {
   drawerFarmer.value = null;
   memberListReturn.value = false;
   memberListOpen.value = true;
+  // 打开列表时清掉地图上残留的养殖户选中态
+  mapRef.value?.clearSelection();
 }
 
 function closeMemberList() {
@@ -151,7 +152,8 @@ function onMemberSelect(farmer: FarmerRecord) {
   memberActiveId.value = farmer.id;
   memberListReturn.value = true;
   memberListOpen.value = false;
-  drawerFarmer.value = farmer;
+  // 列表 → 地图联动：高亮点位 / 飞行定位，并异步补齐详情与塘口清单
+  mapRef.value?.openFarmer(farmer, true);
 }
 
 function fit() {
@@ -190,18 +192,6 @@ function onLayerToggle(key: string, on: boolean, name: string) {
 }
 
 /** 「养」面板 KPI 四格：切换对应叠加图层（养殖户 / 面积 / 塘口 / 网箱，可同时开启） */
-function onPanelLayer(layerKey: string, label: string) {
-  const on = !chain.hiddenLayers.includes(layerKey);
-  if (on) {
-    chain.setLayer(layerKey, false);
-    toast('已收起图层：' + label);
-    return;
-  }
-  chain.setLayer(layerKey, true);
-  if (layerKey === 'farmer') chain.setLayer('subject', true);
-  toast('已在图上叠加：' + label);
-}
-
 function locate(payload: { lon: number; lat: number; zoom: number; label: string }) {
   mapRef.value?.flyTo(payload.lon, payload.lat, payload.zoom);
   toast('已定位：' + payload.label);

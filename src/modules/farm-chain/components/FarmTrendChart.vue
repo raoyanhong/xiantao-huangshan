@@ -34,6 +34,8 @@ const props = defineProps<{
   points: FarmTrendPoint[]
   legend: FarmLegendItem[]
   activeKey: string
+  /** 当前指标的合格上下限：有值则画标准虚线（复用旧折线图 WaterQualityChart / TailWaterChart 口径） */
+  standard?: { min?: number; max?: number; unit?: string }
 }>()
 
 const emit = defineEmits<{ select: [key: string] }>()
@@ -50,10 +52,53 @@ const sampled = computed<FarmTrendPoint[]>(() => {
 const values = computed(() => sampled.value.map(point => point.value))
 const isEmpty = computed(() => values.value.every(value => value == null))
 
-/** 设计稿 Y 轴固定 0~8；实测值超界时按 2 的步长自动扩展 */
+/** 标准上下限虚线：最低红、最高蓝，与旧版数据图一致 */
+const standardLines = computed(() => {
+  const limit = props.standard
+  if (!limit) return []
+  const unit = limit.unit ? ` ${limit.unit}` : ''
+  const lines: Array<Record<string, unknown>> = []
+  if (limit.min !== undefined) {
+    lines.push({
+      yAxis: limit.min,
+      label: {
+        formatter: `最低 ${limit.min}${unit}`,
+        position: 'insideEndTop',
+        color: '#B5221B',
+        fontSize: 14,
+      },
+      lineStyle: { color: '#D93B30', type: 'dashed', width: 1.2, opacity: 0.8 },
+    })
+  }
+  if (limit.max !== undefined) {
+    lines.push({
+      yAxis: limit.max,
+      label: {
+        formatter: `最高 ${limit.max}${unit}`,
+        position: 'insideEndTop',
+        color: '#0A6ED1',
+        fontSize: 14,
+      },
+      lineStyle: { color: '#0A4F8A', type: 'dashed', width: 1.2, opacity: 0.8 },
+    })
+  }
+  return lines
+})
+
+/** Y 轴固定 0 起；实测值与标准线都要落进轴范围，超过 8 后按 2 的整数倍扩展 */
 const yMax = computed(() => {
-  const max = Math.max(0, ...values.value.filter((value): value is number => value != null))
+  const list = values.value.filter((value): value is number => value != null)
+  if (props.standard?.min !== undefined) list.push(props.standard.min)
+  if (props.standard?.max !== undefined) list.push(props.standard.max)
+  const max = Math.max(0, ...list)
   return max <= 8 ? 8 : Math.ceil(max / 2) * 2
+})
+
+/** 轴刻度间隔：默认 2；轴范围变大时放宽，避免刻度拥挤 */
+const yInterval = computed(() => {
+  if (yMax.value <= 8) return 2
+  const steps = [2, 4, 5, 10, 20, 50, 100, 200]
+  return steps.find(step => yMax.value / step <= 6) ?? Math.ceil(yMax.value / 6)
 })
 
 const option = computed<EChartsOption>(() => ({
@@ -82,7 +127,7 @@ const option = computed<EChartsOption>(() => ({
     type: 'value',
     min: 0,
     max: yMax.value,
-    interval: 2,
+    interval: yInterval.value,
     axisLine: { show: true, lineStyle: { color: FARM_COLORS.line } },
     axisTick: { show: false },
     axisLabel: { fontSize: 16, color: FARM_COLORS.sub },
@@ -108,6 +153,12 @@ const option = computed<EChartsOption>(() => ({
       },
     },
     emphasis: { scale: 1.2 },
+    markLine: {
+      silent: true,
+      symbol: 'none',
+      animation: false,
+      data: standardLines.value,
+    },
   }],
 }) as EChartsOption)
 </script>

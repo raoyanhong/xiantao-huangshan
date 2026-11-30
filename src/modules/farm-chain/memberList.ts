@@ -1,9 +1,9 @@
 /**
  * 「养殖会员列表」数据层。
  *
- * 真实数据：GET /member-applies?page=&size=&keyword=，返回 { total, page, pageSize, list }。
- * 离线兜底：设计稿演示名单（仅接口不可用 / 未启用真实接口时展示，不参与 KPI 汇总）。
- * 列表行统一映射成 FarmerRecord，详情抽屉据此按 HS-M-<id> 继续走真实销售 / 溯源接口。
+ * 唯一数据源：GET /member-applies?page=&size=&keyword=&district=，返回 { total, page, pageSize, list }。
+ * 接口失败直接抛错，由面板展示错误态，不再回退演示名单。
+ * 列表行统一映射成 FarmerRecord，详情抽屉据此按 HS-M-<id> 走真实详情 / 塘口 / 销售 / 溯源接口。
  */
 import { HS_API_ENABLED, getMemberApplies, type HsMemberApply } from '@/api/hs-api';
 import { memberPhotoList } from './memberPhotos';
@@ -37,60 +37,38 @@ export function memberToFarmer(m: HsMemberApply): FarmerRecord {
   };
 }
 
-/** 设计稿演示名单：接口不可达时仍能完整呈现列表 / 搜索 / 分页交互 */
-const DEMO_ROWS: Array<Pick<FarmerRecord, 'name' | 'tel' | 'addr' | 'area' | 'cage' | 'pond'>> = [
-  { name: '胡中丙', tel: '13451128310', addr: '湖北省仙桃市张沟镇羊子五垸', area: 12, cage: 120, pond: 2 },
-  { name: '向晋尧', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 4, cage: 30, pond: 1 },
-  { name: '向左', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 6, cage: 60, pond: 1 },
-  { name: '向右', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 5, cage: 48, pond: 1 },
-  { name: '向前看', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 8, cage: 80, pond: 2 },
-  { name: '向上', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 7, cage: 70, pond: 1 },
-  { name: '向鲜', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 9, cage: 90, pond: 2 },
-  { name: '张三幅', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 5, cage: 55, pond: 1 },
-  { name: '梁尧', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 6, cage: 62, pond: 1 },
-  { name: '布修', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 4, cage: 40, pond: 1 },
-  { name: '唐一笑', tel: '17371732259', addr: '湖北省仙桃市张沟镇新生村3组', area: 10, cage: 100, pond: 2 },
-];
-
-const DEMO_MEMBERS: FarmerRecord[] = DEMO_ROWS.map((row, i) => ({
-  ...row,
-  id: `DEMO-M-${i + 1}`,
-  no: `DEMO-M-${i + 1}`,
-  town: '张沟镇',
-  type: '网箱养殖',
-  sale: 0,
-  lon: 0,
-  lat: 0,
-  source: 'prototype-demo',
-}));
-
 export interface MemberPage {
   rows: FarmerRecord[];
   total: number;
-  source: 'api' | 'demo';
 }
 
-/** 拉取一页会员；真实接口失败时自动回退演示名单，保证面板不空白 */
-export async function fetchMemberPage(page: number, keyword: string): Promise<MemberPage> {
-  const kw = keyword.trim();
-  if (HS_API_ENABLED) {
-    try {
-      const res = await getMemberApplies({ page, size: MEMBER_PAGE_SIZE, keyword: kw || undefined });
-      return {
-        rows: (res.list || []).map(memberToFarmer),
-        total: Number(res.total) || 0,
-        source: 'api',
-      };
-    } catch {
-      // 落到演示名单
-    }
-  }
-  const matched = DEMO_MEMBERS.filter(
-    m => !kw || m.name.includes(kw) || m.tel.includes(kw) || m.addr.includes(kw),
-  );
+/** WFS 区划名 → member-applies 的 district 名（别名镇） */
+const DISTRICT_ALIAS: Record<string, string> = {
+  沔城回族镇: '沔城',
+  龙华山街道: '龙华山',
+};
+
+function districtParam(district?: string): string | undefined {
+  const name = (district || '').trim();
+  if (!name || name === '全市') return undefined;
+  return DISTRICT_ALIAS[name] || name;
+}
+
+/** 拉取一页会员；失败直接抛错，不做演示数据兜底 */
+export async function fetchMemberPage(
+  page: number,
+  keyword: string,
+  district?: string,
+): Promise<MemberPage> {
+  if (!HS_API_ENABLED) return { rows: [], total: 0 };
+  const res = await getMemberApplies({
+    page,
+    size: MEMBER_PAGE_SIZE,
+    keyword: keyword.trim() || undefined,
+    district: districtParam(district),
+  });
   return {
-    rows: matched.slice((page - 1) * MEMBER_PAGE_SIZE, page * MEMBER_PAGE_SIZE),
-    total: matched.length,
-    source: 'demo',
+    rows: (res.list || []).map(memberToFarmer),
+    total: Number(res.total) || 0,
   };
 }

@@ -6,8 +6,8 @@
 /* ---- 地图控件：竖排放在「一条心」模块左侧 ---- */
 #map-actions {
   top: auto !important;
-  right: 490px !important;
-  bottom: 168px !important;
+  right: 440px !important;
+  bottom: 120px !important;
   flex-direction: column !important;
   gap: 8px !important;
 }

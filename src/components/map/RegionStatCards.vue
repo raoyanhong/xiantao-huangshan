@@ -59,26 +59,24 @@ function cardStyle(card: RegionStatCard) {
 .rsc-layer {
   position: absolute;
   inset: 0;
-  z-index: 24;
+  /* 低于两翼面板(9/21)与顶栏(12)：即便靠近边缘也不会盖住面板 */
+  z-index: 8;
   overflow: hidden;
   pointer-events: none;
 }
 
 .rsc-card {
   position: absolute;
-  /* width: 220px; */
-  /* aspect-ratio: 105 / 86;  */
   transform: translate(-50%, -100%);
   transform-origin: 50% 100%;
   background-repeat: no-repeat;
   background-size: 100% 100%;
   box-sizing: border-box;
-  padding: 10px;
+  padding: 10px  10px 12px 10px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   text-align: center;
   filter: drop-shadow(0 4px 14px rgba(9, 45, 92, 0.25));
 }
@@ -90,7 +88,8 @@ function cardStyle(card: RegionStatCard) {
 
 .rsc-name {
   max-width: 100%;
-  font-size: 18px;
+  font-size: 14px;
+  line-height: 18px;
   font-weight: 700;
   color: #164387;
   white-space: nowrap;
@@ -101,8 +100,7 @@ function cardStyle(card: RegionStatCard) {
 .rsc-grid {
   display: grid;
   grid-template-columns: auto auto;
-  gap: 5px 14px;
-  margin-top: 2px;
+  gap: 3px 10px;
   width: 100%;
   justify-content: center;
 }
@@ -111,25 +109,26 @@ function cardStyle(card: RegionStatCard) {
     display: flex;
     align-items: baseline;
     justify-content: left;
-    gap: 10px;
+    gap: 5px;
     white-space: nowrap;
+    line-height: 18px;
 }
 
 .rsc-grid span {
-  font-size: 16px;
+  font-size: 12px;
   font-weight: 700;
   color: #164387;
 }
 
 .rsc-grid b {
-  font-size: 22px;
+  font-size: 16px;
   color: #2371f7;
 }
 
 /* 面积单位随数字基线对齐，按镇名色弱化一级 */
 .rsc-grid b i {
   font-style: normal;
-  font-size: 16px;
+  font-size: 12px;
   color: #164387;
 }
 </style>

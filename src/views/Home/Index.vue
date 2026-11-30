@@ -1,7 +1,7 @@
 <template>
   <div id="stage" ref="stageRef">
     <div id="map">
-      <MapView ref="mapRef" bubbles-only region-stats @farmer-open="onFarmerOpen" />
+      <MapView ref="mapRef" bubbles-only @farmer-open="onFarmerOpen" />
       <div id="base-tint"></div>
     </div>
     <div class="map-shade"></div>

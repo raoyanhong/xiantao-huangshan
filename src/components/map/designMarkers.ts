@@ -20,19 +20,19 @@ export const PIN_PROC = iconUrl('pin-proc');
 /** 健康养殖 · 养殖户（户） */
 export const PIN_FARMER = iconUrl('pin-farmer');
 /** 健康养殖 · 最近池塘检测不合格的养殖户（黄色同款水滴） */
-export const PIN_FARMER_UNQUALIFIED = iconUrl('pin-farmer-unqualified');
+export const PIN_FARMER_UNQUALIFIED = iconUrl('pin-farmer-yellow');
 /** 选中点位的光晕圆 */
 export const PIN_SELECT_RING = iconUrl('pin-select-ring');
 
 /**
- * 繁育主体 / 养殖会员：24×32 水滴 PNG（已裁掉画布透明留白，紧贴内容）。
- * 显示尺寸用 PIN_SIZE_SMALL（40×52），比常规水滴略小，比例与原水滴一致不变形。
+ * 养殖会员：70×84 水滴 PNG（蓝色 = 正常户，黄色 = 检测不合格户）。
+ * 显示尺寸用 PIN_SIZE_SMALL（40×48），与 70:84 原图同比例不拉伸。
  */
 /** 种苗繁育企业：蓝色水滴 + 建筑图标（替代原「供」字图标） */
 export const PIN_ENTERPRISE = iconUrl('pin-enterprise');
-export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-32');
-/** 繁育主体 / 养殖会员打点显示尺寸：较 PIN_SIZE 缩小约 11% */
-export const PIN_SIZE_SMALL = { width: 40, height: 52 } as const;
+export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-blue');
+/** 养殖会员打点显示尺寸：按 70×84 画布等比缩放 */
+export const PIN_SIZE_SMALL = { width: 40, height: 48 } as const;
 /** 企业图标：3 倍高清 PNG（210×252），显示 45×54，与 70:84 原图同比例不拉伸 */
 export const PIN_ENTERPRISE_SIZE = { width: 45, height: 54 } as const;
 

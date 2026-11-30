@@ -1,109 +1,67 @@
 <template>
-  <el-dialog
-    v-model="visible"
-    class="xt-dialog xt-detail-dialog"
-    width="780px"
-    append-to="#stage"
-    align-center
-    :lock-scroll="false"
-    :z-index="90"
-    :show-close="false"
-    modal-class="xt-mask"
-    aria-label="销售明细"
+  <GlassDialog
+    :open="open"
+    title="销售明细"
+    dialog-class="sd-dialog"
+    @close="emit('close')"
   >
-    <template #header>
-      <div class="dt-head">
-        <span class="dt-dia" />
-        <div class="dt-txt">
-          <h2>销售明细<em>{{ farmerName ? `${farmerName} · 订单台账` : '订单台账' }}</em></h2>
-        </div>
-        <button class="dt-close" type="button" aria-label="关闭" @click="visible = false">✕</button>
-      </div>
-    </template>
-
-    <div class="dt-bar">
-      <div class="dt-tabs">
+    <div class="sd-toolbar">
+      <h3 class="sd-subtitle">销售列表</h3>
+      <div class="sd-periods" role="tablist" aria-label="销售年份">
         <button
           v-for="item in PERIODS"
           :key="item.k"
           type="button"
+          role="tab"
+          :aria-selected="period === item.k"
           :class="{ on: period === item.k }"
           @click="switchPeriod(item.k)"
         >
           {{ item.n }}
         </button>
       </div>
-      <span class="dt-hint">
-        共 {{ total }} 笔 · {{ result.scope === 'page' ? '本页合计' : '合计' }} ¥{{ money(summary.amount) }}
-      </span>
     </div>
 
-    <div class="dt-table">
-      <div class="dt-scroll">
-        <div class="dt-thead sales-cols">
-          <span>订单编号</span>
-          <span>下单日期</span>
-          <span>客户名称</span>
-          <span>品类</span>
-          <span class="r">数量（斤）</span>
-          <span class="r">金额（元）</span>
-          <span>状态</span>
+    <GlassTable
+      :columns="columns"
+      :rows="result.list"
+      :page="page"
+      :total="total"
+      :page-size="PAGE_SIZE"
+      :loading="loading"
+      row-key="id"
+      @update:page="go"
+    >
+      <template #cell-id="{ value }">
+        <span class="sd-code">{{ orderId(value) }}</span>
+      </template>
+
+      <template #cell-status="{ value }">
+        <i class="sd-status" :class="statusClass(value)">{{ value }}</i>
+      </template>
+
+      <template #summary>
+        <div class="sd-summary">
+          <span class="sd-summary-label">本页合计 · {{ total }} 笔</span>
+          <span class="sd-qty">{{ summary.quantity.toLocaleString('zh-CN') }}<i>斤</i></span>
+          <span class="sd-amount">{{ money(summary.amount) }}<i>元</i></span>
         </div>
+      </template>
 
-        <div v-if="loading" class="dt-empty">正在加载销售明细…</div>
-        <div v-else-if="!result.list.length" class="dt-empty">暂无销售订单</div>
-        <template v-else>
-          <div v-for="order in result.list" :key="order.id" class="dt-row sales-cols">
-            <span class="code">{{ order.id }}</span>
-            <span class="date">{{ order.date }}</span>
-            <span class="customer" :title="order.customer">{{ order.customer }}</span>
-            <span class="category" :title="order.category">{{ order.category }}</span>
-            <span class="r num">{{ order.quantity.toLocaleString('zh-CN') }}</span>
-            <span class="r num">{{ money(order.amount) }}</span>
-            <span><i class="st" :class="statusClass(order.status)">{{ order.status }}</i></span>
-          </div>
-        </template>
-      </div>
+      <template #count>
+        第 <em>{{ page }}</em> / <em>{{ pageCount }}</em> 页 · 每页 <em>{{ PAGE_SIZE }}</em> 条
+      </template>
 
-      <div class="dt-total sales-cols">
-        <span class="sum-label">{{ result.scope === 'page' ? '本页合计' : '合计' }} · {{ total }} 笔</span>
-        <span class="r num">{{ summary.quantity.toLocaleString('zh-CN') }}</span>
-        <span class="r num">{{ money(summary.amount) }}</span>
-        <span class="sum-unit">元</span>
-      </div>
-    </div>
-
-    <div class="dt-foot">
-      <span class="dt-count">
-        第 {{ page }} / {{ pageCount }} 页 · 每页 {{ PAGE_SIZE }} 条
-      </span>
-      <div class="dt-pager">
-        <button type="button" aria-label="上一页" :disabled="page <= 1" @click="go(page - 1)">‹</button>
-        <button
-          v-for="n in pageNumbers"
-          :key="n"
-          type="button"
-          :class="{ on: n === page }"
-          @click="go(n)"
-        >
-          {{ n }}
-        </button>
-        <button
-          type="button"
-          aria-label="下一页"
-          :disabled="page >= pageCount"
-          @click="go(page + 1)"
-        >
-          ›
-        </button>
-      </div>
-    </div>
-  </el-dialog>
+      <template #empty>暂无销售订单</template>
+    </GlassTable>
+  </GlassDialog>
 </template>
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { useEscapeClose } from '@/composables/useEscapeClose';
+import GlassDialog from '@/components/common/GlassDialog.vue';
+import GlassTable from '@/components/common/GlassTable.vue';
+import type { GlassTableColumn } from '@/components/common/glass-table';
 import { fetchFarmerSalesOrders } from '@/api/modules/farmer-detail';
 import type {
   FarmerSalesOrderPage,
@@ -119,21 +77,22 @@ const props = defineProps<{
 
 const emit = defineEmits<{ close: [] }>();
 
-const visible = computed({
-  get: () => props.open,
-  set: value => {
-    if (!value) emit('close');
-  },
-});
-
-useEscapeClose(visible, () => emit('close'));
-
 const PERIODS: Array<{ k: FarmerSalesPeriod; n: string }> = [
   { k: 'year', n: '本年' },
   { k: 'prev', n: '往年' },
 ];
 
 const PAGE_SIZE = 9;
+
+const columns: GlassTableColumn[] = [
+  { prop: 'id', label: '订单编号', width: 158, cellStyle: 'code' },
+  { prop: 'date', label: '下单日期', width: 139, cellStyle: 'date' },
+  { prop: 'customer', label: '客户名称', width: 92 },
+  { prop: 'category', label: '品类', width: 106 },
+  { prop: 'quantity', label: '数量(斤)', width: 66, cellStyle: 'num' },
+  { prop: 'amount', label: '金额(元)', width: 111, cellStyle: 'amount' },
+  { prop: 'status', label: '状态', width: 85, cellStyle: 'status' },
+];
 
 const period = ref<FarmerSalesPeriod>('year');
 const page = ref(1);
@@ -149,15 +108,6 @@ const result = ref<FarmerSalesOrderPage>({
 const total = computed(() => result.value.total);
 const summary = computed(() => result.value.summary);
 const pageCount = computed(() => Math.max(1, Math.ceil(total.value / PAGE_SIZE)));
-
-const pageNumbers = computed(() => {
-  const count = pageCount.value;
-  const span = 5;
-  let start = Math.max(1, page.value - Math.floor(span / 2));
-  const end = Math.min(count, start + span - 1);
-  start = Math.max(1, end - span + 1);
-  return Array.from({ length: end - start + 1 }, (_, i) => start + i);
-});
 
 let loadSeq = 0;
 
@@ -190,6 +140,12 @@ function money(value: number) {
   return value.toLocaleString('zh-CN');
 }
 
+function orderId(value: unknown) {
+  return String(value ?? '')
+    .replace(/\s+/g, '')
+    .replace(/-/g, ' - ');
+}
+
 function statusClass(status: FarmerSalesStatus) {
   if (status === '已完成') return 'done';
   if (status === '已发货') return 'sent';
@@ -212,72 +168,140 @@ watch([() => props.open, () => props.farmerId, period, page], ([open]) => {
 </script>
 
 <style scoped>
-.sales-cols {
-  grid-template-columns: 98px 84px minmax(0, 1fr) 104px 68px 84px 58px;
+.sd-toolbar {
+  flex: none;
+  min-height: 54px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
 }
-.code {
+
+.sd-subtitle {
+  position: relative;
+  margin: 0;
+  padding-left: 14px;
+  font-size: 16px;
+  line-height: 22px;
+  font-weight: 700;
+  color: #164387;
+}
+
+.sd-subtitle::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 0;
+  width: 4px;
+  height: 16px;
+  border-radius: 2px;
+  background: #2371f7;
+}
+
+.sd-periods {
+  display: flex;
+  gap: 4px;
+}
+
+.sd-periods button {
+  min-width: 52px;
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid rgba(143, 199, 232, 0.9);
+  background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  color: #164387;
+  cursor: pointer;
+}
+
+.sd-periods button:hover {
+  color: #2471f7;
+}
+
+.sd-periods button.on {
+  border-color: #2471f7;
+  background: linear-gradient(180deg, #4a9af5 0%, #2471f7 100%);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 #ffcf3f;
+}
+
+.sd-periods button:focus-visible {
+  outline: 2px solid #2471f7;
+  outline-offset: 2px;
+}
+
+.sd-code {
   font-family: Bebas, 'Microsoft YaHei', sans-serif;
-  font-size: 15px;
-  letter-spacing: 0.4px;
-  color: var(--brand);
+  font-size: 16px;
+  letter-spacing: 0.5px;
+  color: #164387;
 }
-.date {
-  font-size: 13px;
-  color: var(--sub);
-}
-.customer,
-.category {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.num {
-  font-family: Bebas, 'Microsoft YaHei', sans-serif;
-  font-size: 15.5px;
-  letter-spacing: 0.3px;
-  color: var(--brand);
-}
-.st {
+
+.sd-status {
   display: inline-block;
   padding: 0 6px;
-  border-radius: 8px;
-  font-size: 12px;
-  line-height: 17px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.35);
+  font-family: inherit;
+  font-size: 16px;
   font-style: normal;
+  line-height: 18px;
   white-space: nowrap;
 }
-.st.done {
-  background: color-mix(in srgb, var(--green) 14%, transparent);
-  color: var(--green);
-}
-.st.sent {
-  background: color-mix(in srgb, var(--accent) 14%, transparent);
-  color: var(--accent);
-}
-.st.pending {
-  background: color-mix(in srgb, var(--orange) 16%, transparent);
-  color: var(--orange);
-}
-.sum-label {
-  grid-column: 1 / 4;
-}
-.sum-unit {
-  font-size: 12px;
-  font-weight: 400;
-  color: var(--sub);
-}
-</style>
 
-<!-- 表头去掉背景图，仅用纯色背景（非 scoped，保证 body.dark 生效） -->
-<style>
-.xt-detail-dialog .dt-thead.sales-cols {
-  color: #3d6f9c;
-  background: #e6f3fd;
-  background-image: none;
+.sd-status.done {
+  color: #1fc45a;
 }
-body.dark .xt-detail-dialog .dt-thead.sales-cols {
-  color: #d8ecff;
-  background: #0f3a64;
-  background-image: none;
+
+.sd-status.sent {
+  color: #2471f7;
+}
+
+.sd-status.pending {
+  color: #ff7b00;
+}
+
+.sd-summary {
+  display: grid;
+  grid-template-columns: 158px 139px 92px 106px 66px 111px 85px;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+}
+
+.sd-summary-label {
+  grid-column: 1 / 5;
+  font-size: 16px;
+  font-weight: 700;
+  color: #164387;
+}
+
+.sd-qty {
+  grid-column: 5;
+  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #2471f7;
+}
+
+.sd-qty i,
+.sd-amount i {
+  margin-left: 4px;
+  font-family: 'Microsoft YaHei', 'PingFang SC', sans-serif;
+  font-size: 16px;
+  font-style: normal;
+  font-weight: 700;
+  color: #164387;
+}
+
+.sd-amount {
+  grid-column: 6;
+  font-family: Bebas, 'Microsoft YaHei', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #ff7b00;
 }
 </style>

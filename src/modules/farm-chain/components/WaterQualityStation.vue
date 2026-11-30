@@ -45,6 +45,7 @@
         :points="trendPoints"
         :legend="WATER_LEGEND"
         :active-key="activeMetric"
+        :standard="activeStandard"
         @select="key => activeMetric = key as WaterMetricKey"
       />
       <div v-else class="wqs-table">
@@ -122,6 +123,11 @@ const detailDevice = ref<WaterQualityDevice | null>(null)
 const selectedKey = ref('')
 const view = ref<'chart' | 'table'>('chart')
 const activeMetric = ref<WaterMetricKey>('dissolvedOxygen')
+/** 当前指标的合格上下限：与 WATER_METRICS / pointColor 同源，传给折线图画标准虚线 */
+const activeStandard = computed(() => {
+  const meta = WATER_METRICS.find(item => item.key === activeMetric.value)
+  return meta ? { min: meta.min, max: meta.max, unit: meta.unit } : undefined
+})
 const history = ref<WaterQualityHistoryResult | null>(null)
 const historyLoading = ref(false)
 const historyError = ref('')
