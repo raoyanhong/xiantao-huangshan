@@ -175,6 +175,7 @@ defineExpose({
   refreshAll() {
     for (const camera of props.cameras) retry(camera)
   },
+  toggleFullscreen,
 })
 
 function pad(value: number): string {

@@ -11,10 +11,10 @@
 
 <script setup lang="ts">
 import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
-import type { CompanyCamera } from '../company-cameras'
+import type { HlsCamera } from '@/types/video'
 
 withDefaults(
-  defineProps<{ cameras: CompanyCamera[]; showBar?: boolean; showTitle?: boolean }>(),
+  defineProps<{ cameras: HlsCamera[]; showBar?: boolean; showTitle?: boolean }>(),
   { showBar: true, showTitle: true },
 )
 </script>

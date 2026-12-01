@@ -96,10 +96,11 @@ import PanelShell from '@/components/panel/PanelShell.vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
 import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import { env } from '@/config/env'
-import { companyCameras } from './company-cameras'
+import { findEnterpriseCameras } from '@/api/modules/enterprise-events'
 import { useSeedChain } from './useSeedChain'
 import SubjectTable from './components/SubjectTable.vue'
 import type { BreedingSubject } from './types'
+import type { HlsCamera } from '@/types/video'
 import kpiTotal from '@/assets/image/seed/kpi-total.png'
 import kpiSpec from '@/assets/image/seed/kpi-spec.png'
 import kpiRate from '@/assets/image/seed/kpi-rate.png'
@@ -124,8 +125,17 @@ const selected = computed<BreedingSubject | null>(() => data.value?.subjects[act
 /** 照片/视频来自 public/mock，按部署目录补前缀 */
 const photoSrc = computed(() => (selected.value?.photo ? `${env.baseUrl}${selected.value.photo}` : ''))
 const videoSrc = computed(() => (selected.value?.video ? `${env.baseUrl}${selected.value.video}` : ''))
-/** 登记过监控点的主体（宏鑫育苗）走 HLS 视频墙，其余保留原企业视频 */
-const monitorCameras = computed(() => companyCameras(selected.value?.id))
+/** 企业名称 → 摄像头编码 → 直播流；查不到点位时沿用原企业视频 */
+const monitorCameras = ref<HlsCamera[]>([])
+watch(selected, (subject, _prev, onCleanup) => {
+  monitorCameras.value = []
+  if (!subject) return
+  let current = true
+  onCleanup(() => { current = false })
+  void findEnterpriseCameras(subject.name).then(list => {
+    if (current) monitorCameras.value = list
+  })
+}, { immediate: true })
 
 /** 存活率按当前主体实时计算，与表格口径一致 */
 const survivalRate = computed(() => {

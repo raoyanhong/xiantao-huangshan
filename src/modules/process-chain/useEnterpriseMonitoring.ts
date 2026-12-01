@@ -1,13 +1,13 @@
 import { computed, ref, watch, type Ref } from 'vue'
 import { HS_API_ENABLED } from '@/api/hs-api'
-import { getEnterpriseCameras } from '@/api/modules/enterprise-events'
-import { companyCameras, type CompanyCamera } from './company-cameras'
+import { findEnterpriseCameras } from '@/api/modules/enterprise-events'
+import type { HlsCamera } from '@/types/video'
 import type { ProcessCompany } from './types'
 
+/** 企业名称 → 摄像头编码 → 直播流；查不到点位时由面板回落到企业视频 */
 export function useEnterpriseMonitoring(company: Ref<ProcessCompany | null>) {
-  const cameras = ref<CompanyCamera[] | null>(null)
-  const localCameras = computed(() => companyCameras(company.value?.id))
-  const monitorCameras = computed(() => cameras.value ?? localCameras.value)
+  const cameras = ref<HlsCamera[] | null>(null)
+  const monitorCameras = computed(() => cameras.value ?? [])
 
   watch(company, (selected, _, onCleanup) => {
     cameras.value = null
@@ -17,17 +17,9 @@ export function useEnterpriseMonitoring(company: Ref<ProcessCompany | null>) {
     let current = true
     onCleanup(() => { current = false })
 
-    const labels = new Map(localCameras.value.map(camera => [camera.code, camera.name]))
-    void getEnterpriseCameras(selected.name).then(rows => {
-      if (!current) return
-      const mapped = new Map<string, CompanyCamera>()
-      for (const row of rows) {
-        const code = row.cameraCode?.trim()
-        if (!code || row.isDel !== 0 || mapped.has(code)) continue
-        mapped.set(code, { code, name: row.remark?.trim() || labels.get(code) || `监控点 ${mapped.size + 1}` })
-      }
-      cameras.value = [...mapped.values()]
-    }).catch(() => { /* 请求失败时沿用工程内已登记的监控点位。 */ })
+    void findEnterpriseCameras(selected.name).then(rows => {
+      if (current) cameras.value = rows
+    })
   }, { immediate: true })
 
   return { monitorCameras }

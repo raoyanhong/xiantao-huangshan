@@ -38,8 +38,21 @@
 
   <div class="cp-topic-side cp-topic-host">
     <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 270" title="市场波动预警" body-class="cp-body cp-salebody">
+      <template #header-extra>
+        <div class="cp-topic-tabs">
+          <button type="button" class="is-active" @click="videoRef?.toggleFullscreen()">全屏</button>
+        </div>
+      </template>
       <div class="cp-topic-body">
-        <WarningList :warnings="viewData.warnings" />
+        <HlsVideoWall
+          ref="videoRef"
+          v-if="MARKET_CAMERAS.length"
+          :cameras="MARKET_CAMERAS"
+          :layouts="[1]"
+          :show-title="false"
+          :show-bar="false"
+          auto-layout
+        />
       </div>
     </PanelShell>
 
@@ -91,16 +104,20 @@ import BlockTitle from '@/components/panel/BlockTitle.vue'
 import PhotoPair from '@/components/data-widgets/PhotoPair.vue'
 import TagRows from '@/components/data-widgets/TagRows.vue'
 import TrendLine from '@/components/charts/TrendLine.vue'
+import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import '@/styles/topic-panel.css'
 import { resolveSaleImage, SALE_KPI_ICONS } from './assets'
 import { SALE_FIGMA_DATA } from './figmaData'
 import { createSalePrices, createSaleWarnings, getSaleDay } from './priceData'
 import { useSaleChain } from './useSaleChain'
 import PriceGuide from './components/PriceGuide.vue'
-import WarningList from './components/WarningList.vue'
 import MarketAnalysis from './components/MarketAnalysis.vue'
 
+/** 张沟检测市场的监控点（编号与视频平台 cameraIndexCode 一致） */
+const MARKET_CAMERAS = [{ code: '42900401001320002282', name: '张沟检测市场' }]
+
 const mounted = ref(false)
+const videoRef = ref<InstanceType<typeof HlsVideoWall> | null>(null)
 const saleDay = ref(getSaleDay())
 const saleDayTimer = window.setInterval(() => {
   saleDay.value = getSaleDay()
