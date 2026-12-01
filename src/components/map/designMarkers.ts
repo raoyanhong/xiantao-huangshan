@@ -21,14 +21,14 @@ export const PIN_PROC = iconUrl('pin-proc');
 export const PIN_PROC_SIZE = { width: 45, height: 54 } as const;
 /** 健康养殖 · 养殖户（户） */
 export const PIN_FARMER = iconUrl('pin-farmer');
-/** 健康养殖 · 检测合格或检测状态为空的养殖户 */
-export const PIN_FARMER_GREEN = iconUrl('pin-farmer-green');
+/** 健康养殖 · 养殖户原有的蓝色水滴图标 */
+export const PIN_FARMER_SQUARE = iconUrl('pin-farmer-blue');
 /** 健康养殖 · 检测不合格的养殖户 */
 export const PIN_FARMER_UNQUALIFIED = iconUrl('pin-farmer-yellow');
 
 /** 直接按点位接口的检测状态选图标，旧记录缺少状态时沿用空值规则。 */
 export const farmerPin = (detectionStatus?: string | null): string =>
-  detectionStatus === '不合格' ? PIN_FARMER_UNQUALIFIED : PIN_FARMER_GREEN;
+  detectionStatus === '不合格' ? PIN_FARMER_UNQUALIFIED : PIN_FARMER_SQUARE;
 /** 养殖会员打点显示尺寸：按 70×84 画布等比缩放 */
 export const PIN_SIZE_SMALL = { width: 40, height: 48 } as const;
 
