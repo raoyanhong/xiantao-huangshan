@@ -32,7 +32,7 @@
     <div ref="previewList" class="cp-disposal-rows" :tabindex="previewRows.length ? 0 : undefined" role="region" :aria-label="`${active.label}事件预览`">
       <div v-if="previewRows.length" class="cp-disposal-track">
         <div v-for="(row, index) in previewRows" :key="row.id" class="cp-disposal-row">
-          <button class="nm" type="button" :title="row.eventTitle" @click="emit('select', row, index === 0)">{{ row.eventTitle }}</button>
+          <button class="nm" type="button" :title="row.eventTitle" @click="emit('select', row, index)">{{ row.eventTitle }}</button>
           <button
             type="button"
             :disabled="!disposalCoordinates(row)"
@@ -52,7 +52,7 @@
       :status="active.label"
       :demo-rows="demoRows"
       :remote="remote"
-      @select="(row, isFirstRow) => emit('select', row, isFirstRow)"
+      @select="selectFromRecords"
       @locate="moreOpen = false; emit('locate', $event)"
     />
   </div>
@@ -75,7 +75,7 @@ type StatusCard = typeof DISPOSAL_STATES[number]
 const props = defineProps<{ board?: DisposalBoard; detailOpen?: boolean }>()
 const emit = defineEmits<{
   locate: [row: DisposalRow]
-  select: [row: DisposalRow, isFirstRow: boolean]
+  select: [row: DisposalRow, boardRowIndex: number]
   points: [rows: DisposalRow[]]
   notify: [message: string]
 }>()
@@ -101,6 +101,12 @@ const previewRows = computed(() => remote ? rows.value : demoRows.value.slice(0,
 const emptyMessage = computed(() => remote || demoGroup.value?.rows
   ? `暂无${active.value.label}记录`
   : `${active.value.label}演示明细暂未提供`)
+
+function selectFromRecords(row: DisposalRow) {
+  // 筛选和翻页会改变明细行号，固定图片仍以看板记录的顺序为准。
+  const boardRowIndex = previewRows.value.findIndex(item => item.id === row.id)
+  emit('select', row, boardRowIndex)
+}
 
 function countOf(group: StatusCard) {
   if (remote) return stats.value?.[group.count]?.toLocaleString('en-US') ?? '—'

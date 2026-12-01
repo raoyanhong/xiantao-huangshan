@@ -66,7 +66,7 @@
       <DisposalEventDialog
         :open="eventOpen"
         :event="selectedEvent"
-        :show-featured-photo="showFeaturedPhoto"
+        :board-row-index="boardRowIndex"
         @close="eventOpen = false"
       />
     </template>
@@ -124,7 +124,7 @@ const marketOpen = ref(false)
 const batchOpen = ref(false)
 const eventOpen = ref(false)
 const selectedEvent = ref<DisposalRow>()
-const showFeaturedPhoto = ref(false)
+const boardRowIndex = ref(-1)
 const emit = defineEmits<{
   notify: [message: string]
   locate: [payload: { lon: number; lat: number; zoom: number; label: string }]
@@ -187,9 +187,9 @@ function onLocate(row: DisposalRow) {
   if (coordinates) emit('locate', { ...coordinates, zoom: 6000, label: row.eventTitle })
 }
 
-function onSelectEvent(row: DisposalRow, isFirstRow = false) {
+function onSelectEvent(row: DisposalRow, index = -1) {
   selectedEvent.value = row
-  showFeaturedPhoto.value = isFirstRow
+  boardRowIndex.value = index
   eventOpen.value = true
 }
 
