@@ -56,8 +56,38 @@ export interface LabelPreset {
 export const LABELS = {
   // 图标中心对齐锚点、显示高 54px（半高 27）；标签顶边下移到 32px，留 5px 间距不遮挡图标
   seed: { font: '700 18px "Microsoft YaHei",sans-serif', textColor: '#164387', bg: { color: '#DCEEFF', alpha: 0.78 }, paddingX: 8, paddingY: 3, offsetY: 32, scale: 1 },
-  farmer: { font: '700 11px "Microsoft YaHei",sans-serif', bg: { color: '#0A4F8A', alpha: 0.8 }, paddingX: 5, paddingY: 1, offsetY: 7.5, scale: 0.88 },
+  farmer: {
+    font: '600 14px "Microsoft YaHei",sans-serif',
+    textColor: '#164387',
+    bg: { color: '#E5F3FF', alpha: 0.94 },
+    paddingX: 6,
+    paddingY: 2,
+    // 点位居中，标签从图标尖角下方 4px 开始绘制。
+    offsetY: Math.ceil(PIN_SIZE_SMALL.height * 0.88 / 2) + 4,
+    scale: 0.88,
+  },
 } satisfies Record<string, LabelPreset>;
+
+export function createPinLabel(sdk: CesiumSdk, text: string, preset: LabelPreset, dark = false, disableDepthTestDistance = 0) {
+  const background = dark && preset.bgDark ? preset.bgDark : preset.bg;
+  const textColor = sdk.Color.fromCssColorString(preset.textColor || '#FFFFFF');
+  return {
+    text,
+    font: preset.font,
+    style: sdk.LabelStyle.FILL_AND_OUTLINE,
+    fillColor: textColor,
+    outlineColor: textColor,
+    outlineWidth: 0,
+    showBackground: true,
+    backgroundColor: sdk.Color.fromCssColorString(background.color).withAlpha(background.alpha),
+    backgroundPadding: new sdk.Cartesian2(preset.paddingX, preset.paddingY),
+    horizontalOrigin: sdk.HorizontalOrigin.CENTER,
+    verticalOrigin: preset.offsetY < 0 ? sdk.VerticalOrigin.BOTTOM : sdk.VerticalOrigin.TOP,
+    pixelOffset: new sdk.Cartesian2(0, preset.offsetY),
+    heightReference: sdk.HeightReference.NONE,
+    disableDepthTestDistance,
+  };
+}
 
 /** 监测点图标画布 70×84，按同比例缩放显示，避免拉伸 */
 export const PIN_MONITOR_SIZE = { width: 40, height: 48 } as const;

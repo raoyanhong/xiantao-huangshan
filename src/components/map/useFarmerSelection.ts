@@ -1,7 +1,7 @@
 import { onBeforeUnmount, watch, type Ref } from 'vue';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
 import { flyToPoint } from './cameraView';
-import { farmerPin, LABELS, PIN_SIZE_SMALL } from './designMarkers';
+import { createPinLabel, farmerPin, LABELS, PIN_SIZE_SMALL } from './designMarkers';
 import { pondRingCentroid } from './pondGeometry';
 
 type MapCoordinate = { lon: number; lat: number };
@@ -34,7 +34,9 @@ export function useFarmerSelection(viewer: Ref<MapViewer | undefined>) {
     const owner = hasPosition(farmer) ? farmer : null;
     if (owner) {
       // 复用通用点的坐标与完整图标样式（包括不合格户标色），确保两个图层完全重合。
-      const original = map.entities.values.find(entity => entity.id === `farmer-hs:${owner.memberId}`);
+      const originalId = `farmer-hs:${owner.memberId}`;
+      const original = map.entities.getById(originalId);
+      const name = owner.name?.trim();
       entities.add({
         id: `current-farmer:${owner.id}`,
         position: original?.position ?? sdk.Cartesian3.fromDegrees(owner.lon, owner.lat, 2),
@@ -45,6 +47,11 @@ export function useFarmerSelection(viewer: Ref<MapViewer | undefined>) {
           heightReference: sdk.HeightReference.NONE,
           disableDepthTestDistance: 0,
         },
+        label: name ? {
+          ...createPinLabel(sdk, name, LABELS.farmer),
+          // 普通点位存在时由它显示名称，避免同一户的两个标签叠绘。
+          show: new sdk.CallbackProperty(() => !map.entities.getById(originalId), false),
+        } : undefined,
       });
     }
     if (!showPonds) return null;

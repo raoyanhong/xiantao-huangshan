@@ -24,6 +24,7 @@ interface MapViewer {
   clock: { currentTime: unknown };
   entities: {
     values: Array<{ id?: string; position?: { getValue(time: unknown): unknown }; billboard?: unknown; label?: unknown }>;
+    getById(id: string): MapViewer['entities']['values'][number] | undefined;
     add(options: {
     name?: string;
     id?: string;
@@ -158,6 +159,7 @@ interface CesiumSdk {
   PolygonHierarchy: new (positions: unknown, holes?: unknown[]) => unknown;
   ImageMaterialProperty: new (options: { image: HTMLCanvasElement; transparent: boolean }) => unknown;
   CallbackPositionProperty: new (callback: () => unknown, isConstant: boolean) => unknown;
+  CallbackProperty: new (callback: () => unknown, isConstant: boolean) => unknown;
   PolylineGlowMaterialProperty: new (options: { color: unknown; glowPower?: number }) => unknown;
   PolylineDashMaterialProperty: new (options: { color: unknown; dashLength?: number; dashPattern?: number }) => unknown;
   CustomDataSource: new (name?: string) => MapCustomDataSource;

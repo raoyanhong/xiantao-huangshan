@@ -24,6 +24,7 @@ import { memberPhotoList } from '@/modules/farm-chain/memberPhotos';
 import {
   PIN_SIZE,
   LABELS,
+  createPinLabel,
   PIN_ENTERPRISE,
   PIN_ENTERPRISE_SIZE,
   PIN_SELECT_RING,
@@ -509,13 +510,9 @@ export function useBusinessLayers(
   }, trackVisibility = true) {
     const v = viewer.value;
     if (!v) return undefined;
-    const dark = theme.mode === 'dark';
-    const bgSpec = dark && o.preset.bgDark ? o.preset.bgDark : o.preset.bg;
-    const textColor = sdk.Color.fromCssColorString(o.preset.textColor || '#FFFFFF');
     const scale = o.iconScale ?? o.preset.scale;
     const width = (o.iconWidth ?? PIN_SIZE.width) * scale;
     const height = (o.iconHeight ?? PIN_SIZE.height) * scale;
-    const above = o.preset.offsetY < 0;
     const disableDepthTestDistance = o.disableDepthTestDistance ?? 0;
     const options = {
       id: o.id,
@@ -529,22 +526,8 @@ export function useBusinessLayers(
         // verticalOrigin: sdk.VerticalOrigin.BOTTOM,
         disableDepthTestDistance,
       },
-      label: {
-        text: o.text,
-        font: o.preset.font,
-        style: sdk.LabelStyle.FILL_AND_OUTLINE,
-        fillColor: textColor,
-        outlineColor: textColor,
-        outlineWidth: 0,
-        showBackground: true,
-        backgroundColor: sdk.Color.fromCssColorString(bgSpec.color).withAlpha(bgSpec.alpha),
-        backgroundPadding: new sdk.Cartesian2(o.preset.paddingX, o.preset.paddingY),
-        horizontalOrigin: sdk.HorizontalOrigin.CENTER,
-        verticalOrigin: above ? sdk.VerticalOrigin.BOTTOM : sdk.VerticalOrigin.TOP,
-        pixelOffset: new sdk.Cartesian2(0, o.preset.offsetY),
-        heightReference: sdk.HeightReference.NONE,
-        disableDepthTestDistance,
-      },
+      // 标签和图标共用实体，跟随图层与视野一起增删。
+      label: o.text ? createPinLabel(sdk, o.text, o.preset, theme.mode === 'dark', disableDepthTestDistance) : undefined,
     };
     const entity = v.entities.add(options) as MapEntity;
     if (trackVisibility) added.push({ e: entity, groups: o.groups, lon: o.lon, lat: o.lat });
@@ -580,7 +563,7 @@ export function useBusinessLayers(
           iconWidth: PIN_SIZE_SMALL.width,
           iconHeight: PIN_SIZE_SMALL.height,
           preset: LABELS.farmer,
-          text: '',
+          text: farmer.name?.trim() ?? '',
           groups,
           pick: { type: 'farmer', farmer },
         }, false);
