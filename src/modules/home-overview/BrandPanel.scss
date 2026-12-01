@@ -1,0 +1,271 @@
+.card.brand-card {
+  flex: 1;
+  --bc-ink: #164387;
+  --bc-sub: #164387;
+  --bc-num: #2371F7;
+  --bc-note: #33587a;
+  --bc-sep: rgba(12, 72, 132, 0.13);
+}
+
+:global(body.dark .card.brand-card) {
+  --bc-ink: #c8edff;
+  --bc-sub: #8fbee4;
+  --bc-num: #4fc3f7;
+  --bc-note: #cfe6fa;
+  --bc-sep: rgba(143, 190, 228, 0.16);
+}
+
+.brand-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.brand-hero,
+.brand-honor,
+.promo-rows {
+  flex: 0 0 auto;
+  border-radius: 8px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  &:not(.brand-hero) {
+    margin-top: 10px;
+  }
+}
+
+.brand-hero {
+  padding: 10px 15px;
+}
+
+.hero-top {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 100px auto;
+  padding-left: 10px;
+}
+
+.hero-medal {
+  width: 70px;
+  height: 70px;
+  flex: none;
+  object-fit: contain;
+  filter: drop-shadow(0 2px 4px rgba(10, 79, 138, 0.18));
+}
+
+.hero-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hero-lab {
+  letter-spacing: 1px;
+}
+
+.hero-num {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.hero-num b {
+  line-height: 26px;
+}
+
+.hero-num span {
+  line-height: 20px;
+}
+
+.hero-city {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--bc-sep);
+}
+
+.hero-wave {
+  width: 102px;
+  flex: none;
+  object-fit: contain;
+}
+
+.hero-city strong {
+  line-height: 26px;
+}
+
+.brand-honor {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 92px;
+  padding: 10px 12px;
+}
+
+.brand-honor .laurel {
+  width: 46px;
+  flex: none;
+  object-fit: contain;
+}
+
+.honor-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  text-align: center;
+}
+
+.honor-title {
+  line-height: 24px;
+}
+
+.honor-line {
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.honor-gold .award {
+  width: 52px;
+  height: 52px;
+  flex: none;
+  object-fit: contain;
+}
+
+.promo-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.promo {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  min-height: 52px;
+  padding:12px 12px 12px 30px;
+}
+
+.promo + .promo {
+  border-top: 1px solid var(--bc-sep);
+}
+
+.promo img {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin-right: 15px;
+  object-fit: contain;
+}
+
+.promo .p-txt {
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.promo .p-num {
+  line-height: 26px;
+}
+
+.promo .p-unit {
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+.promo .p-note {
+  line-height: 26px;
+  white-space: nowrap;
+}
+
+.logo-block {
+  padding:0 10px;
+}
+
+.logo-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 44px 44px;
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.logo-tile {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 15px;
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #fff 0%, #f2f9ff 100%);
+}
+
+.logo-tile img {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  object-fit: contain;
+}
+
+.logo-tile span {
+  line-height: 22px;
+  white-space: nowrap;
+}
+
+/* 左翼通用字级：相同属性只定义一次，颜色走变量以兼容暗色主题 */
+.t-title {
+  font-weight: 700;
+  font-size: 18px;
+  color: var(--bc-ink);
+}
+
+.t-sub {
+  font-weight: 400;
+  font-size: 16px;
+  color: var(--bc-ink);
+}
+
+.t-name {
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--bc-ink);
+}
+
+.t-num {
+  font-weight: 400;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.t-num--accent {
+  color: var(--bc-num);
+  font-weight: 800;
+}
+
+.t-unit {
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--bc-ink);
+}
+
+:global(body.dark .brand-hero),
+:global(body.dark .brand-honor),
+:global(body.dark .promo-rows),
+:global(body.dark .logo-block) {
+  border-color: #1b5a93;
+  background: linear-gradient(180deg, #0d3a6b 0%, #0a2a52 100%);
+}
+
+:global(body.dark .logo-tile) {
+  border-color: #1b5a93;
+  background: linear-gradient(180deg, #10406f 0%, #0a2a52 100%);
+}
+
+
+:global(body.dark .hero-medal),
+:global(body.dark .award),
+:global(body.dark .laurel) {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35)) saturate(1.05);
+}

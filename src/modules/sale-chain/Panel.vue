@@ -97,7 +97,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
@@ -108,8 +108,9 @@ import HlsVideoWall from '@/components/video/HlsVideoWall.vue'
 import '@/styles/topic-panel.css'
 import { resolveSaleImage, SALE_KPI_ICONS } from './assets'
 import { SALE_FIGMA_DATA } from './figmaData'
-import { createSalePrices, createSaleWarnings, getSaleDay } from './priceData'
+import { createSalePrices, createSaleWarnings } from './priceData'
 import { useSaleChain } from './useSaleChain'
+import { useSaleDay } from './useSaleDay'
 import PriceGuide from './components/PriceGuide.vue'
 import MarketAnalysis from './components/MarketAnalysis.vue'
 
@@ -118,11 +119,7 @@ const MARKET_CAMERAS = [{ code: '42900401001320002282', name: '张沟检测市�
 
 const mounted = ref(false)
 const videoRef = ref<InstanceType<typeof HlsVideoWall> | null>(null)
-const saleDay = ref(getSaleDay())
-const saleDayTimer = window.setInterval(() => {
-  saleDay.value = getSaleDay()
-}, 1000)
-onUnmounted(() => window.clearInterval(saleDayTimer))
+const saleDay = useSaleDay()
 onMounted(() => {
   mounted.value = true
 })
