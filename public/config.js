@@ -42,7 +42,7 @@ window.__APP_CONFIG__ = {
         source: '国家节点',
         service: {
           type: 'wmts',
-          url: 'http://hubei.onemap.mnr.cegn.cn/xiantao/tip-gateway/proxy/e5051bc851c8ba5c9a7cafe16ca09416/ngcc/gh/yjjbnt_20251202/{z}/{y}/{x}?token=tip-token-b80a90488a9021507d6c787b4d06b8d8',
+          url: 'http://hubei.onemap.mnr.cegn.cn/tip-gateway/proxy/e5051bc851c8ba5c9a7cafe16ca09416/ngcc/gh/yjjbnt_20251202/{z}/{y}/{x}?token=tip-token-b80a90488a9021507d6c787b4d06b8d8',
           layer: 'yjjbnt_20251202',
           matrixSet: 'defaulto28mm',
           style: 'default',

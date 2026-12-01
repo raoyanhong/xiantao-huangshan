@@ -77,8 +77,8 @@ export function useCommunityBoundaries(
           : findVisibleTownship(divisions.value, view.corners, view.center);
         if (town) activeCode = town.code.slice(0, 9);
       }
-      // 社区使用绿色，与蓝青色镇街边界保持层级区分。
-      const color = theme.mode === 'dark' ? '#69dca5' : '#35a56f';
+      // 暖橙黄与影像中的植被、水面及蓝青色镇街边界拉开色差。
+      const color = theme.mode === 'dark' ? '#f2c16d' : '#d99d4c';
       const code = activeCode;
       const next = code ? `${code}|${color}` : '';
       if (query === next) return;

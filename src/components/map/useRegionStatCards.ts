@@ -10,12 +10,12 @@ import {
   type BaolianAreaStats,
 } from '@/api/hs-api';
 import {
-  buildTownCentroids, buildVillageCentroids, nearestVillage, resolveDistrictAt, statTownName, toMerged, villageKey,
+  buildTownCentroids, buildVillageCentroids, resolveDistrictAt, statTownName, toMerged, villageKey,
   type MergedStat, type PointAnchor,
 } from './regionStatData';
-import { placeRegionStatCards, showDistrictCardsAtHeight, type RegionStatCard, type RegionStatLevel } from './regionStatLayout';
-
-export type { RegionStatLevel } from './regionStatLayout';
+import {
+  placeRegionStatCards, showDistrictCardsAtHeight, type RegionStatCard, type RegionStatLevel,
+} from './regionStatLayout';
 
 /** 缩放层级阈值（相机高度）：带滞后带，避免临界闪烁 */
 const ENTER_POINT_HEIGHT = 9000;
@@ -33,7 +33,6 @@ export function useRegionStatCards(
   const cards = ref<RegionStatCard[]>([]);
   const level = ref<RegionStatLevel>('district');
   const activeDistrict = ref<string | null>(null);
-  const activeVillage = ref<string | null>(null);
   const districtStats = shallowRef<MergedStat[]>([]);
   const communityStats = shallowRef<Record<string, MergedStat[]>>({});
   const originalFarmDivision = shallowRef<AdministrativeDivision>();
@@ -143,54 +142,20 @@ export function useRegionStatCards(
     const lat = cartographic ? sdk.Math.toDegrees(cartographic.latitude) : NaN;
     const height = v.camera.positionCartographic.height;
     showDistrictCards = showDistrictCardsAtHeight(height, showDistrictCards);
+
     const district = resolveDistrictAt(lon, lat, divisions.value, townCentroids.value);
-    // 后端只对部分镇录入了村级区划编码：无下钻数据的镇不切层级
+    // 保留原有乡镇下钻条件，进入点位级时不再查找当前村。
     const drillable = !!district && districtStats.value.some(stat => stat.town === district);
-
-    let nextLevel = level.value;
-    let nextDistrict = activeDistrict.value;
-    let nextVillage = activeVillage.value;
-    if (height > EXIT_COMMUNITY_HEIGHT || !drillable) {
-      nextLevel = 'district';
-      nextDistrict = null;
-      nextVillage = null;
-    } else if (level.value === 'point') {
-      if (height > EXIT_POINT_HEIGHT) nextLevel = 'community';
-      else if (district !== activeDistrict.value) {
-        nextDistrict = district;
-        nextVillage = nearestVillage(communityStats.value[district] || [], villageCentroids.value, lon, lat);
-        if (!nextVillage) nextLevel = 'community';
-      }
-    } else if (height < ENTER_POINT_HEIGHT) {
-      const village = district && nearestVillage(communityStats.value[district] || [], villageCentroids.value, lon, lat);
-      if (village) {
-        nextLevel = 'point';
-        nextDistrict = district;
-        nextVillage = village;
-      } else if (level.value === 'community' && height < ENTER_COMMUNITY_HEIGHT && district) {
-        nextLevel = 'community';
-        nextDistrict = district;
-        nextVillage = null;
-      }
-    } else if (level.value === 'community') {
-      if (district !== activeDistrict.value) {
-        nextDistrict = district;
-        nextVillage = null;
-      }
-    } else if (height < ENTER_COMMUNITY_HEIGHT && district) {
-      nextLevel = 'community';
-      nextDistrict = district;
-      nextVillage = null;
+    const currentLevel = level.value;
+    let nextLevel: RegionStatLevel = 'district';
+    if (drillable && height <= EXIT_COMMUNITY_HEIGHT) {
+      const showPoints = currentLevel === 'point' ? height <= EXIT_POINT_HEIGHT : height < ENTER_POINT_HEIGHT;
+      if (showPoints) nextLevel = 'point';
+      else if (currentLevel !== 'district' || height < ENTER_COMMUNITY_HEIGHT) nextLevel = 'community';
     }
-
-    if (nextLevel === 'community' && nextDistrict && !communityStats.value[nextDistrict]) {
-      void ensureCommunity(nextDistrict);
-    }
-    if (nextLevel !== level.value || nextDistrict !== activeDistrict.value || nextVillage !== activeVillage.value) {
-      level.value = nextLevel;
-      activeDistrict.value = nextDistrict;
-      activeVillage.value = nextVillage;
-    }
+    level.value = nextLevel;
+    activeDistrict.value = nextLevel === 'district' ? null : district;
+    if (nextLevel === 'community' && district) void ensureCommunity(district);
     schedule();
   }
 
@@ -287,5 +252,5 @@ export function useRegionStatCards(
     unbindCamera?.();
   });
 
-  return { cards, level, activeDistrict, activeVillage, loading };
+  return { cards, level, activeDistrict, loading };
 }

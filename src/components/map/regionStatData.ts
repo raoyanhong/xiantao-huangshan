@@ -113,25 +113,3 @@ export function buildVillageCentroids(rows: MergedStat[], divisions: Administrat
 export function villageKey(row: MergedStat) {
   return `${row.town}|${row.name}`;
 }
-
-/** 相机中心最近的村组：点位级下钻的目标村 */
-export function nearestVillage(
-  rows: MergedStat[],
-  villageCentroids: Map<string, PointAnchor>,
-  lon: number,
-  lat: number,
-): string | null {
-  if (!rows.length) return null;
-  let best: string | null = null;
-  let bestDistance = Infinity;
-  for (const row of rows) {
-    const center = villageCentroids.get(villageKey(row));
-    if (!center) continue;
-    const d = Math.hypot((center.lon - lon) * Math.cos((lat * Math.PI) / 180), center.lat - lat);
-    if (d < bestDistance) {
-      bestDistance = d;
-      best = row.name;
-    }
-  }
-  return best;
-}

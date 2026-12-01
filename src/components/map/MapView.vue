@@ -36,7 +36,7 @@ import { useChainStore } from '@/stores/chain';
 import { useRegionStore } from '@/stores/region';
 import ArchivePopup from './ArchivePopup.vue';
 import RegionStatCards from './RegionStatCards.vue';
-import { useRegionStatCards, type RegionStatLevel } from './useRegionStatCards';
+import { useRegionStatCards } from './useRegionStatCards';
 import type { BreedingSubject } from '@/modules/seed-chain/types';
 import type { ProcessCompany } from '@/modules/process-chain/types';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
@@ -93,24 +93,6 @@ const popStyle = computed(() => ({
   ...(popDescH.value ? { '--pop-desc-h': `${popDescH.value}px` } : {}),
 }));
 
-/** 健康养殖三级缩放：乡镇统计 → 村级统计 → 村级养殖户点位（由统计卡片同步） */
-const regionLevel = ref<RegionStatLevel>('district');
-const activeDistrict = ref<string | null>(null);
-const activeVillage = ref<string | null>(null);
-
-const business = useBusinessLayers(
-  viewer,
-  activeChain,
-  hiddenLayers,
-  {
-    onPick: handlePick,
-    onUnregisteredPick: onDisposalPick,
-    enabled: computed(() => !props.bubblesOnly),
-    regionLevel,
-    activeDistrict,
-    activeVillage,
-  },
-);
 const farmerSelection = useFarmerSelection(viewer);
 let pondRequest = 0;
 /** 各类点位的选中态分组：与图层开关联动 */
@@ -133,21 +115,18 @@ const { divisions, focus, error: divisionError } = useAdministrativeDivisions(
 useCommunityBoundaries(viewer, divisions, communityEnabled);
 
 /** 区划统计卡片：全市乡镇级 / 放大到镇村级，随相机层级自动切换 */
-const {
-  cards: regionStatCards,
-  level: cardLevel,
-  activeDistrict: cardDistrict,
-  activeVillage: cardVillage,
-} = useRegionStatCards(
+const { cards: regionStatCards, level: regionLevel } = useRegionStatCards(
   viewer,
   divisions,
   computed(() => !!props.regionStats),
 );
 
-// 业务图层按同一层级切换点位显隐：点位级只显示当前村养殖户
-watch(cardLevel, value => { regionLevel.value = value; }, { immediate: true });
-watch(cardDistrict, value => { activeDistrict.value = value; }, { immediate: true });
-watch(cardVillage, value => { activeVillage.value = value; }, { immediate: true });
+const business = useBusinessLayers(viewer, activeChain, hiddenLayers, {
+  onPick: handlePick,
+  onUnregisteredPick: onDisposalPick,
+  enabled: computed(() => !props.bubblesOnly),
+  farmerPointsEnabled: computed(() => regionLevel.value === 'point'),
+});
 
 /**
  * 市界白线与外围遮罩：优先用 WFS 乡镇面 union 生成，几何与乡镇轮廓天然重合；

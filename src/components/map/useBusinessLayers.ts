@@ -45,26 +45,16 @@ import { divisionContains } from './administrativeDivisions';
 import { flyToPoint } from './cameraView';
 import { pondPolygonsOf } from './pondGeometry';
 import type { MapPick } from './businessTypes';
-import type { RegionStatLevel } from './useRegionStatCards';
+import { watchVisibleFarmerPoints } from './visibleFarmerPoints';
 
 /** 业务实体仅使用 show 控制显隐 */
 type MapEntity = { show: boolean };
 
-/**
- * 真实会员分类中属于养殖主体的分类。
- * hs_member 实际分类仅：网箱养殖 / 稻鳝共作 / 批发商 / 批发市场 / 商场超市 / 冷链物流 / 银行 / 党政机关 / 其他，
- * 地图「养殖户」只取前两类，避免把商户、银行、机关画成养殖户。
- */
+/** 养殖户图层包含养殖类会员和分类尚未填写的会员。 */
 const FARM_MEMBER_CATEGORIES = ['网箱养殖', '稻鳝共作'];
 
 /* 会员照片地址解析已抽到 @/modules/farm-chain/memberPhotos.ts，
    地图户档与列表详情共用同一口径（见文件顶部 import）。 */
-
-/** 真实会员分类是否属于养殖主体（分类缺失时不丢弃） */
-function isFarmMember(p: MemberApplyMapPoint): boolean {
-  const category = (p.categoryName || '').trim();
-  return !category || FARM_MEMBER_CATEGORIES.includes(category);
-}
 
 /** 手机号归一：去空格、横线等非数字字符，兼容 86 前缀 */
 function normalizePhone(raw: unknown): string {
@@ -136,6 +126,8 @@ function pickFlaggedPhones(
 
 /** xthsyzt 养殖户打点 → 地图户档（真实字段优先，缺失字段留空不臆造） */
 function farmerFromHsPoint(p: MemberApplyMapPoint): FarmerRecord | null {
+  const category = (p.categoryName || '').trim();
+  if (category && !FARM_MEMBER_CATEGORIES.includes(category)) return null;
   const lon = Number(p.longitude);
   const lat = Number(p.latitude);
   if (!Number.isFinite(lon) || !Number.isFinite(lat)) return null;
@@ -236,11 +228,8 @@ export interface BusinessLayerOptions {
   onUnregisteredPick?: (id: string) => void;
   /** 是否绘制业务图层；false 时只保留底图与区划（首页总览用） */
   enabled?: Ref<boolean>;
-  /** 健康养殖三级缩放：仅点位级显示养殖户点位，其余层级显示统计卡片 */
-  regionLevel?: Ref<RegionStatLevel>;
-  /** 点位级下钻目标：乡镇 / 村组，按地址匹配养殖户点位 */
-  activeDistrict?: Ref<string | null>;
-  activeVillage?: Ref<string | null>;
+  /** 保留乡镇 → 村组 → 点位的缩放层级。 */
+  farmerPointsEnabled?: Ref<boolean>;
 }
 
 export function useBusinessLayers(
@@ -250,6 +239,8 @@ export function useBusinessLayers(
   options: BusinessLayerOptions = {},
 ) {
   let added: LayerEntity[] = [];
+  let syncFarmerVisibility: (() => void) | undefined;
+  let stopFarmerPoints: (() => void) | undefined;
   let latestRequest = 0;
   let clickHandler: MapScreenSpaceEventHandler | undefined;
   /** 实体 id → 业务数据，供点击命中后回调 */
@@ -520,12 +511,15 @@ export function useBusinessLayers(
   }, { immediate: true });
 
   onBeforeUnmount(() => {
+    latestRequest += 1;
+    stopFarmerPoints?.();
     clickHandler?.destroy();
     clickHandler = undefined;
     removeSelection();
   });
 
   function clear() {
+    stopFarmerPoints?.();
     const v = viewer.value;
     if (!v || v.isDestroyed()) return;
     added.forEach(({ e }) => v.entities.remove(e));
@@ -546,6 +540,7 @@ export function useBusinessLayers(
   /** 图层弹层勾选 + KPI 开关 + 当前区划 → 同步实体显隐 */
   function applyVisibility() {
     added.forEach(entry => { entry.e.show = baseVisible(entry); });
+    syncFarmerVisibility?.();
     if (selectionGroups) {
       const hidden = hiddenLayers.value;
       const visible = selectionGroups.every(g => !hidden.includes(g));
@@ -568,7 +563,8 @@ export function useBusinessLayers(
     iconScale?: number;
     iconWidth?: number;
     iconHeight?: number;
-  }) {
+    disableDepthTestDistance?: number;
+  }, trackVisibility = true) {
     const v = viewer.value;
     if (!v) return undefined;
     const dark = theme.mode === 'dark';
@@ -578,6 +574,7 @@ export function useBusinessLayers(
     const width = (o.iconWidth ?? PIN_SIZE.width) * scale;
     const height = (o.iconHeight ?? PIN_SIZE.height) * scale;
     const above = o.preset.offsetY < 0;
+    const disableDepthTestDistance = o.disableDepthTestDistance ?? 0;
     const options = {
       id: o.id,
       name: o.name,
@@ -588,7 +585,7 @@ export function useBusinessLayers(
         height,
         heightReference: sdk.HeightReference.NONE,
         // verticalOrigin: sdk.VerticalOrigin.BOTTOM,
-        disableDepthTestDistance: 0,
+        disableDepthTestDistance,
       },
       label: {
         text: o.text,
@@ -604,13 +601,68 @@ export function useBusinessLayers(
         verticalOrigin: above ? sdk.VerticalOrigin.BOTTOM : sdk.VerticalOrigin.TOP,
         pixelOffset: new sdk.Cartesian2(0, o.preset.offsetY),
         heightReference: sdk.HeightReference.NONE,
-        disableDepthTestDistance: 0,
+        disableDepthTestDistance,
       },
     };
     const entity = v.entities.add(options) as MapEntity;
-    added.push({ e: entity, groups: o.groups, lon: o.lon, lat: o.lat });
+    if (trackVisibility) added.push({ e: entity, groups: o.groups, lon: o.lon, lat: o.lat });
     if (o.pick) register(o.id, o.pick);
-    return added[added.length - 1];
+    return entity;
+  }
+
+  /** 只为无遮挡区域内的养殖户维护实体，进出视野时增减差异点位。 */
+  function bindFarmerPoints(v: MapViewer, sdk: CesiumSdk, farmers: FarmerRecord[], unqualified: Map<string, UnqualifiedMeta>) {
+    const groups = ['farmer', 'subject'];
+    const pins = new Map<string, { entity: MapEntity; flagged: boolean }>();
+
+    function remove(id: string, entity: MapEntity) {
+      if (!v.isDestroyed()) v.entities.remove(entity);
+      pickIndex.delete(id);
+      pins.delete(id);
+    }
+
+    function update(rows: FarmerRecord[]) {
+      if (v.isDestroyed() || v !== viewer.value) return;
+      const flaggedPhones = pickFlaggedPhones(rows, unqualified);
+      const next = new Map(rows.map(farmer => [`farmer-hs:${farmer.memberId}`, farmer]));
+      let changed = false;
+      for (const [id, pin] of pins) {
+        if (next.has(id)) continue;
+        remove(id, pin.entity);
+        changed = true;
+      }
+      for (const [id, farmer] of next) {
+        const flagged = flaggedPhones.has(normalizePhone(farmer.tel));
+        const pin = pins.get(id);
+        if (pin?.flagged === flagged) continue;
+        if (pin) remove(id, pin.entity);
+        const entity = addPin(sdk, {
+          id, name: farmer.name, lon: farmer.lon, lat: farmer.lat,
+          image: flagged ? PIN_FARMER_UNQUALIFIED : PIN_FARMER_SQUARE,
+          iconWidth: PIN_SIZE_SMALL.width,
+          iconHeight: PIN_SIZE_SMALL.height,
+          preset: LABELS.farmer,
+          text: '',
+          groups,
+          pick: { type: 'farmer', farmer },
+        }, false);
+        if (entity) pins.set(id, { entity, flagged });
+        changed = true;
+      }
+      if (changed) v.scene.requestRender();
+    }
+
+    // 养殖户散点以屏幕投影为准，独立于通用业务图层的区划过滤。
+    const enabled = () => (options.farmerPointsEnabled?.value ?? true)
+      && groups.every(group => !hiddenLayers.value.includes(group));
+    const { refresh, stop } = watchVisibleFarmerPoints(v, sdk, farmers, enabled, update);
+    syncFarmerVisibility = refresh;
+    stopFarmerPoints = () => {
+      stop();
+      for (const [id, pin] of pins) remove(id, pin.entity);
+      syncFarmerVisibility = undefined;
+      stopFarmerPoints = undefined;
+    };
   }
 
   async function render() {
@@ -628,6 +680,7 @@ export function useBusinessLayers(
 
     const requestId = ++latestRequest;
     const chainKey = activeChain.value;
+    if (chainKey !== 'farm') stopFarmerPoints?.();
 
     // 真实接口打点：farm 环节且 useHsApi=true 时取数，失败返回空数组 → 塘口不再上演示数据
     const needMembers = chainKey === 'farm';
@@ -657,8 +710,6 @@ export function useBusinessLayers(
     ]);
 
     const [hsMembers, hsPonds] = hsPoints;
-    // 只保留养殖类会员，商户 / 银行 / 机关等分类不上「养殖户」图层
-    const farmMembers = hsMembers.filter(isFarmMember);
 
     // 请求过期或视图已销毁则丢弃
     if (requestId !== latestRequest || v.isDestroyed()) return;
@@ -687,39 +738,12 @@ export function useBusinessLayers(
     // 健康养殖：养殖户（户）
     if (chainKey === 'farm') {
       // 真实会员先转户档，塘口随后按 member_id 挂到对应养殖户
-      const farmerRecords = farmMembers
+      const farmerRecords = hsMembers
         .map(farmerFromHsPoint)
         .filter((farmer): farmer is FarmerRecord => !!farmer);
       const farmerByMemberId = new Map<number, FarmerRecord>();
       for (const farmer of farmerRecords) {
         if (farmer.memberId !== undefined) farmerByMemberId.set(farmer.memberId, farmer);
-      }
-
-      // 三级缩放：乡镇 / 村级只显示统计卡片；点位级才显示当前村的养殖户点位
-      const regionLevel = options.regionLevel?.value;
-      const village = options.activeVillage?.value?.trim() || '';
-      const showFarmers = !regionLevel || regionLevel === 'point';
-      const shownFarmers = showFarmers && (village || !regionLevel)
-        ? farmerRecords.filter(farmer => !village || farmer.addr.includes(village))
-        : [];
-
-      // 命中名单的养殖户按最新检测日期排序，只保留前 30 户标黄
-      const flaggedPhones = pickFlaggedPhones(shownFarmers, unqualified);
-
-      for (const [i, farmer] of shownFarmers.entries()) {
-        const unqualifiedFarmer = flaggedPhones.has(normalizePhone(farmer.tel));
-        addPin(sdk, {
-          id: `farmer-hs:${farmer.memberId ?? i}`,
-          name: farmer.name,
-          lon: farmer.lon, lat: farmer.lat,
-          image: unqualifiedFarmer ? PIN_FARMER_UNQUALIFIED : PIN_FARMER_SQUARE,
-          iconWidth: PIN_SIZE_SMALL.width,
-          iconHeight: PIN_SIZE_SMALL.height,
-          preset: LABELS.farmer,
-          text: '',
-          groups: ['farmer', 'subject'],
-          pick: { type: 'farmer', farmer },
-        });
       }
 
       // 塘口位置：hs_pond_location 全量打点，坐标为空 / 非法的塘口不上图
@@ -753,6 +777,8 @@ export function useBusinessLayers(
         }));
         if (!farmer.pond && list.length) farmer.pond = list.length;
       }
+
+      bindFarmerPoints(v, sdk, farmerRecords, unqualified);
 
       for (const pond of pondFeatures) {
         if (!Number.isFinite(pond.lon) || !Number.isFinite(pond.lat)) continue;
@@ -840,6 +866,8 @@ export function useBusinessLayers(
           image: PIN_PROC,
           iconWidth: PIN_PROC_SIZE.width,
           iconHeight: PIN_PROC_SIZE.height,
+          // 倾斜视角下，企业图标和名称优先于社区边界线绘制。
+          disableDepthTestDistance: Number.POSITIVE_INFINITY,
           preset: LABELS.seed,
           text: c.short || c.name,
           groups: ['factory'],
@@ -861,9 +889,6 @@ export function useBusinessLayers(
     viewer,
     activeChain,
     () => options.enabled?.value ?? true,
-    () => options.regionLevel?.value ?? null,
-    () => options.activeDistrict?.value ?? null,
-    () => options.activeVillage?.value ?? null,
   ], () => {
     if (viewer.value) void render();
   }, { immediate: true });
@@ -875,6 +900,7 @@ export function useBusinessLayers(
 
   watch(hiddenLayers, applyVisibility, { deep: true });
   watch(() => region.selected, applyVisibility);
+  watch(() => options.farmerPointsEnabled?.value, () => syncFarmerVisibility?.());
 
   return {
     render,
