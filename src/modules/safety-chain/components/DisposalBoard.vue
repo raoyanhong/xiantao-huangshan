@@ -17,7 +17,7 @@
     <BlockTitle class="topic-block-title" :title="active.label">
       <template #action>
         <div class="cp-disposal-actions">
-          <button v-if="statsFailed" class="cp-topic-more" type="button" @click="loadStats">重试统计</button>
+          <button v-if="statsFailed" class="cp-topic-more" type="button" @click="statsRetry++">重试统计</button>
           <button
             v-if="remote"
             class="cp-topic-more"
@@ -50,6 +50,8 @@
     <DisposalRecordsDialog
       v-model="moreOpen"
       :status="active.label"
+      :range-type="rangeType"
+      :revision="revision"
       :demo-rows="demoRows"
       :remote="remote"
       @select="selectFromRecords"
@@ -61,7 +63,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { startVerticalStepScroll } from '@/composables/useVerticalStepScroll'
-import { HS_API_ENABLED } from '@/api/hs-api'
+import { HS_API_ENABLED, type DetectionRangeType } from '@/api/hs-api'
 import {
   getDisposalOverview, getDisposalPoints, getDisposals, type DisposalOverview, type DisposalRow,
 } from '@/api/modules/detection-disposals'
@@ -72,7 +74,12 @@ import DisposalRecordsDialog from './DisposalRecordsDialog.vue'
 
 type StatusCard = typeof DISPOSAL_STATES[number]
 
-const props = defineProps<{ board?: DisposalBoard; detailOpen?: boolean }>()
+const props = defineProps<{
+  board?: DisposalBoard
+  detailOpen?: boolean
+  rangeType: DetectionRangeType
+  revision: number
+}>()
 const emit = defineEmits<{
   locate: [row: DisposalRow]
   select: [row: DisposalRow, boardRowIndex: number]
@@ -86,6 +93,7 @@ const moreOpen = ref(false)
 const showPoints = ref(false)
 const stats = ref<DisposalOverview>()
 const statsFailed = ref(false)
+const statsRetry = ref(0)
 const rows = ref<DisposalRow[]>([])
 const loading = ref(false)
 const failed = ref(false)
@@ -113,16 +121,19 @@ function countOf(group: StatusCard) {
   return props.board?.groups.find(item => item.status === group.status)?.value ?? '—'
 }
 
-async function loadStats() {
+watch([() => props.rangeType, () => props.revision, statsRetry], async ([rangeType, revision], previous, onCleanup) => {
+  if (!remote) return
+  let current = true
+  onCleanup(() => { current = false })
+  if (rangeType !== previous[0] || revision !== previous[1]) stats.value = undefined
   statsFailed.value = false
   try {
-    stats.value = await getDisposalOverview()
+    const result = await getDisposalOverview({ rangeType })
+    if (current) stats.value = result
   } catch {
-    statsFailed.value = true
+    if (current) statsFailed.value = true
   }
-}
-
-if (remote) void loadStats()
+}, { immediate: true })
 
 // 切换状态时从首条开始，鼠标悬停、键盘操作或打开弹窗时暂停轮播。
 watch([previewList, previewRows], ([list, preview], _, onCleanup) => {
@@ -136,7 +147,7 @@ watch([previewList, previewRows], ([list, preview], _, onCleanup) => {
 }, { flush: 'post' })
 
 // 状态切换时立即清空上个状态的明细，迟到的响应直接丢弃。
-watch([active, retry], async ([group], _, onCleanup) => {
+watch([active, () => props.rangeType, () => props.revision, retry], async ([group, rangeType], _, onCleanup) => {
   if (!remote) return
   let current = true
   onCleanup(() => { current = false })
@@ -144,7 +155,7 @@ watch([active, retry], async ([group], _, onCleanup) => {
   loading.value = true
   failed.value = false
   try {
-    const result = await getDisposals({ disposalStatus: group.label, page: 1, pageSize: PREVIEW_SIZE })
+    const result = await getDisposals({ disposalStatus: group.label, rangeType, page: 1, pageSize: PREVIEW_SIZE })
     if (current) rows.value = result.list
   } catch {
     if (current) failed.value = true
@@ -153,13 +164,13 @@ watch([active, retry], async ([group], _, onCleanup) => {
   }
 }, { immediate: true, flush: 'sync' })
 
-watch([showPoints, active], async ([enabled, group], _, onCleanup) => {
+watch([showPoints, active, () => props.rangeType, () => props.revision], async ([enabled, group, rangeType], _, onCleanup) => {
   emit('points', [])
   if (!enabled) return
   let current = true
   onCleanup(() => { current = false })
   try {
-    const points = await getDisposalPoints({ disposalStatus: group.label })
+    const points = await getDisposalPoints({ disposalStatus: group.label, rangeType })
     if (current) {
       emit('points', points)
       if (!points.length) emit('notify', '当前状态暂无可定位的处置事件')

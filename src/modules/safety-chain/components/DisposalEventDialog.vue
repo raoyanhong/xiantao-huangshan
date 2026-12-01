@@ -8,6 +8,8 @@
     :lock-scroll="false"
     :z-index="95"
     :show-close="false"
+    :close-on-click-modal="!busy && !completing"
+    :close-on-press-escape="!busy && !completing"
     modal-class="ded-mask"
     :aria-label="heading"
   >
@@ -15,9 +17,8 @@
       <div class="ded-header">
         <span class="ded-diamond"><i /></span>
         <h2>{{ heading }}</h2>
-        <button class="ded-close" type="button" aria-label="关闭" @click="visible = false">✕</button>
+        <button class="ded-close" type="button" aria-label="关闭" :disabled="Boolean(busy) || completing" @click="visible = false">✕</button>
       </div>
-
       <p v-if="loading || error || !detail" class="ded-state" role="status">
         {{ loading ? '正在加载处置事件…' : error || '暂无处置事件明细' }}
         <button v-if="error && retryable" class="cp-topic-more" type="button" @click="retry++">重试</button>
@@ -29,8 +30,16 @@
             <span>处置事件信息</span>
           </div>
           <div class="ded-info-card">
-            <div class="ded-event-title">{{ detail.title }}</div>
-            <div class="ded-event-time">{{ detail.time }}<template v-if="remoteDetail?.sourceTypeName"> · {{ remoteDetail.sourceTypeName }}</template></div>
+            <div class="ded-event-head">
+              <div class="ded-event-summary">
+                <div class="ded-event-title" :title="detail.title">{{ detail.title }}</div>
+                <div class="ded-event-time">{{ detail.time }}<template v-if="remoteDetail?.sourceTypeName"> · {{ remoteDetail.sourceTypeName }}</template></div>
+              </div>
+              <button ref="actionButton" v-if="actionLabel" class="ded-primary" type="button" :disabled="Boolean(busy)" @click="onAction">
+                {{ busy || actionLabel }}
+              </button>
+            </div>
+            <p v-if="actionError && !completing" class="ded-action-error" role="alert">{{ actionError }}</p>
             <div class="ded-kv-box">
               <div class="ded-kv-row">
                 <span class="k">当事人</span>
@@ -50,7 +59,6 @@
               </div>
             </div>
           </div>
-
           <div class="ded-subhead ded-media-head">
             <span>视频及图片</span>
             <a v-if="reportUrl" class="ded-report-link" :href="reportUrl" target="_blank" rel="noopener noreferrer">查看检测报告</a>
@@ -63,14 +71,14 @@
                 <button type="button" class="cp-video-tab" role="tab" :aria-selected="completedTab === 'video'" @click="completedTab = 'video'">视频</button>
               </div>
               <div v-if="completedTab === 'photo'" class="ded-media-photos" role="tabpanel" aria-label="图片">
-                <img v-for="(photo, index) in completedPhotos" :key="photo" :src="photo" :alt="`已办结照片 ${index + 1}`" />
+                <img v-for="(photo, index) in displayedPhotos" :key="photo" :src="photo" :alt="`已办结照片 ${index + 1}`" />
+                <p v-if="!displayedPhotos.length" class="ded-state">暂无图片</p>
               </div>
               <DisposalVideoCarousel v-else :videos="completedVideos" />
             </div>
             <p v-else class="ded-state ded-media-placeholder">暂无影像资料</p>
           </div>
         </div>
-
         <!-- 右侧：处置流程 (286px) -->
         <div class="ded-right">
           <div class="ded-subhead">
@@ -78,11 +86,17 @@
           </div>
           <div class="ded-flow-card">
             <ol class="ded-timeline">
-              <li v-for="step in flow" :key="step.tag" :class="`is-${step.phase}`" :aria-current="step.phase === 'current' ? 'step' : undefined">
+              <li v-for="(step, index) in flow" :key="index" :class="`is-${step.phase}`" :aria-current="step.phase === 'current' ? 'step' : undefined">
                 <strong>{{ step.tag }}</strong>
                 <time v-if="step.time">{{ step.time }}</time>
-                <p>{{ step.content }}</p>
+                <p v-if="step.content">{{ step.content }}</p>
                 <p v-if="step.contact" class="ded-flow-contact" title="包保人示例姓名">包保人：{{ step.contact }}</p>
+                <p v-if="step.operator">办理人：{{ step.operator }}</p>
+                <ul v-if="step.attachments?.length || (index === flow.length - 1 && archivedAttachments.length)" class="ded-attachments">
+                  <li v-for="(url, fileIndex) in step.attachments?.length ? step.attachments : archivedAttachments" :key="url">
+                    <a :href="url" target="_blank" rel="noopener noreferrer">查看附件 {{ fileIndex + 1 }}</a>
+                  </li>
+                </ul>
               </li>
             </ol>
           </div>
@@ -90,47 +104,118 @@
       </div>
     </div>
   </el-dialog>
+  <el-dialog
+    :model-value="completing && open"
+    class="xt-dialog ded-dialog ded-completion-dialog"
+    width="520px"
+    append-to="#stage"
+    align-center
+    destroy-on-close
+    :lock-scroll="false"
+    :z-index="110"
+    :show-close="false"
+    :close-on-click-modal="false"
+    :close-on-press-escape="!busy"
+    modal-class="ded-mask"
+    aria-label="办结事件"
+    @update:model-value="!$event && closeCompletion()"
+  >
+    <div class="ded-header">
+      <span class="ded-diamond"><i /></span>
+      <h2>办结事件</h2>
+      <button class="ded-close" type="button" aria-label="关闭办结表单" :disabled="Boolean(busy)" @click="closeCompletion">✕</button>
+    </div>
+    <DisposalCompletionForm :busy="busy" :error="actionError" @cancel="closeCompletion" @submit="onComplete" />
+  </el-dialog>
 </template>
-
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import { HsApiError } from '@/api/hs-api'
-import { getDisposal, type DisposalDetail, type DisposalRow } from '@/api/modules/detection-disposals'
+import { computed, nextTick, ref, toRaw, watch } from 'vue'
+import { HS_API_ENABLED, HsApiError } from '@/api/hs-api'
+import { getDisposal, getDisposalProcess, type DisposalDetail, type DisposalRow } from '@/api/modules/detection-disposals'
 import VideoWall from '@/modules/farm-chain/components/VideoWall.vue'
 import DisposalVideoCarousel from './DisposalVideoCarousel.vue'
 import { SAFETY_FIGMA_DATA, type DisposalEventDetail } from '../figmaData'
 import { disposalTime } from '../disposal'
-import { buildDisposalFlow } from '../disposal-flow'
+import { buildDisposalFlow, disposalAttachmentLinks } from '../disposal-flow'
 import { pickCompletedPhotos } from '../disposal-photos'
 import { buildCompletedVideos } from '../disposal-videos'
+import DisposalCompletionForm from './DisposalCompletionForm.vue'
+import { useDisposalActions } from './useDisposalActions'
 import '@/styles/embedded-media-tabs.css'
-
 const props = defineProps<{
   open: boolean
   event?: DisposalRow
   boardRowIndex?: number
 }>()
-
 const emit = defineEmits<{
   close: []
+  updated: []
+  notify: [message: string]
 }>()
-
 const visible = computed({
   get: () => props.open,
   set: value => {
     if (!value) emit('close')
   },
 })
-
 const remoteDetail = ref<DisposalDetail>()
 const loading = ref(false)
 const error = ref('')
 const retry = ref(0)
 const retryable = ref(true)
+const actionButton = ref<HTMLButtonElement>()
 const demoDetail = SAFETY_FIGMA_DATA.disposalEvent
 const isDemo = computed(() => Boolean(props.event && props.event.id < 0 && props.event.eventTitle === demoDetail.title))
 const eventStatus = computed(() => remoteDetail.value?.disposalStatus ?? props.event?.disposalStatus)
 const heading = computed(() => `${eventStatus.value ?? '处置'}事件`)
+const actionLabel = computed(() => {
+  if (!HS_API_ENABLED || !remoteDetail.value || remoteDetail.value.id < 0) return ''
+  if (eventStatus.value === '待处理') return '处置'
+  if (eventStatus.value === '处理中') return '办结'
+  return ''
+})
+const { completing, busy, error: actionError, reset, openCompletion, start, complete } = useDisposalActions(
+  updated => {
+    emit('updated')
+    if (!props.open || props.event?.id !== updated.id) return
+    remoteDetail.value = { ...remoteDetail.value, ...updated }
+    emit('notify', updated.disposalStatus === '已办结' ? '事件已办结' : '事件已转为处理中')
+  },
+  () => {
+    const event = props.event
+    if (!event) return
+    // 仅在后端确认状态已改变后更新详情，保留仍可提交的办结表单。
+    void getDisposal(event.id).then(updated => {
+      if (!props.open || props.event !== event || updated.disposalStatus === eventStatus.value) return
+      reset()
+      retry.value++
+      emit('updated')
+      emit('notify', '事件状态已更新')
+    }).catch(() => {})
+  },
+)
+const archivedAttachments = computed(() => disposalAttachmentLinks(remoteDetail.value?.handleImages))
+const displayedPhotos = computed(() => archivedAttachments.value.length
+  ? archivedAttachments.value.filter(url => !/\.pdf(?:[?#]|$)/i.test(url))
+  : completedPhotos.value)
+
+function onAction() {
+  const event = remoteDetail.value
+  if (!event || busy.value) return
+  if (event.disposalStatus === '待处理') void start(event.id)
+  if (event.disposalStatus === '处理中') openCompletion()
+}
+
+function onComplete(result: string, files: File[]) {
+  const event = remoteDetail.value
+  if (event?.disposalStatus === '处理中') void complete(event.id, result, files)
+}
+
+function closeCompletion() {
+  if (busy.value) return
+  reset()
+  void nextTick(() => actionButton.value?.focus())
+}
 const showLiveMedia = computed(() => eventStatus.value === '待处理' || eventStatus.value === '处理中')
 const completedPhotos = ref<string[]>([])
 const completedTab = ref<'photo' | 'video'>('photo')
@@ -170,6 +255,7 @@ const reportUrl = computed(() => {
 })
 // 弹窗关闭或切换记录后，迟到的详情响应不能覆盖当前事件。
 watch([() => props.open, () => props.event, retry], async ([open, event], _, onCleanup) => {
+  reset()
   remoteDetail.value = undefined
   loading.value = false
   error.value = ''
@@ -181,7 +267,17 @@ watch([() => props.open, () => props.event, retry], async ([open, event], _, onC
   loading.value = true
   try {
     const response = await getDisposal(event.id)
-    if (current) remoteDetail.value = response
+    if (!current) return
+    remoteDetail.value = response
+    // 历史详情可能只有原始流程字段，读取独立流程接口以补齐节点和归档附件。
+    void getDisposalProcess(event.id).then(process => {
+      if (!current || toRaw(remoteDetail.value) !== response) return
+      remoteDetail.value = {
+        ...response,
+        processNodes: process.nodes?.length ? process.nodes : response.processNodes,
+        handleImages: process.handleImages?.length ? process.handleImages : response.handleImages,
+      }
+    }).catch(() => {})
   } catch (failure) {
     if (current) {
       retryable.value = !(failure instanceof HsApiError && failure.status === 404)
@@ -198,327 +294,6 @@ watch([() => props.open, () => props.event?.id, eventStatus, () => props.boardRo
 })
 </script>
 
-<style>
-.ded-state {
-  margin: 18px;
-  text-align: center;
-}
-.ded-mask {
-  background: rgba(12, 38, 72, 0.22) !important;
-  backdrop-filter: blur(2px);
-}
-.el-dialog.xt-dialog.ded-dialog {
-  width: 908px;
-  padding: 0;
-  border-radius: 4px;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  background: linear-gradient(180deg, rgba(236, 247, 255, 0.92) 0%, rgba(218, 238, 255, 0.88) 100%);
-  backdrop-filter: blur(20px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.95),
-    inset 0 0 24px rgba(135, 198, 250, 0.35),
-    0 16px 40px rgba(14, 58, 114, 0.26);
-}
-.el-dialog.xt-dialog.ded-dialog .el-dialog__header {
-  display: none;
-}
-.el-dialog.xt-dialog.ded-dialog .el-dialog__body {
-  padding: 0;
-}
-body.dark .el-dialog.xt-dialog.ded-dialog {
-  border-color: #2468a6;
-  background: linear-gradient(180deg, rgba(13, 47, 89, 0.94) 0%, rgba(7, 29, 58, 0.96) 100%);
-}
-</style>
+<style src="./disposal-dialog.css"></style>
 
-<style scoped>
-.ded-shell {
-  width: 908px;
-  height: 598px;
-  display: flex;
-  flex-direction: column;
-  font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-}
-.ded-header {
-  height: 41px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 14px 0 18px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.55) 0%, rgba(226, 242, 255, 0.12) 100%);
-}
-.ded-diamond {
-  width: 22px;
-  height: 22px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.82);
-  box-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
-  transform: rotate(45deg);
-}
-.ded-diamond i {
-  width: 8px;
-  height: 8px;
-  border-radius: 1px;
-  background: #ffae00;
-}
-.ded-header h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 32px;
-  color: #164387;
-}
-.ded-close {
-  margin-left: auto;
-  width: 28px;
-  height: 28px;
-  border: 0;
-  background: transparent;
-  color: #6b8cb5;
-  font-size: 18px;
-  line-height: 28px;
-  cursor: pointer;
-}
-.ded-close:hover {
-  color: #2371f7;
-}
-.ded-body {
-  flex: 1 1 0;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 572px 286px;
-  gap: 16px;
-  padding: 0 17px 17px;
-}
-.ded-left,
-.ded-right {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-}
-.ded-subhead {
-  height: 32px;
-  flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 8px;
-  font-size: 16px;
-  font-weight: 700;
-  color: #164387;
-}
-.ded-subhead > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.ded-subhead > span::before {
-  content: '';
-  width: 3px;
-  height: 16px;
-  border-radius: 2px;
-  background: #2371f7;
-}
-.ded-info-card {
-  height: 240px;
-  flex: none;
-  padding: 14px 8px 8px;
-  border: 1px solid rgba(205, 232, 252, 0.85);
-  border-radius: 4px;
-  background: rgba(226, 242, 255, 0.52);
-  box-shadow: inset 0 0 18px rgba(145, 206, 252, 0.42);
-}
-.ded-event-title {
-  padding-left: 16px;
-  font-size: 16px;
-  font-weight: 700;
-  line-height: 21px;
-  color: #164387;
-}
-.ded-event-time {
-  margin-top: 5px;
-  padding-left: 16px;
-  font-size: 16px;
-  line-height: 21px;
-  color: #164387;
-}
-.ded-kv-box {
-  margin-top: 9px;
-  height: 160px;
-  padding: 8px 10px;
-  border-radius: 4px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(226, 242, 255, 0.22) 100%);
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-.ded-kv-row {
-  height: 32px;
-  display: flex;
-  align-items: center;
-  padding: 0 8px;
-  border-radius: 4px;
-  background: linear-gradient(90deg, rgba(164, 214, 255, 0.52) 0%, rgba(214, 236, 255, 0.26) 48%, rgba(226, 242, 255, 0) 100%);
-  font-size: 16px;
-  color: #164387;
-}
-.ded-kv-row .k {
-  flex: 0 0 76px;
-  width: 76px;
-  font-weight: 700;
-  color: #164387;
-}
-.ded-kv-row .v {
-  flex: 1 1 auto;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.ded-media-head {
-  margin-top: 8px;
-}
-.ded-report-link {
-  color: inherit;
-  font-size: 13px;
-  text-decoration: underline;
-}
-.ded-media-card {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  padding: 8px;
-  border: 1px solid rgba(205, 232, 252, 0.85);
-  border-radius: 4px;
-  background: rgba(226, 242, 255, 0.52);
-  box-shadow: inset 0 0 18px rgba(145, 206, 252, 0.42);
-}
-.ded-media-placeholder {
-  margin: auto;
-}
-.ded-completed-media {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 7px;
-  min-height: 0;
-}
-.ded-media-photos {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr);
-  gap: 8px;
-  width: 100%;
-}
-.ded-media-photos img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-  object-fit: contain;
-  border: 1px solid rgba(169, 210, 241, 0.75);
-  border-radius: 4px;
-}
-
-/* 右侧处置流程 (286x500) */
-.ded-flow-card {
-  height: 500px;
-  flex: none;
-  display: flex;
-  flex-direction: column;
-  padding: 14px 12px;
-  border: 1px solid rgba(205, 232, 252, 0.85);
-  border-radius: 4px;
-  background: rgba(226, 242, 255, 0.52);
-  box-shadow: inset 0 0 18px rgba(145, 206, 252, 0.42);
-}
-.ded-timeline {
-  min-height: 0;
-  margin: 0;
-  padding: 0 2px 0 0;
-  overflow-y: auto;
-  list-style: none;
-  color: #164387;
-  scrollbar-width: thin;
-  scrollbar-color: #8fb8db transparent;
-}
-.ded-timeline li {
-  position: relative;
-  margin-left: 6px;
-  padding: 12px 10px 16px 18px;
-  border-left: 1px solid #a9d2f1;
-}
-.ded-timeline li + li {
-  margin-top: 10px;
-}
-.ded-timeline li::before {
-  content: '';
-  position: absolute;
-  top: 20px;
-  left: -5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #2371f7;
-}
-.ded-timeline li.is-current {
-  border-radius: 0 4px 4px 0;
-  background: rgba(151, 202, 250, 0.28);
-}
-.ded-timeline li.is-current::before {
-  background: #ec9d00;
-}
-.ded-timeline strong,
-.ded-timeline time {
-  display: block;
-}
-.ded-timeline strong {
-  font-size: 17px;
-  line-height: 24px;
-}
-.ded-timeline time {
-  margin-top: 4px;
-  font-size: 14px;
-  line-height: 20px;
-}
-.ded-timeline p {
-  margin: 6px 0 0;
-  font-size: 15px;
-  line-height: 23px;
-  overflow-wrap: anywhere;
-}
-.ded-timeline .ded-flow-contact {
-  margin-top: 10px;
-  font-weight: 600;
-}
-body.dark .ded-timeline {
-  color: #d8ecff;
-}
-body.dark .ded-timeline li {
-  border-color: #326395;
-}
-
-body.dark .ded-header h2,
-body.dark .ded-subhead,
-body.dark .ded-event-title,
-body.dark .ded-event-time,
-body.dark .ded-kv-row,
-body.dark .ded-kv-row .k {
-  color: #d8ecff;
-}
-body.dark .ded-info-card,
-body.dark .ded-media-card,
-body.dark .ded-flow-card,
-body.dark .ded-kv-box {
-  background: linear-gradient(180deg, rgba(14, 53, 98, 0.88), rgba(10, 42, 82, 0.85));
-  border-color: #1b5a93;
-  box-shadow: none;
-}
-</style>
+<style scoped src="./disposal-event.css"></style>

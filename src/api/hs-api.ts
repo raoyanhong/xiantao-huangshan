@@ -1,5 +1,5 @@
 /**
- * 黄鳝一张图（xthsyzt）只读接口客户端。
+ * 黄鳝一张图（xthsyzt）接口客户端。
  *
  * 与 src/api/request.ts 的 mock 出口相互独立：
  * - 基址取 env.hsApiBaseUrl（config.js 可切公网 / 内网），统一前缀 /apihs/v1 已包含在基址内；
@@ -48,14 +48,26 @@ function buildQuery(query?: HsQuery): string {
 }
 
 export async function hsGet<T>(path: string, query?: HsQuery): Promise<T> {
-  const url = endpoint(`${path}${buildQuery(query)}`);
+  return hsRequest<T>(endpoint(`${path}${buildQuery(query)}`), { method: 'GET' }, TIMEOUT);
+}
+
+export function hsPost<T>(path: string, body?: object, timeout = TIMEOUT): Promise<T> {
+  const form = body instanceof FormData;
+  return hsRequest<T>(endpoint(path), {
+    method: 'POST',
+    headers: body && !form ? { 'Content-Type': 'application/json' } : undefined,
+    body: form ? body : JSON.stringify(body),
+  }, timeout);
+}
+
+async function hsRequest<T>(url: string, options: RequestInit, timeout: number): Promise<T> {
   const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), TIMEOUT);
+  const timer = window.setTimeout(() => controller.abort(), timeout);
   try {
     const response = await fetch(url, {
-      method: 'GET',
+      ...options,
       signal: controller.signal,
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...options.headers },
     });
     if (!response.ok) throw new HsApiError(`HTTP ${response.status}`, url, response.status);
     return (await response.json()) as T;

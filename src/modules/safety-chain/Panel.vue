@@ -14,10 +14,22 @@
       </PanelShell>
 
       <PanelShell class="cp-topic-panel cp-ratio" style="--panel-ratio: 378" title="处置看板" body-class="cp-body cp-safetybody">
+        <template #header-extra>
+          <label class="cp-topic-pill is-select">
+            <select v-model="disposalRange" aria-label="处置看板时间范围" :disabled="!HS_API_ENABLED">
+              <option v-for="opt in INSPECTION_RANGE_OPTIONS" :key="opt.value" :value="opt.value">
+                {{ opt.label }}
+              </option>
+            </select>
+            <i class="cp-caret" />
+          </label>
+        </template>
         <div class="cp-topic-body">
           <DisposalBoard
             v-if="HS_API_ENABLED || apiData"
             :board="apiData?.disposal"
+            :range-type="disposalRange"
+            :revision="disposalRevision"
             :detail-open="eventOpen"
             @locate="onLocate"
             @select="onSelectEvent"
@@ -68,6 +80,8 @@
         :event="selectedEvent"
         :board-row-index="boardRowIndex"
         @close="eventOpen = false"
+        @updated="disposalRevision++"
+        @notify="emit('notify', $event)"
       />
     </template>
   </div>
@@ -75,7 +89,7 @@
 
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { HS_API_ENABLED } from '@/api/hs-api'
+import { HS_API_ENABLED, type DetectionRangeType } from '@/api/hs-api'
 import type { DisposalRow } from '@/api/modules/detection-disposals'
 import KpiGrid from '@/components/data-widgets/KpiGrid.vue'
 import PanelShell from '@/components/panel/PanelShell.vue'
@@ -123,6 +137,8 @@ const recordsOpen = ref(false)
 const marketOpen = ref(false)
 const batchOpen = ref(false)
 const eventOpen = ref(false)
+const disposalRange = ref<DetectionRangeType>('year')
+const disposalRevision = ref(0)
 const selectedEvent = ref<DisposalRow>()
 const boardRowIndex = ref(-1)
 const emit = defineEmits<{

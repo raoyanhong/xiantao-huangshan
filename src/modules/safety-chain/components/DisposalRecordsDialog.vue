@@ -75,13 +75,20 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
+import type { DetectionRangeType } from '@/api/hs-api'
 import {
   getDisposalDistricts, getDisposals, type DisposalRow, type DisposalSource, type DisposalStatusName,
 } from '@/api/modules/detection-disposals'
 import { disposalCoordinates, disposalTime } from '../disposal'
 
 const open = defineModel<boolean>({ required: true })
-const props = defineProps<{ status: DisposalStatusName; demoRows: DisposalRow[]; remote: boolean }>()
+const props = defineProps<{
+  status: DisposalStatusName
+  demoRows: DisposalRow[]
+  remote: boolean
+  rangeType: DetectionRangeType
+  revision: number
+}>()
 const emit = defineEmits<{ select: [row: DisposalRow]; locate: [row: DisposalRow] }>()
 const PAGE_SIZE = 10
 const title = computed(() => `${props.status}处置事件`)
@@ -121,10 +128,10 @@ watch(open, visible => {
   }
 })
 
-watch([() => props.status, keyword, district, source, dateFrom, dateTo], () => { page.value = 1 })
+watch([() => props.status, () => props.rangeType, keyword, district, source, dateFrom, dateTo], () => { page.value = 1 })
 
-watch([open, () => props.status, keyword, district, source, dateFrom, dateTo, page, retry],
-  ([visible, status, search, area, sourceType, from, to, currentPage], previous, onCleanup) => {
+watch([open, () => props.status, keyword, district, source, dateFrom, dateTo, page, retry, () => props.rangeType, () => props.revision],
+  ([visible, status, search, area, sourceType, from, to, currentPage, , rangeType], previous, onCleanup) => {
     rows.value = []
     total.value = 0
     failed.value = false
@@ -138,6 +145,7 @@ watch([open, () => props.status, keyword, district, source, dateFrom, dateTo, pa
       try {
         const result = await getDisposals({
           disposalStatus: status, keyword: search, district: area, sourceType: sourceType || undefined,
+          rangeType: from || to ? undefined : rangeType,
           dateFrom: from, dateTo: to ? `${to} 23:59:59` : undefined, page: currentPage, pageSize: PAGE_SIZE,
         })
         if (!current) return

@@ -1,0 +1,49 @@
+.ded-state {
+  margin: 18px;
+  text-align: center;
+}
+.ded-mask {
+  background: rgba(12, 38, 72, 0.22) !important;
+  backdrop-filter: blur(2px);
+}
+.el-dialog.xt-dialog.ded-dialog {
+  width: 908px;
+  padding: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(180deg, rgba(236, 247, 255, 0.92) 0%, rgba(218, 238, 255, 0.88) 100%);
+  backdrop-filter: blur(20px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 0 24px rgba(135, 198, 250, 0.35),
+    0 16px 40px rgba(14, 58, 114, 0.26);
+}
+.el-dialog.xt-dialog.ded-dialog .el-dialog__header {
+  display: none;
+}
+.el-dialog.xt-dialog.ded-dialog .el-dialog__body {
+  padding: 0;
+}
+.el-dialog.xt-dialog.ded-completion-dialog {
+  width: 520px;
+  max-height: calc(100% - 40px);
+  overflow: auto;
+}
+.ded-primary {
+  min-width: 92px;
+  padding: 7px 16px;
+  border: 1px solid #4b9aff;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #2673d1, #1756b0);
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ded-primary:hover:not(:disabled) { background: #1756b0; }
+.ded-primary:disabled { opacity: 0.65; cursor: wait; }
+body.dark .el-dialog.xt-dialog.ded-dialog {
+  border-color: #2468a6;
+  background: linear-gradient(180deg, rgba(13, 47, 89, 0.94) 0%, rgba(7, 29, 58, 0.96) 100%);
+}

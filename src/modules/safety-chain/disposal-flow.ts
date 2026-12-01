@@ -1,4 +1,4 @@
-import type { DisposalDetail, DisposalSource, DisposalStatusName } from '@/api/modules/detection-disposals'
+import { disposalAttachmentUrl, type DisposalDetail, type DisposalSource, type DisposalStatusName } from '@/api/modules/detection-disposals'
 import { disposalTime } from './disposal'
 
 const SOURCE_LABELS: Record<DisposalSource, string> = {
@@ -15,6 +15,20 @@ const VISIBLE_NODES: Record<DisposalStatusName, number> = {
 
 // 接口暂无包保人字段，同一事件固定使用一个演示姓名。
 const DEMO_CONTACTS = ['周明远', '陈立峰', '许文清', '彭建平', '何晓宁']
+
+interface DisposalStep {
+  tag: string
+  time?: string
+  content: string
+  contact?: string
+  operator?: string | null
+  attachments?: string[]
+  phase: 'current' | 'done'
+}
+
+export function disposalAttachmentLinks(values?: string[] | null): string[] {
+  return (values ?? []).map(disposalAttachmentUrl).filter((url): url is string => Boolean(url))
+}
 
 function describeAction(source: DisposalSource | undefined, event: DisposalDetail) {
   const party = event.partyName?.trim()
@@ -38,7 +52,18 @@ function describeAction(source: DisposalSource | undefined, event: DisposalDetai
   }
 }
 
-export function buildDisposalFlow(event: DisposalDetail) {
+export function buildDisposalFlow(event: DisposalDetail): DisposalStep[] {
+  const nodes = event.processNodes
+  if (nodes?.length) {
+    return nodes.map((node, index) => ({
+      tag: node.stepName,
+      time: node.time ? disposalTime(node.time) : undefined,
+      content: node.content || '',
+      operator: node.operator,
+      attachments: disposalAttachmentLinks(node.images),
+      phase: index === nodes.length - 1 && event.disposalStatus !== '已办结' ? 'current' : 'done',
+    }))
+  }
   const sourceName = event.sourceTypeName || event.eventTitle
   const source = event.sourceType
     ?? (sourceName.includes('塘口普检') ? 'pond'
