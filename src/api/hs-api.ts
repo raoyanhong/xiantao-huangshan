@@ -314,6 +314,7 @@ export interface MemberApplyMapPoint {
   orientation: string;
   contactPhone: string;
   auditStatus: number;
+  detectionStatus?: string | null;
   area: number;
   cageNumber: number;
   oriNumber: number;
@@ -648,25 +649,6 @@ export function getBaolianDrillDown(query?: HsQuery): Promise<BaolianAreaStats[]
 /** 乡镇筛选项 */
 export function getBaolianTowns(): Promise<string[]> {
   return hsGet<string[]>('/baolian-ponds/towns');
-}
-
-/** 检测不合格名单：为地图养殖户点位标黄，替代本地 pond-unqualified.json */
-export async function getAllUnqualifiedDetections(): Promise<
-  Array<{ phone: string; memberId: number | null; detDate: string | null }>
-> {
-  const pageSize = 200;
-  const first = await getDetectionReports({ conclusion: '不合格', page: 1, pageSize });
-  const total = Number(first.total) || 0;
-  const rows = [...(first.list || [])];
-  for (let page = 2; page <= Math.ceil(total / pageSize); page += 1) {
-    const res = await getDetectionReports({ conclusion: '不合格', page, pageSize });
-    rows.push(...(res.list || []));
-  }
-  return rows.map(row => ({
-    phone: (row.phone || '').trim(),
-    memberId: row.memberId ?? null,
-    detDate: row.detDate ?? null,
-  }));
 }
 
 /* ------------------------------------------------------------------ */

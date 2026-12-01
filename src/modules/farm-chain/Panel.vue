@@ -122,7 +122,7 @@ import WeatherForecastDialog from './components/WeatherForecastDialog.vue'
 import FarmHeaderActions from './components/FarmHeaderActions.vue'
 import FarmDetailDrawer from './components/FarmDetailDrawer.vue'
 import MemberListPanel from './components/MemberListPanel.vue'
-import { PIN_WQ_GREEN, PIN_TW_GREEN, PIN_FARMER_SQUARE } from '@/components/map/designMarkers'
+import { PIN_WQ_GREEN, PIN_TW_GREEN, PIN_FARMER_GREEN } from '@/components/map/designMarkers'
 import pondIcon from '@/assets/image/farm/pond-legend.png'
 import type { FarmerRecord } from './types'
 
@@ -156,7 +156,7 @@ const forecastOpen = ref(false)
  * 图例项与图层管理同源：key 对应 map-layers/config 的图层 key。
  */
 const LEGEND_LAYERS = [
-  { key: 'subject', label: '养殖户', icon: PIN_FARMER_SQUARE },
+  { key: 'subject', label: '养殖户', icon: PIN_FARMER_GREEN },
   { key: 'pond', label: '塘口', icon: pondIcon },
   { key: 'waterQuality', label: '水质监测', icon: PIN_WQ_GREEN },
   { key: 'tailwater', label: '尾水监测', icon: PIN_TW_GREEN },

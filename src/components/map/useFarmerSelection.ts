@@ -1,7 +1,7 @@
 import { onBeforeUnmount, watch, type Ref } from 'vue';
 import type { FarmerRecord } from '@/modules/farm-chain/types';
 import { flyToPoint } from './cameraView';
-import { LABELS, PIN_FARMER_SQUARE, PIN_SIZE_SMALL } from './designMarkers';
+import { farmerPin, LABELS, PIN_SIZE_SMALL } from './designMarkers';
 import { pondRingCentroid } from './pondGeometry';
 
 type MapCoordinate = { lon: number; lat: number };
@@ -39,7 +39,7 @@ export function useFarmerSelection(viewer: Ref<MapViewer | undefined>) {
         id: `current-farmer:${owner.id}`,
         position: original?.position ?? sdk.Cartesian3.fromDegrees(owner.lon, owner.lat, 2),
         billboard: original?.billboard ?? {
-          image: PIN_FARMER_SQUARE,
+          image: farmerPin(owner.detectionStatus),
           width: PIN_SIZE_SMALL.width * LABELS.farmer.scale,
           height: PIN_SIZE_SMALL.height * LABELS.farmer.scale,
           heightReference: sdk.HeightReference.NONE,

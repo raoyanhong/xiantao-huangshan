@@ -8,7 +8,6 @@ import type { BreedingSubject } from '@/modules/seed-chain/types';
 import { getProcessChain } from '@/api/modules/process-chain';
 import {
   HS_API_ENABLED,
-  getAllUnqualifiedDetections,
   getMemberApply,
   getMemberApplyMapPoints,
   getPondLocationMapPoints,
@@ -30,8 +29,7 @@ import {
   PIN_SELECT_RING,
   PIN_PROC,
   PIN_PROC_SIZE,
-  PIN_FARMER_SQUARE,
-  PIN_FARMER_UNQUALIFIED,
+  farmerPin,
   PIN_SIZE_SMALL,
   PIN_MONITOR_SIZE,
   waterQualityPin,
@@ -56,43 +54,6 @@ const FARM_MEMBER_CATEGORIES = ['网箱养殖', '稻鳝共作'];
 /* 会员照片地址解析已抽到 @/modules/farm-chain/memberPhotos.ts，
    地图户档与列表详情共用同一口径（见文件顶部 import）。 */
 
-/** 手机号归一：去空格、横线等非数字字符，兼容 86 前缀 */
-function normalizePhone(raw: unknown): string {
-  const digits = String(raw ?? '').replace(/\D/g, '');
-  return digits.replace(/^86(?=1\d{10}$)/, '');
-}
-
-/** 最近池塘检测不合格养殖户名单：电话 → 最新检测日期 / 名单记录条数 */
-interface UnqualifiedMeta {
-  latest: number;
-  count: number;
-}
-
-/** 地图上标黄的养殖户上限 */
-const MAX_UNQUALIFIED_FARMERS = 30;
-
-let unqualifiedIndex: Promise<Map<string, UnqualifiedMeta>> | null = null;
-
-/** 不合格标黄名单改走检测接口，不再读本地 pond-unqualified.json */
-function loadUnqualifiedIndex(): Promise<Map<string, UnqualifiedMeta>> {
-  if (!unqualifiedIndex) {
-    unqualifiedIndex = getAllUnqualifiedDetections()
-      .then(rows => {
-        const index = new Map<string, UnqualifiedMeta>();
-        for (const row of rows) {
-          const phone = normalizePhone(row.phone);
-          if (!phone) continue;
-          const latest = Date.parse(row.detDate || '') || 0;
-          const prev = index.get(phone);
-          if (!prev || latest > prev.latest) index.set(phone, { latest, count: 1 });
-        }
-        return index;
-      })
-      .catch(() => new Map<string, UnqualifiedMeta>());
-  }
-  return unqualifiedIndex;
-}
-
 /** 点位 / 塘口接口结果缓存：缩放切层触发重绘时不重复分页拉全量 */
 let memberPointsCache: Promise<MemberApplyMapPoint[]> | null = null;
 let pondLocationsCache: Promise<HsPondLocation[]> | null = null;
@@ -102,26 +63,6 @@ function cachedMemberPoints(): Promise<MemberApplyMapPoint[]> {
     memberPointsCache = getMemberApplyMapPoints().catch(() => [] as MemberApplyMapPoint[]);
   }
   return memberPointsCache;
-}
-
-/** 命中户按最新检测日期倒序取前 30 户；日期相同按名单记录条数多优先，仍相同按手机号稳定排序 */
-function pickFlaggedPhones(
-  farmers: FarmerRecord[],
-  index: Map<string, UnqualifiedMeta>,
-): Set<string> {
-  const seen = new Map<string, UnqualifiedMeta>();
-  for (const farmer of farmers) {
-    const phone = normalizePhone(farmer.tel);
-    const meta = phone ? index.get(phone) : undefined;
-    if (phone && meta && !seen.has(phone)) seen.set(phone, meta);
-  }
-  const ranked = [...seen.entries()]
-    .sort((a, b) =>
-      b[1].latest - a[1].latest
-      || b[1].count - a[1].count
-      || a[0].localeCompare(b[0]))
-    .slice(0, MAX_UNQUALIFIED_FARMERS);
-  return new Set(ranked.map(([phone]) => phone));
 }
 
 /** xthsyzt 养殖户打点 → 地图户档（真实字段优先，缺失字段留空不臆造） */
@@ -146,6 +87,7 @@ function farmerFromHsPoint(p: MemberApplyMapPoint): FarmerRecord | null {
     lon,
     lat,
     memberId: p.id,
+    detectionStatus: p.detectionStatus ?? null,
     source: 'xthsyzt:member-applies/map',
   };
 }
@@ -611,9 +553,9 @@ export function useBusinessLayers(
   }
 
   /** 只为无遮挡区域内的养殖户维护实体，进出视野时增减差异点位。 */
-  function bindFarmerPoints(v: MapViewer, sdk: CesiumSdk, farmers: FarmerRecord[], unqualified: Map<string, UnqualifiedMeta>) {
+  function bindFarmerPoints(v: MapViewer, sdk: CesiumSdk, farmers: FarmerRecord[]) {
     const groups = ['farmer', 'subject'];
-    const pins = new Map<string, { entity: MapEntity; flagged: boolean }>();
+    const pins = new Map<string, MapEntity>();
 
     function remove(id: string, entity: MapEntity) {
       if (!v.isDestroyed()) v.entities.remove(entity);
@@ -623,22 +565,18 @@ export function useBusinessLayers(
 
     function update(rows: FarmerRecord[]) {
       if (v.isDestroyed() || v !== viewer.value) return;
-      const flaggedPhones = pickFlaggedPhones(rows, unqualified);
       const next = new Map(rows.map(farmer => [`farmer-hs:${farmer.memberId}`, farmer]));
       let changed = false;
       for (const [id, pin] of pins) {
         if (next.has(id)) continue;
-        remove(id, pin.entity);
+        remove(id, pin);
         changed = true;
       }
       for (const [id, farmer] of next) {
-        const flagged = flaggedPhones.has(normalizePhone(farmer.tel));
-        const pin = pins.get(id);
-        if (pin?.flagged === flagged) continue;
-        if (pin) remove(id, pin.entity);
+        if (pins.has(id)) continue;
         const entity = addPin(sdk, {
           id, name: farmer.name, lon: farmer.lon, lat: farmer.lat,
-          image: flagged ? PIN_FARMER_UNQUALIFIED : PIN_FARMER_SQUARE,
+          image: farmerPin(farmer.detectionStatus),
           iconWidth: PIN_SIZE_SMALL.width,
           iconHeight: PIN_SIZE_SMALL.height,
           preset: LABELS.farmer,
@@ -646,7 +584,7 @@ export function useBusinessLayers(
           groups,
           pick: { type: 'farmer', farmer },
         }, false);
-        if (entity) pins.set(id, { entity, flagged });
+        if (entity) pins.set(id, entity);
         changed = true;
       }
       if (changed) v.scene.requestRender();
@@ -659,7 +597,7 @@ export function useBusinessLayers(
     syncFarmerVisibility = refresh;
     stopFarmerPoints = () => {
       stop();
-      for (const [id, pin] of pins) remove(id, pin.entity);
+      for (const [id, pin] of pins) remove(id, pin);
       syncFarmerVisibility = undefined;
       stopFarmerPoints = undefined;
     };
@@ -700,11 +638,10 @@ export function useBusinessLayers(
       ? getTailWaterMapPoints().catch(() => [])
       : Promise.resolve([]);
 
-    const [seedSubjects, procData, hsPoints, unqualified, waterDevices, tailWaterPoints] = await Promise.all([
+    const [seedSubjects, procData, hsPoints, waterDevices, tailWaterPoints] = await Promise.all([
       chainKey === 'seed' ? getSeedChain().then(d => d.subjects).catch(() => []) : Promise.resolve([]),
       chainKey === 'proc' ? getProcessChain().catch(() => null) : Promise.resolve(null),
       hsMapPoints,
-      needMembers ? loadUnqualifiedIndex() : Promise.resolve(new Map<string, UnqualifiedMeta>()),
       waterPromise,
       tailWaterPromise,
     ]);
@@ -778,7 +715,7 @@ export function useBusinessLayers(
         if (!farmer.pond && list.length) farmer.pond = list.length;
       }
 
-      bindFarmerPoints(v, sdk, farmerRecords, unqualified);
+      bindFarmerPoints(v, sdk, farmerRecords);
 
       for (const pond of pondFeatures) {
         if (!Number.isFinite(pond.lon) || !Number.isFinite(pond.lat)) continue;

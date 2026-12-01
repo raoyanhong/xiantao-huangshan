@@ -172,6 +172,8 @@ export interface FarmerRecord {
   lat: number;
   /** xthsyzt 会员 id，用于与 el_pond.member_id 关联 */
   memberId?: number;
+  /** 养殖户地图接口返回的检测状态 */
+  detectionStatus?: string | null;
   /** 名下已上图塘口（无接口关联时为空；undefined 表示非真实数据） */
   ponds?: FarmerPondRef[];
   /** 是否已按 memberId 拉取全量塘口清单 */
