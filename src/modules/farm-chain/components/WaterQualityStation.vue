@@ -65,12 +65,6 @@
     </div>
 
     <WaterQualityDialog :open="dialogOpen" :data="data" @close="dialogOpen = false" />
-    <WaterQualityDetailDialog
-      v-if="detailDevice"
-      :open="detailOpen"
-      :device="detailDevice"
-      @close="detailOpen = false"
-    />
   </div>
 </template>
 
@@ -83,7 +77,6 @@ import {
 import MetricStrip from './MetricStrip.vue'
 import FarmTrendChart, { type FarmTrendPoint } from './FarmTrendChart.vue'
 import WaterQualityDialog from './WaterQualityDialog.vue'
-import WaterQualityDetailDialog from './WaterQualityDetailDialog.vue'
 import { waterQualitySelection } from '../waterQualitySelection'
 import { WATER_LEGEND, type FarmMetricItem, type FarmTone } from '../designTokens'
 import {
@@ -118,8 +111,6 @@ const STATION_METRICS: StationMetric[] = [
 const siteRef = ref<HTMLElement | null>(null)
 const selectorOpen = ref(false)
 const dialogOpen = ref(false)
-const detailOpen = ref(false)
-const detailDevice = ref<WaterQualityDevice | null>(null)
 const selectedKey = ref('')
 const view = ref<'chart' | 'table'>('chart')
 const activeMetric = ref<WaterMetricKey>('dissolvedOxygen')
@@ -237,13 +228,13 @@ function chooseDevice(device: WaterQualityDevice): void {
   }
 }
 
-/** 地图水质点点击：同步选中该站并打开详情，保持原地图链路 */
+/** 地图水质点点击：切换右侧站点并加载对应的历史数据。 */
 watch(waterQualitySelection, device => {
   if (!device) return
-  selectedKey.value = device.key
-  detailDevice.value = device
-  detailOpen.value = true
   waterQualitySelection.value = null
+  if (device.key === selectedDevice.value?.key) return
+  selectedKey.value = device.key
+  void loadHistory()
 })
 
 function onDocumentClick(event: MouseEvent): void {
