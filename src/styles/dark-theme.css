@@ -66,8 +66,7 @@ body.dark .panel-header h2 em {
 body.dark .panel-body {
   background:
     url('../image/bottombg-dark.png') left bottom / 100% 27px no-repeat,
-    url('../image/contentbg-dark.png') left top / 100% calc(100% - 27px) no-repeat,
-    linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%) !important;
+    url('../image/contentbg-dark.png') left top / 100% calc(100% - 27px) no-repeat !important;
 }
 
 /* 专题页卡片外壳（不含首页 use PanelShell 的透明壳） */
@@ -195,10 +194,6 @@ body.dark #filterbar select {
 }
 
 /* ---------- 底部导航 ---------- */
-body.dark .dock-banner {
-  opacity: 0.28 !important;
-  filter: hue-rotate(175deg) saturate(1.1) !important;
-}
 body.dark .nav-bottom {
   --nav-text: #F9FCFF !important;
 }
@@ -213,4 +208,309 @@ body.dark .bottom-nav-item.active .seg-label-mark {
 body.dark .hero-medal,
 body.dark .hero-wave {
   filter: none !important;
+}
+
+/* ==================================================================
+ * 六个专题页深色重构（仅限定左右两侧面板及其内部模块）
+ * 覆盖组件内散落的 rgba(11,46,87)、rgb(14,53,98) 等旧深色
+ * ================================================================== */
+
+/* 面板内卡片外壳（含面板容器自身）：180deg 渐变 + #164387 描边 */
+body.dark #left-wing.card,
+body.dark #right-wing.card,
+body.dark #chain-panel-left.card,
+body.dark #chain-panel.card,
+body.dark #left-wing .card,
+body.dark #right-wing .card,
+body.dark #chain-panel-left .card,
+body.dark #chain-panel .card,
+body.dark .cp-topic-side .card {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+}
+
+/* 面板内指标卡 / 统计格 / 列表行：270deg 渐变 + 描边 */
+body.dark #left-wing .seed-kpi,
+body.dark #right-wing .seed-kpi,
+body.dark #chain-panel-left .seed-kpi,
+body.dark #chain-panel .seed-kpi,
+body.dark .cp-topic-side .seed-kpi,
+body.dark #left-wing .cp-kpi,
+body.dark #right-wing .cp-kpi,
+body.dark #chain-panel-left .cp-kpi,
+body.dark #chain-panel .cp-kpi,
+body.dark .cp-topic-side .cp-kpi,
+body.dark #left-wing .cp-guide-item,
+body.dark #right-wing .cp-guide-item,
+body.dark #chain-panel-left .cp-guide-item,
+body.dark #chain-panel .cp-guide-item,
+body.dark .cp-topic-side .cp-guide-item,
+body.dark #left-wing .cp-annual-item,
+body.dark #right-wing .cp-annual-item,
+body.dark #chain-panel-left .cp-annual-item,
+body.dark #chain-panel .cp-annual-item,
+body.dark .cp-topic-side .cp-annual-item,
+body.dark #left-wing .cp-disposal-row,
+body.dark #right-wing .cp-disposal-row,
+body.dark #chain-panel-left .cp-disposal-row,
+body.dark #chain-panel .cp-disposal-row,
+body.dark .cp-topic-side .cp-disposal-row,
+body.dark #left-wing .cp-bank-static,
+body.dark #right-wing .cp-bank-static,
+body.dark #chain-panel-left .cp-bank-static,
+body.dark #chain-panel .cp-bank-static,
+body.dark .cp-topic-side .cp-bank-static,
+body.dark #left-wing .cp-insurance-item,
+body.dark #right-wing .cp-insurance-item,
+body.dark #chain-panel-left .cp-insurance-item,
+body.dark #chain-panel .cp-insurance-item,
+body.dark .cp-topic-side .cp-insurance-item,
+body.dark #left-wing .cp-policy-card,
+body.dark #right-wing .cp-policy-card,
+body.dark #chain-panel-left .cp-policy-card,
+body.dark #chain-panel .cp-policy-card,
+body.dark .cp-topic-side .cp-policy-card,
+body.dark #left-wing .cp-tech-item,
+body.dark #right-wing .cp-tech-item,
+body.dark #chain-panel-left .cp-tech-item,
+body.dark #chain-panel .cp-tech-item,
+body.dark .cp-topic-side .cp-tech-item,
+body.dark #left-wing .cp-warn-row,
+body.dark #right-wing .cp-warn-row,
+body.dark #chain-panel-left .cp-warn-row,
+body.dark #chain-panel .cp-warn-row,
+body.dark .cp-topic-side .cp-warn-row,
+body.dark #left-wing .wqs-meta,
+body.dark #right-wing .wqs-meta,
+body.dark #chain-panel-left .wqs-meta,
+body.dark #chain-panel .wqs-meta,
+body.dark .cp-topic-side .wqs-meta,
+body.dark #left-wing .twm-meta,
+body.dark #right-wing .twm-meta,
+body.dark #chain-panel-left .twm-meta,
+body.dark #chain-panel .twm-meta,
+body.dark .cp-topic-side .twm-meta {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%) !important;
+}
+
+/* 面板内指标标签 / 说明文字：白色 */
+body.dark #left-wing .seed-kpi-label,
+body.dark #right-wing .seed-kpi-label,
+body.dark #chain-panel-left .seed-kpi-label,
+body.dark #chain-panel .seed-kpi-label,
+body.dark .cp-topic-side .seed-kpi-label,
+body.dark #left-wing .cp-kpi span,
+body.dark #right-wing .cp-kpi span,
+body.dark #chain-panel-left .cp-kpi span,
+body.dark #chain-panel .cp-kpi span,
+body.dark .cp-topic-side .cp-kpi span,
+body.dark #left-wing .cp-guide-item span,
+body.dark #right-wing .cp-guide-item span,
+body.dark #chain-panel-left .cp-guide-item span,
+body.dark #chain-panel .cp-guide-item span,
+body.dark .cp-topic-side .cp-guide-item span,
+body.dark #left-wing .cp-annual-item span,
+body.dark #right-wing .cp-annual-item span,
+body.dark #chain-panel-left .cp-annual-item span,
+body.dark #chain-panel .cp-annual-item span,
+body.dark .cp-topic-side .cp-annual-item span,
+body.dark #left-wing .cp-disposal-row span,
+body.dark #right-wing .cp-disposal-row span,
+body.dark #chain-panel-left .cp-disposal-row span,
+body.dark #chain-panel .cp-disposal-row span,
+body.dark .cp-topic-side .cp-disposal-row span,
+body.dark #left-wing .cp-bank-static span,
+body.dark #right-wing .cp-bank-static span,
+body.dark #chain-panel-left .cp-bank-static span,
+body.dark #chain-panel .cp-bank-static span,
+body.dark .cp-topic-side .cp-bank-static span,
+body.dark #left-wing .cp-insurance-item span,
+body.dark #right-wing .cp-insurance-item span,
+body.dark #chain-panel-left .cp-insurance-item span,
+body.dark #chain-panel .cp-insurance-item span,
+body.dark .cp-topic-side .cp-insurance-item span,
+body.dark #left-wing .cp-policy-card span,
+body.dark #right-wing .cp-policy-card span,
+body.dark #chain-panel-left .cp-policy-card span,
+body.dark #chain-panel .cp-policy-card span,
+body.dark .cp-topic-side .cp-policy-card span,
+body.dark #left-wing .cp-tech-item span,
+body.dark #right-wing .cp-tech-item span,
+body.dark #chain-panel-left .cp-tech-item span,
+body.dark #chain-panel .cp-tech-item span,
+body.dark .cp-topic-side .cp-tech-item span,
+body.dark #left-wing .wqs-meta span,
+body.dark #right-wing .wqs-meta span,
+body.dark #chain-panel-left .wqs-meta span,
+body.dark #chain-panel .wqs-meta span,
+body.dark .cp-topic-side .wqs-meta span,
+body.dark #left-wing .twm-meta span,
+body.dark #right-wing .twm-meta span,
+body.dark #chain-panel-left .twm-meta span,
+body.dark #chain-panel .twm-meta span,
+body.dark .cp-topic-side .twm-meta span {
+  color: #F9FCFF !important;
+}
+
+/* 面板内指标数值：青色 */
+body.dark #left-wing .seed-kpi b,
+body.dark #right-wing .seed-kpi b,
+body.dark #chain-panel-left .seed-kpi b,
+body.dark #chain-panel .seed-kpi b,
+body.dark .cp-topic-side .seed-kpi b,
+body.dark #left-wing .seed-kpi-value,
+body.dark #right-wing .seed-kpi-value,
+body.dark #chain-panel-left .seed-kpi-value,
+body.dark #chain-panel .seed-kpi-value,
+body.dark .cp-topic-side .seed-kpi-value,
+body.dark #left-wing .cp-kpi b,
+body.dark #right-wing .cp-kpi b,
+body.dark #chain-panel-left .cp-kpi b,
+body.dark #chain-panel .cp-kpi b,
+body.dark .cp-topic-side .cp-kpi b,
+body.dark #left-wing .cp-guide-item b,
+body.dark #right-wing .cp-guide-item b,
+body.dark #chain-panel-left .cp-guide-item b,
+body.dark #chain-panel .cp-guide-item b,
+body.dark .cp-topic-side .cp-guide-item b,
+body.dark #left-wing .cp-annual-item b,
+body.dark #right-wing .cp-annual-item b,
+body.dark #chain-panel-left .cp-annual-item b,
+body.dark #chain-panel .cp-annual-item b,
+body.dark .cp-topic-side .cp-annual-item b,
+body.dark #left-wing .cp-disposal-row b,
+body.dark #right-wing .cp-disposal-row b,
+body.dark #chain-panel-left .cp-disposal-row b,
+body.dark #chain-panel .cp-disposal-row b,
+body.dark .cp-topic-side .cp-disposal-row b,
+body.dark #left-wing .cp-bank-static b,
+body.dark #right-wing .cp-bank-static b,
+body.dark #chain-panel-left .cp-bank-static b,
+body.dark #chain-panel .cp-bank-static b,
+body.dark .cp-topic-side .cp-bank-static b,
+body.dark #left-wing .cp-insurance-item b,
+body.dark #right-wing .cp-insurance-item b,
+body.dark #chain-panel-left .cp-insurance-item b,
+body.dark #chain-panel .cp-insurance-item b,
+body.dark .cp-topic-side .cp-insurance-item b,
+body.dark #left-wing .cp-policy-card b,
+body.dark #right-wing .cp-policy-card b,
+body.dark #chain-panel-left .cp-policy-card b,
+body.dark #chain-panel .cp-policy-card b,
+body.dark .cp-topic-side .cp-policy-card b,
+body.dark #left-wing .cp-tech-item b,
+body.dark #right-wing .cp-tech-item b,
+body.dark #chain-panel-left .cp-tech-item b,
+body.dark #chain-panel .cp-tech-item b,
+body.dark .cp-topic-side .cp-tech-item b,
+body.dark #left-wing .wqs-meta b,
+body.dark #right-wing .wqs-meta b,
+body.dark #chain-panel-left .wqs-meta b,
+body.dark #chain-panel .wqs-meta b,
+body.dark .cp-topic-side .wqs-meta b,
+body.dark #left-wing .twm-meta b,
+body.dark #right-wing .twm-meta b,
+body.dark #chain-panel-left .twm-meta b,
+body.dark #chain-panel .twm-meta b,
+body.dark .cp-topic-side .twm-meta b {
+  color: #07EEFF !important;
+}
+
+/* 面板内区块标题：金黄色 */
+body.dark #left-wing h2,
+body.dark #right-wing h2,
+body.dark #chain-panel-left h2,
+body.dark #chain-panel h2,
+body.dark .cp-topic-side h2,
+body.dark #left-wing .cp-topic-subhead,
+body.dark #right-wing .cp-topic-subhead,
+body.dark #chain-panel-left .cp-topic-subhead,
+body.dark #chain-panel .cp-topic-subhead,
+body.dark .cp-topic-side .cp-topic-subhead,
+body.dark #left-wing .block-title,
+body.dark #right-wing .block-title,
+body.dark #chain-panel-left .block-title,
+body.dark #chain-panel .block-title,
+body.dark .cp-topic-side .block-title,
+body.dark #left-wing .panel-block-title,
+body.dark #right-wing .panel-block-title,
+body.dark #chain-panel-left .panel-block-title,
+body.dark #chain-panel .panel-block-title,
+body.dark .cp-topic-side .panel-block-title {
+  color: #F9AE08 !important;
+}
+
+/* 面板内表格：深色底板（不波及弹窗 / 地图浮层） */
+body.dark #left-wing .dt-table,
+body.dark #right-wing .dt-table,
+body.dark #chain-panel-left .dt-table,
+body.dark #chain-panel .dt-table,
+body.dark .cp-topic-side .dt-table,
+body.dark #left-wing .data-table,
+body.dark #right-wing .data-table,
+body.dark #chain-panel-left .data-table,
+body.dark #chain-panel .data-table,
+body.dark .cp-topic-side .data-table,
+body.dark #left-wing .cp-table,
+body.dark #right-wing .cp-table,
+body.dark #chain-panel-left .cp-table,
+body.dark #chain-panel .cp-table,
+body.dark .cp-topic-side .cp-table,
+body.dark #left-wing table,
+body.dark #right-wing table,
+body.dark #chain-panel-left table,
+body.dark #chain-panel table,
+body.dark .cp-topic-side table {
+  border-color: #164387 !important;
+  background: linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%) !important;
+  color: #F9FCFF !important;
+}
+
+body.dark #left-wing .dt-table th,
+body.dark #right-wing .dt-table th,
+body.dark #chain-panel-left .dt-table th,
+body.dark #chain-panel .dt-table th,
+body.dark .cp-topic-side .dt-table th,
+body.dark #left-wing .data-table th,
+body.dark #right-wing .data-table th,
+body.dark #chain-panel-left .data-table th,
+body.dark #chain-panel .data-table th,
+body.dark .cp-topic-side .data-table th,
+body.dark #left-wing .cp-table th,
+body.dark #right-wing .cp-table th,
+body.dark #chain-panel-left .cp-table th,
+body.dark #chain-panel .cp-table th,
+body.dark .cp-topic-side .cp-table th,
+body.dark #left-wing table th,
+body.dark #right-wing table th,
+body.dark #chain-panel-left table th,
+body.dark #chain-panel table th,
+body.dark .cp-topic-side table th {
+  border-color: #164387 !important;
+  color: #F9AE08 !important;
+}
+
+body.dark #left-wing .dt-table td,
+body.dark #right-wing .dt-table td,
+body.dark #chain-panel-left .dt-table td,
+body.dark #chain-panel .dt-table td,
+body.dark .cp-topic-side .dt-table td,
+body.dark #left-wing .data-table td,
+body.dark #right-wing .data-table td,
+body.dark #chain-panel-left .data-table td,
+body.dark #chain-panel .data-table td,
+body.dark .cp-topic-side .data-table td,
+body.dark #left-wing .cp-table td,
+body.dark #right-wing .cp-table td,
+body.dark #chain-panel-left .cp-table td,
+body.dark #chain-panel .cp-table td,
+body.dark .cp-topic-side .cp-table td,
+body.dark #left-wing table td,
+body.dark #right-wing table td,
+body.dark #chain-panel-left table td,
+body.dark #chain-panel table td,
+body.dark .cp-topic-side table td {
+  border-color: #164387 !important;
+  color: #F9FCFF !important;
 }

@@ -61,11 +61,14 @@
 
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed } from 'vue'
 import { useRouter } from 'vue-router'
+import { useThemeStore } from '@/stores/theme'
 import type { ChainKey } from '@/stores/chain'
 import { SEGMENTS } from '@/modules/chain-nav/config'
 import dockBg from '@/assets/theme/navigation-bar-bg-light.png'
-import bottomBanner from '@/assets/theme/bottom-banner.png'
+import bottomBannerLight from '@/assets/theme/bottom-banner.png'
+import bottomBannerDark from '@/assets/theme/bottom-banner-dark.png'
 import navSeed from '@/assets/theme/nav-seed.png'
 import navFarm from '@/assets/theme/nav-farm.png'
 import navProcess from '@/assets/theme/nav-process.png'
@@ -108,6 +111,10 @@ const props = defineProps<{
 }>()
 
 const router = useRouter()
+const theme = useThemeStore()
+const bottomBanner = computed(() =>
+  theme.mode === 'dark' ? bottomBannerDark : bottomBannerLight,
+)
 const segments = SEGMENTS
 
 const navRef = ref<HTMLElement | null>(null)
@@ -333,11 +340,6 @@ function goTopic(key: ChainKey) {
 
 .bottom-nav-item:hover .seg-pill {
   transform: translateY(-2px);
-}
-
-:global(body.dark .dock-banner){
-  opacity: 0.42;
-  filter: hue-rotate(175deg) saturate(1.2);
 }
 
 :global(body.dark .dock-slogan){

@@ -243,7 +243,6 @@ body.dark #layer-pop .bms button.on{border-color:#26D6C6;color:#EAF7FF;box-shado
 .drawer-h3{font-size:17px;line-height:22px;margin:10px 0 6px;color:var(--brand)}
 .brand-hero{position:relative;overflow:hidden;margin:0 0 2px;padding:9px 14px 10px;color:#fff;
   }
-.brand-hero::after{content:'';position:absolute;right:-34px;top:-46px;width:160px;height:160px;border-radius:50%;background:#FFFFFF1c}
 .brand-hero small{display:block;font-size:13.5px;line-height:16px;letter-spacing:3px;opacity:.9}
 .brand-hero .big{font-family:Bebas;font-size:40px;line-height:42px;letter-spacing:1px}
 .brand-hero .big i{font-style:normal;font-family:"Microsoft YaHei",sans-serif;font-size:18px;margin-left:6px;opacity:.92}
