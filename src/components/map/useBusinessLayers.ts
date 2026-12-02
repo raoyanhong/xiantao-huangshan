@@ -616,7 +616,7 @@ export function useBusinessLayers(
       ? getWaterQualityMapDevices().catch(() => [])
       : Promise.resolve([]);
 
-    // 尾水监测点：12 个村站来自点位 GeoJSON，颜色由 IoT 最新值的四项阈值判定
+    // 尾水监测点：坐标来自点位 GeoJSON、设备清单来自平台 /user，颜色由 IoT 最新值的四项阈值判定
     const tailWaterPromise = chainKey === 'farm'
       ? getTailWaterMapPoints().catch(() => [])
       : Promise.resolve([]);

@@ -6,6 +6,7 @@ import './styles/prototype.css';
 import './styles/panel-shell.css';
 import './styles/cockpit-skin.css';
 import './styles/element-theme.css';
+import './styles/dark-theme.css';
 
 const app = createApp(App);
 app.use(createPinia());

@@ -1,5 +1,5 @@
 <template>
-  <aside id="left-wing" class="wing home-wing" aria-label="一品牌">
+  <aside id="left-wing" class="wing home-wing" :class="{ dark: isDark }" aria-label="一品牌">
     <PanelShell title="一品牌" class="brand-card" body-class="brand-body">
         <!-- 品牌价值 -->
         <section class="brand-hero" aria-label="品牌价值">
@@ -68,11 +68,15 @@
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useThemeStore } from '@/stores/theme'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import BlockTitle from '@/components/panel/BlockTitle.vue'
 import PriceTicker from './PriceTicker.vue'
-import medalBig from '../../../image/medal.png'
-import waveIcon from '../../../image/wave.png'
+import medalLight from '../../../image/medal.png'
+import medalDark from '../../../image/medal-dark.png'
+import waveLight from '../../../image/wave.png'
+import waveDark from '../../../image/wave-dark.png'
 import awardIcon from '../../../image/award.png'
 import leafLeft from '../../../image/leaf_transparent_left.png'
 import leafRight from '../../../image/leaf_transparent_right.png'
@@ -84,6 +88,11 @@ import logo1 from '../../../image/良品铺子.png'
 import logo2 from '../../../image/永辉超市.png'
 import logo3 from '../../../image/山姆会员商店.png'
 import logo4 from '../../../image/盒马鲜生.png'
+
+const theme = useThemeStore()
+const isDark = computed(() => theme.mode === 'dark')
+const medalBig = computed(() => (isDark.value ? medalDark : medalLight))
+const waveIcon = computed(() => (isDark.value ? waveDark : waveLight))
 
 interface PromoRow {
   icon: string

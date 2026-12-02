@@ -2,18 +2,19 @@
  * 尾水监测点位上图：坐标取 public/data/xiantao-tailwater.json，
  * 指标取尾水 IoT 平台每台村站的最新一条数据（免 token 的 /intfa/queryData）。
  *
- * - 点位与设备的关联优先按名称匹配；两个平台上名称有出入的点位用别名兜底。
+ * - 设备清单来自平台 /user/{username}，按名称与点位关联；两个平台名称有出入时按归一化名称兜底。
  * - 判色只按用户约定四项阈值，浊度不参与；单项请求失败按缺测处理（gray），不影响其它点位。
- * - 60s 缓存避免地图重绘 / 环节切换反复打 12 次接口；失败不抛错，返回空数组。
+ * - 60s 缓存避免地图重绘 / 环节切换反复打设备接口；失败不抛错，返回空数组。
  */
 import { env } from '@/config/env';
 import {
-  TAIL_DEVICES,
   emptyTailValues,
   fetchDeviceLatest,
+  fetchTailDevices,
   tailExceededIndicators,
   tailPointColor,
   type IotDeviceState,
+  type TailDevice,
   type TailLatestReading,
   type TailMetricKey,
   type TailPointColor,
@@ -43,28 +44,20 @@ interface TailPointFeature {
 const CACHE_MS = 60_000;
 
 /**
- * 两个数据源的名称差异：
- * - 尾水 JSON「通海口镇永长河村」↔ 设备「通海口镇永长河」
+ * 两个数据源的名称差异靠归一化抹平：
+ * - 尾水 JSON「通海口镇永长河村」↔ 设备「通海口镇永长河」（去掉结尾“村”）
  * - 尾水 JSON「通海口镇缪家台」↔ 设备「通海口镇繆家台」（繆为异体字）
  */
-const NAME_ALIAS: Record<string, number> = {
-  通海口镇永长河村: 16106060,
-  通海口镇永长河: 16106060,
-  通海口镇缪家台: 16106064,
-  通海口镇繆家台: 16106064,
-};
-
 function normalizeName(name: string): string {
   return name.trim().replace(/繆/g, '缪').replace(/村$/, '');
 }
 
-function deviceIdByName(name: string): number | null {
+function deviceIdByName(name: string, devices: TailDevice[]): number | null {
   const raw = name.trim();
-  if (NAME_ALIAS[raw] !== undefined) return NAME_ALIAS[raw]!;
   const normalized = normalizeName(raw);
   return (
-    TAIL_DEVICES.find(device => device.name.trim() === raw)?.id ??
-    TAIL_DEVICES.find(device => normalizeName(device.name) === normalized)?.id ??
+    devices.find(device => device.name.trim() === raw)?.id ??
+    devices.find(device => normalizeName(device.name) === normalized)?.id ??
     null
   );
 }
@@ -81,10 +74,10 @@ function loadTailFeatures(): Promise<TailPointFeature[]> {
   return geoCache;
 }
 
-/** 4 并发拉 12 台设备，单台失败只影响该点位 */
-async function fetchAllReadings(): Promise<Map<number, TailLatestReading>> {
+/** 4 并发拉设备最新值，单台失败只影响该点位 */
+async function fetchAllReadings(devices: TailDevice[]): Promise<Map<number, TailLatestReading>> {
   const readings = new Map<number, TailLatestReading>();
-  const queue = [...TAIL_DEVICES];
+  const queue = [...devices];
   const worker = async (): Promise<void> => {
     for (;;) {
       const device = queue.shift();
@@ -101,8 +94,12 @@ async function fetchAllReadings(): Promise<Map<number, TailLatestReading>> {
 }
 
 async function buildPoints(): Promise<TailWaterMapPoint[]> {
-  const features = await loadTailFeatures();
-  const readings = await fetchAllReadings();
+  const [features, devices] = await Promise.all([
+    loadTailFeatures(),
+    fetchTailDevices().catch(() => [] as TailDevice[]),
+  ]);
+  if (!devices.length) return [];
+  const readings = await fetchAllReadings(devices);
   const points: TailWaterMapPoint[] = [];
 
   for (const [index, feature] of features.entries()) {
@@ -114,7 +111,7 @@ async function buildPoints(): Promise<TailWaterMapPoint[]> {
     if (lon < -180 || lon > 180 || lat < -90 || lat > 90 || (lon === 0 && lat === 0)) continue;
 
     const name = String(feature.properties?.name ?? '').trim() || `尾水站 ${index + 1}`;
-    const deviceId = deviceIdByName(name);
+    const deviceId = deviceIdByName(name, devices);
     if (deviceId === null) continue; // 无对应设备的点位不上图，避免无数值的假点
 
     const reading = readings.get(deviceId);

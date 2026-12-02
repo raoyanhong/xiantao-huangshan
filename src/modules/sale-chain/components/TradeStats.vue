@@ -194,7 +194,7 @@ const sums = computed(() => {
   margin-top: 5px;
   justify-content: space-between;
 }
-:global(body.dark) .cp-stats-chart {
+:global(body.dark .cp-stats-chart){
   border-color: #1B5A93;
   background: #0A2A5266;
 }

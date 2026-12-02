@@ -234,16 +234,16 @@ const option = computed<EChartsOption>(() => {
 .twc-legend button.off:hover {
   opacity: 0.8;
 }
-:global(body.dark) .twc {
+:global(body.dark .twc){
   background: #0a2a52aa;
   border-color: #1b5a93;
 }
-:global(body.dark) .twc-legend button {
+:global(body.dark .twc-legend button){
   background: #0a2a52cc;
   border-color: #1b5a93;
   color: #bfe7ff;
 }
-:global(body.dark) .twc-legend button.on {
+:global(body.dark .twc-legend button.on){
   background: #12508b;
   border-color: #7fdbff;
   color: #ffffff;

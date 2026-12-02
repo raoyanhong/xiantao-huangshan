@@ -66,7 +66,8 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowDown, Back, Clock, Menu, Moon, Sunny, UserFilled } from '@element-plus/icons-vue';
 import { useThemeStore } from '@/stores/theme';
-import logoUrl from '@/assets/image/home/header-logo.png';
+import logoLight from '@/assets/image/home/header-logo.png';
+import logoDark from '@/assets/image/home/header-logo-dark.png';
 
 const emit = defineEmits<{
   'theme-change': [mode: 'light' | 'dark'];
@@ -78,6 +79,7 @@ const emit = defineEmits<{
 const router = useRouter();
 const theme = useThemeStore();
 const isDark = computed(() => theme.mode === 'dark');
+const logoUrl = computed(() => (isDark.value ? logoDark : logoLight));
 
 const formatClock = () =>
   new Intl.DateTimeFormat('sv-SE', {

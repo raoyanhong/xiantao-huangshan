@@ -1,0 +1,216 @@
+/* 指挥大屏深色主题皮肤
+ * 统一使用设计稿给定的渐变 / 描边 / 文字色，深色素材由 image/*-dark.png 提供。
+ * 本文件在 main.ts 中最后引入，覆盖组件内既有的 body.dark 规则。 */
+
+body.dark {
+  /* 用户指定 Token */
+  --dk-panel-bg: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%);
+  --dk-tile-bg: linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%);
+  --dk-line: #164387;
+  --dk-cyan: #07EEFF;
+  --dk-white: #F9FCFF;
+
+  /* 全局语义色接入 Token（prototype.css 里大量规则走这些变量） */
+  --ink: #F9FCFF;
+  --sub: #B9D9F5;
+  --accent: #07EEFF;
+  --selected: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%);
+  --tab: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%);
+  --panel: linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%);
+}
+
+/* 首页三块面板的局部字色变量（原组件里单独定义，这里收敛到 Token） */
+body.dark .card.brand-card,
+body.dark .card.chain-card,
+body.dark .card.heart-card {
+  --bc-ink: #F9FCFF !important;
+  --bc-sub: #F9FCFF !important;
+  --bc-accent: #07EEFF !important;
+  --bc-num: #07EEFF !important;
+  --bc-note: #F9FCFF !important;
+  --bc-sep: rgba(7, 238, 255, 0.18) !important;
+}
+
+/* ---------- 顶部异形栏 ---------- */
+body.dark .navbar-header {
+  background: url('../assets/theme/header-wave-dark.png') center top / 100% 100% no-repeat !important;
+}
+body.dark .navbar-header::before {
+  display: none !important;
+}
+body.dark .navbar-header .title-link {
+  background: none !important;
+  color: #F9AE08 !important;
+  -webkit-text-fill-color: #F9AE08 !important;
+}
+body.dark .header-button {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+  color: #F9FCFF !important;
+}
+body.dark .header-clock {
+  color: #07EEFF !important;
+}
+
+/* ---------- 面板外壳：深色标题条 + 深色内容底板 ---------- */
+body.dark .panel-header {
+  background: url('../image/titbg-dark.png') center / 100% 100% no-repeat !important;
+}
+body.dark .panel-header h2 {
+  color: #F9AE08 !important;
+  text-shadow: 0 0 10px rgba(249, 174, 8, 0.35);
+}
+body.dark .panel-header h2 em {
+  color: #F9FCFF !important;
+}
+body.dark .panel-body {
+  background:
+    url('../image/bottombg-dark.png') left bottom / 100% 27px no-repeat,
+    url('../image/contentbg-dark.png') left top / 100% calc(100% - 27px) no-repeat,
+    linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%) !important;
+}
+
+/* 专题页卡片外壳（不含首页 use PanelShell 的透明壳） */
+body.dark .card:not(.panel-shell),
+body.dark #chain-panel {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+}
+body.dark .card-head,
+body.dark .cp-head {
+  border-bottom-color: #164387 !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+}
+body.dark .card-head h2,
+body.dark .cp-head h2,
+body.dark .drawer-head h2,
+body.dark #layer-pop h3 {
+  color: #07EEFF !important;
+}
+
+/* ---------- 指标卡 / 区块：统一渐变 + 描边 ---------- */
+body.dark .brand-hero,
+body.dark .brand-honor,
+body.dark .promo-rows,
+body.dark .logo-block,
+body.dark .logo-tile,
+body.dark .price-block,
+body.dark .price-card,
+body.dark .chain-tile,
+body.dark .heart-section,
+body.dark .heart-line,
+body.dark .heart-tab,
+body.dark .seg-pill,
+body.dark .cp-topic-pill,
+body.dark .cp-topic-more,
+body.dark .cp-topic-tabs,
+body.dark .cp-topic-tabs button,
+body.dark .cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi,
+body.dark .cp-topic-stat,
+body.dark .cp-topic-row,
+body.dark .cp-topic-chart,
+body.dark .cp-topic-warn,
+body.dark .cp-topic-rank,
+body.dark .cp-topic-panel .cp-ex,
+body.dark .sf-filter-bar,
+body.dark .sf-detail-box {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(270.71deg, rgba(2, 43, 109, 0.56) -3.78%, rgba(1, 25, 74, 0.36) 104.36%) !important;
+}
+
+/* 选中态保留区分度 */
+body.dark .heart-tab.active,
+body.dark .cp-topic-tabs button.is-active,
+body.dark .bottom-nav-item.active .seg-pill {
+  border-color: #07EEFF !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+}
+body.dark .heart-tab.active span,
+body.dark .heart-tab.active img,
+body.dark .cp-topic-tabs button.is-active,
+body.dark .bottom-nav-item.active .seg-label {
+  color: #F9FCFF !important;
+}
+
+/* ---------- 文字色：主文白、数值青 ---------- */
+body.dark #stage,
+body.dark .brand-hero .hero-lab,
+body.dark .honor-title,
+body.dark .honor-line,
+body.dark .promo .p-txt,
+body.dark .logo-head-label,
+body.dark .logo-tile span,
+body.dark .tile-label,
+body.dark .heart-line,
+body.dark .heart-section,
+body.dark .price-label,
+body.dark h1,
+body.dark .head-right,
+body.dark .seg-label,
+body.dark .dock-slogan {
+  color: #F9FCFF !important;
+}
+
+body.dark .hero-num b,
+body.dark .p-num,
+body.dark .tile-num b,
+body.dark .tile-num span,
+body.dark .price,
+body.dark .change,
+body.dark .seg-label-mark,
+body.dark .value,
+body.dark .brand-stat b,
+body.dark .metric b,
+body.dark .cp-topic-kpis.cp-kpis.cp-kpis-icon .cp-kpi b,
+body.dark .cp-topic-stat > b,
+body.dark .cp-topic-rank-head .vl {
+  color: #07EEFF !important;
+}
+
+/* 价格涨跌保留语义色（中国习惯：涨红跌绿） */
+body.dark .change.red,
+body.dark .cp-topic-stat.tone-red > b,
+body.dark .cp-topic-row .vl {
+  color: #FF5C64 !important;
+}
+body.dark .change.green,
+body.dark .cp-topic-stat.tone-green > b {
+  color: #37D39A !important;
+}
+
+/* ---------- 筛选 / 下拉 / 按钮 ---------- */
+body.dark select,
+body.dark .sf-filter-bar .sf-input,
+body.dark .sf-filter-bar .sf-select,
+body.dark .sf-filter-bar .sf-date,
+body.dark .sf-filter-bar .sf-reset,
+body.dark .sf-detail-close,
+body.dark .drawer-foot button {
+  border: 1px solid #164387 !important;
+  background: linear-gradient(180deg, rgba(14, 60, 131, 0.9) 0%, rgba(37, 82, 150, 0.6) 100%) !important;
+  color: #F9FCFF !important;
+}
+body.dark #filterbar select {
+  color: #F9FCFF !important;
+}
+
+/* ---------- 底部导航 ---------- */
+body.dark .dock-banner {
+  opacity: 0.28 !important;
+  filter: hue-rotate(175deg) saturate(1.1) !important;
+}
+body.dark .nav-bottom {
+  --nav-text: #F9FCFF !important;
+}
+body.dark .bottom-nav-item.active .seg-pill {
+  box-shadow: 0 0 16px rgba(7, 238, 255, 0.35) !important;
+}
+body.dark .bottom-nav-item.active .seg-label-mark {
+  color: #07EEFF !important;
+}
+
+/* ---------- 奖章 / 波浪图标：深色模式用暗底版本 ---------- */
+body.dark .hero-medal,
+body.dark .hero-wave {
+  filter: none !important;
+}

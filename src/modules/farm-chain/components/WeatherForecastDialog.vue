@@ -273,19 +273,19 @@ function monthDay(date: string) {
 :global(body.dark #stage .el-dialog.xt-glass-dialog.wf-dialog .el-dialog__header) {
   border-bottom-color: #1b5a93;
 }
-:global(body.dark) .wf-refresh {
+:global(body.dark .wf-refresh){
   border-color: #1b5a93;
   background: linear-gradient(180deg, #0d3a6b 0%, #0a2a52 100%);
   color: #d8ecff;
 }
-:global(body.dark) .cp-wx-day {
+:global(body.dark .cp-wx-day){
   border-color: #1b5a93;
   background: linear-gradient(180deg, #0d3a6bcc 0%, #0a2a52cc 100%);
 }
-:global(body.dark) .cp-wx-day .d,
-:global(body.dark) .cp-wx-day .dt,
-:global(body.dark) .cp-wx-day .pp,
-:global(body.dark) .cp-wx-day .wd {
+:global(body.dark .cp-wx-day .d),
+:global(body.dark .cp-wx-day .dt),
+:global(body.dark .cp-wx-day .pp),
+:global(body.dark .cp-wx-day .wd){
   color: #d8ecff;
 }
 

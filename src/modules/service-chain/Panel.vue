@@ -54,7 +54,7 @@
           </template>
         </BlockTitle>
         <BankTable :banks="viewData.banks" />
-        <BlockTitle class="topic-block-title" title="金融赋能" />
+        <BlockTitle class="topic-block-title" title="保险赋能" />
         <InsuranceCards :items="viewData.insurance" />
       </div>
     </PanelShell>

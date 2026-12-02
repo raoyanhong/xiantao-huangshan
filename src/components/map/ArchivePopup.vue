@@ -410,28 +410,28 @@ const procPhoto = computed(() =>
 }
 
 /* 深色主题：只调外壳与文字，保持块面关系 */
-:global(body.dark) .subj-pop-pond {
+:global(body.dark .subj-pop-pond){
   border: 0;
   background: linear-gradient(150deg, #0b2e57fa, #061c3bfa);
   box-shadow: 0 12px 30px #00000059;
 }
-:global(body.dark) .subj-pop-pond::after {
+:global(body.dark .subj-pop-pond::after){
   background: #0a2747;
 }
-:global(body.dark) .pond-head h4,
-:global(body.dark) .pond-name,
-:global(body.dark) .pond-addr {
+:global(body.dark .pond-head h4),
+:global(body.dark .pond-name),
+:global(body.dark .pond-addr){
   color: #eaf7ff;
 }
-:global(body.dark) .pond-info {
+:global(body.dark .pond-info){
   background: linear-gradient(91.86deg, #0d3a6bcc, #0a2a52cc);
   box-shadow: inset 0 0 0 1px #1b5a93;
 }
-:global(body.dark) .pond-stat > span,
-:global(body.dark) .pond-stat > b i {
+:global(body.dark .pond-stat > span),
+:global(body.dark .pond-stat > b i){
   color: #8fbee4;
 }
-:global(body.dark) .pond-owner-btn {
+:global(body.dark .pond-owner-btn){
   border-color: #7fd0ff;
   color: #7fd0ff;
 }

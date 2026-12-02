@@ -335,26 +335,26 @@ function goTopic(key: ChainKey) {
   transform: translateY(-2px);
 }
 
-:global(body.dark) .dock-banner {
+:global(body.dark .dock-banner){
   opacity: 0.42;
   filter: hue-rotate(175deg) saturate(1.2);
 }
 
-:global(body.dark) .dock-slogan {
+:global(body.dark .dock-slogan){
   color: #d8ecff;
   text-shadow: 0 2px 8px #020c1eaa;
 }
 
-:global(body.dark) .nav-bottom {
+:global(body.dark .nav-bottom){
   --nav-text: #d8ecff;
 }
 
-:global(body.dark) .seg-pill {
+:global(body.dark .seg-pill){
   border-color: #3e6f9f;
   background: linear-gradient(#0b2e57ee, #082646e6);
 }
 
-:global(body.dark) .bottom-nav-item.active .seg-pill {
+:global(body.dark .bottom-nav-item.active .seg-pill){
   border-color: #9fdcff;
 }
 

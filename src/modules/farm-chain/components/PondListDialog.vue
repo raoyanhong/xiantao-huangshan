@@ -169,13 +169,13 @@ function pick(pond: FarmerPondRef) {
   font-size: 12.5px;
   color: #b8503a;
 }
-:global(body.dark) .dt-tip {
+:global(body.dark .dt-tip){
   color: #ffb4a2;
 }
 .dt-empty.is-error {
   color: #b8503a;
 }
-:global(body.dark) .dt-empty.is-error {
+:global(body.dark .dt-empty.is-error){
   color: #ffb4a2;
 }
 </style>

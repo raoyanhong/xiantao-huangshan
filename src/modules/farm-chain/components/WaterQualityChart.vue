@@ -244,16 +244,16 @@ const option = computed<EChartsOption>(() => {
   color: var(--brand);
   font-weight: 700;
 }
-:global(body.dark) .wqc {
+:global(body.dark .wqc){
   background: #0a2a52aa;
   border-color: #1b5a93;
 }
-:global(body.dark) .wqc-legend button {
+:global(body.dark .wqc-legend button){
   background: #0a2a52cc;
   border-color: #1b5a93;
   color: #bfe7ff;
 }
-:global(body.dark) .wqc-legend button.on {
+:global(body.dark .wqc-legend button.on){
   background: #12508b;
   border-color: #7fdbff;
   color: #ffffff;

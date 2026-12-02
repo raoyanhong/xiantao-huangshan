@@ -101,7 +101,7 @@
     body-class="cp-body cp-farmbody cp-farmtail"
   >
     <template #header-extra>
-      <FarmHeaderActions count="12个村站" title="尾水监测" />
+      <FarmHeaderActions :count="tailStationText" title="尾水监测" />
     </template>
     <TailWaterTab />
   </PanelShell>
@@ -113,6 +113,7 @@ import { storeToRefs } from 'pinia'
 import PanelShell from '@/components/panel/PanelShell.vue'
 import { useChainStore } from '@/stores/chain'
 import { useFarmChain } from './useFarmChain'
+import { useTailDevices } from './useTailDevices'
 import FarmKpiGrid from './components/FarmKpiGrid.vue'
 import TownAreaRank from './components/TownAreaRank.vue'
 import WaterQualityStation from './components/WaterQualityStation.vue'
@@ -146,6 +147,11 @@ const emit = defineEmits<{
 }>()
 
 const { data, error, waterQualityError } = useFarmChain()
+const { devices: tailDevices } = useTailDevices()
+/** 尾水站数随平台设备列表变化，不再写死 */
+const tailStationText = computed(() =>
+  tailDevices.value.length ? `${tailDevices.value.length}个村站` : '',
+)
 const chain = useChainStore()
 const { hiddenLayers } = storeToRefs(chain)
 const waterStationRef = ref<InstanceType<typeof WaterQualityStation> | null>(null)

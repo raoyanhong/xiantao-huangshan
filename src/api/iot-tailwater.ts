@@ -4,12 +4,14 @@
  * - 基址取 env.iotTailWater.baseUrl（public/config.js 可改，已含 /XPHapiv2 前缀）；
  * - 该服务已开放 CORS：响应带 Access-Control-Allow-Origin: *，预检放行 token 头，可前端直连；
  * - /login 取 token（有效期 1 天），缓存到 localStorage，过期或 401/403 时自动重新登录；
+ * - /user/{username} 需 token，返回账号下全部设备，设备下拉以此为准（不写死）；
  * - /intfa/queryData/{deviceId} 免 token，用于村站最新一条数据与状态探测；
  * - /screen/datas 需 token，按 interval（分钟）分页取历史数据。
  *
  * 数据口径（实测）：
- * - 每台设备 5 个通道：e1 溶解氧、e2 水温、e3 pH、e4 氨氮、e5 浊度；
- * - e4 的 eNum 被平台误配为 164（溶解氧），因此必须按 eKey 而不是 eNum 取氨氮；
+ * - 通道配置因设备而异（旧设备 e1~e5 为溶氧/水温/pH/氨氮/浊度，新设备可能缺通道或换索引），
+ *   因此按接口返回的 eName 识别指标，eKey 仅作缺名时的兜底；
+ * - e4 的 eNum 被平台误配为 164（溶解氧），所以不能按 eNum 取氨氮；
  * - 故障值表现为 327.67 / 3276.7（32767 按精度缩放），统一按指标有效区间判空；
  * - online=true 不代表数据可用，离线设备的最后一条数据可能已是数天前，统一按数据时间判离线。
  */
@@ -91,29 +93,23 @@ export interface TailDevice {
   id: number;
   name: string;
   town: string;
-  /** 接口不可达时的预置状态（来自现场核对结果），探测成功后以实测为准 */
-  preset?: IotDeviceState;
 }
 
-/** 12 台村站设备（名称与 deviceId 已与现场核对） */
-export const TAIL_DEVICES: TailDevice[] = [
-  { id: 16106062, name: '郭河镇红星村', town: '郭河镇' },
-  { id: 16106059, name: '郭河镇建华村', town: '郭河镇' },
-  { id: 16106056, name: '沙湖镇皮条洲村', town: '沙湖镇' },
-  { id: 16106058, name: '沙湖镇余场村', town: '沙湖镇', preset: 'offline' },
-  { id: 16106317, name: '毛嘴镇小桥口村1', town: '毛嘴镇', preset: 'offline' },
-  { id: 16106318, name: '毛嘴镇小桥口村2', town: '毛嘴镇', preset: 'fault' },
-  { id: 16106061, name: '西流河镇义礼村1', town: '西流河镇' },
-  { id: 16106065, name: '西流河镇义礼村2', town: '西流河镇' },
-  { id: 16106064, name: '通海口镇繆家台', town: '通海口镇' },
-  { id: 16106060, name: '通海口镇永长河', town: '通海口镇', preset: 'fault' },
-  { id: 16106057, name: '排湖排北分场1', town: '排湖' },
-  { id: 16106063, name: '排湖排北分场2', town: '排湖' },
-];
+/** 设备列表缓存时长：平台新增 / 改名后最多 5 分钟生效 */
+const DEVICE_CACHE_MS = 5 * 60 * 1000;
 
-const DEVICE_INDEX = new Map(TAIL_DEVICES.map(device => [device.id, device]));
+/**
+ * 从村站名称推导分组（保留原有下拉分组口径）：
+ * 「郭河镇红星村」→ 郭河镇；「排湖排北分场1」→ 排湖；其余归「其他」。
+ */
+export function townOfDevice(name: string): string {
+  const matched = /^(.+?镇)/.exec(name.trim());
+  if (matched) return matched[1]!;
+  if (name.trim().startsWith('排湖')) return '排湖';
+  return '其他';
+}
 
-/** 通道号 → 指标（必须按 eKey，不能用 eNum：e4 的 eNum 被平台误配为 164） */
+/** 通道号兜底映射（接口缺 eName 时使用；正常情况按要素名称识别） */
 const KEY_TO_METRIC: Record<string, TailMetricKey> = {
   e1: 'dissolvedOxygen',
   e2: 'waterTemperature',
@@ -159,6 +155,16 @@ interface LoginResponse {
   token?: string;
   expiration?: number;
   message?: string;
+}
+
+interface UserDeviceItem {
+  facId?: number;
+  facName?: string;
+}
+
+interface UserInfoResponse {
+  username?: string;
+  devices?: UserDeviceItem[];
 }
 
 export interface TailLatestReading {
@@ -355,10 +361,22 @@ function toMetricValue(key: TailMetricKey, raw: unknown): number | null {
   return value;
 }
 
+/** 要素名称 → 指标（平台各设备通道配置不同，名称才是稳定口径） */
+function metricFromName(name: string | undefined): TailMetricKey | null {
+  const text = (name ?? '').trim().toLowerCase();
+  if (!text) return null;
+  if (text.includes('溶解氧') || text === 'do') return 'dissolvedOxygen';
+  if (text.includes('水温')) return 'waterTemperature';
+  if (text.includes('ph')) return 'ph';
+  if (text.includes('氨氮') || text.includes('ammonia')) return 'ammoniaNitrogen';
+  if (text.includes('浊度') || text.includes('turbidity')) return 'turbidity';
+  return null;
+}
+
 function valuesFromElements(elements: IotElementItem[]): TailValues {
   const values = emptyTailValues();
   for (const element of elements) {
-    const key = element.eKey ? KEY_TO_METRIC[element.eKey] : undefined;
+    const key = metricFromName(element.eName) ?? (element.eKey ? KEY_TO_METRIC[element.eKey] : undefined);
     if (!key) continue;
     values[key] = toMetricValue(key, element.eValue);
   }
@@ -431,6 +449,39 @@ export function resolveDeviceState(time: string, validCount: number): IotDeviceS
 /* 对外接口                                                             */
 /* ------------------------------------------------------------------ */
 
+let deviceCache: { at: number; promise: Promise<TailDevice[]> } | null = null;
+
+/**
+ * 账号下的设备列表（需 token），作为下拉与地图点位的唯一来源。
+ * 平台新增 / 改名后无需改前端：缓存 5 分钟后自动生效。
+ */
+export function fetchTailDevices(): Promise<TailDevice[]> {
+  const now = Date.now();
+  if (deviceCache && now - deviceCache.at < DEVICE_CACHE_MS) return deviceCache.promise;
+
+  const promise = authedGet<UserInfoResponse>(
+    `/user/${encodeURIComponent(env.iotTailWater.username)}`,
+  ).then(data => {
+    const seen = new Set<number>();
+    const devices: TailDevice[] = [];
+    for (const item of data.devices ?? []) {
+      const id = Number(item.facId);
+      if (!Number.isFinite(id) || seen.has(id)) continue;
+      seen.add(id);
+      const name = (item.facName ?? '').trim() || `设备 ${id}`;
+      devices.push({ id, name, town: townOfDevice(name) });
+    }
+    return devices;
+  }).catch(error => {
+    // 失败不缓存，下次调用重新拉取
+    if (deviceCache?.promise === promise) deviceCache = null;
+    throw error;
+  });
+
+  deviceCache = { at: now, promise };
+  return promise;
+}
+
 /** 最新一条数据（免 token）。retry 默认 1 次；批量探测状态时可传 0 降低服务端压力。 */
 export async function fetchDeviceLatest(deviceId: number, retry = 1): Promise<TailLatestReading> {
   const url = endpoint(`/intfa/queryData/${deviceId}`);
@@ -444,7 +495,7 @@ export async function fetchDeviceLatest(deviceId: number, retry = 1): Promise<Ta
   const validCount = countValid(values);
   return {
     deviceId,
-    name: data.deviceName || DEVICE_INDEX.get(deviceId)?.name || String(deviceId),
+    name: data.deviceName || String(deviceId),
     time,
     values,
     validCount,

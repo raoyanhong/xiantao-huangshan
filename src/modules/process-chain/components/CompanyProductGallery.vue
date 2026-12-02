@@ -148,12 +148,12 @@ const paused = ref(window.matchMedia('(prefers-reduced-motion: reduce)').matches
   padding: 10px;
 }
 
-:global(body.dark) .product-gallery__card {
+:global(body.dark .product-gallery__card){
   border-color: #3f759e;
   background: radial-gradient(ellipse at 50% 20%, #305984, #15304b);
 }
 
-:global(body.dark) .product-gallery__play {
+:global(body.dark .product-gallery__play){
   color: #c6e2ff;
 }
 

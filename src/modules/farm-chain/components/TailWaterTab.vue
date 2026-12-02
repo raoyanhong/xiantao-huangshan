@@ -9,7 +9,7 @@
           aria-label="切换尾水村站"
           @click.stop="toggleSelector"
         >
-          <b>{{ currentDevice.name }}</b><i class="twm-caret" />
+          <b>{{ currentDevice?.name ?? deviceTip }}</b><i class="twm-caret" />
         </button>
         <span class="twm-updated">{{ latest?.time ? `更新 ${formatAxisTime(latest.time)}` : '等待数据' }}</span>
 
@@ -22,7 +22,7 @@
               type="button"
               class="twm-opt"
               :class="{ on: device.id === currentId }"
-              @click="chooseDevice(device)"
+              @click="selectDevice(device)"
             >
               {{ device.name }}
             </button>
@@ -87,7 +87,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import {
-  TAIL_DEVICES,
   TAIL_METRICS,
   emptyTailValues,
   fetchDeviceHistory,
@@ -103,6 +102,7 @@ import Pager from '@/components/data-widgets/Pager.vue'
 import MetricStrip from './MetricStrip.vue'
 import FarmTrendChart, { type FarmTrendPoint } from './FarmTrendChart.vue'
 import { tailWaterSelection } from '../tailWaterSelection'
+import { useTailDevices } from '../useTailDevices'
 import { TAIL_LEGEND, type FarmMetricItem, type FarmTone } from '../designTokens'
 
 /** 设计稿展示口径：PH 大写、单位按设计稿、配色按指标 */
@@ -114,8 +114,16 @@ const DISPLAY: Record<TailMetricKey, { label: string; unit: string; tone: FarmTo
   turbidity: { label: '浊度', unit: 'ntu', tone: 'orange' },
 }
 
-const currentId = ref(TAIL_DEVICES[0]!.id)
-const currentDevice = computed(() => TAIL_DEVICES.find(device => device.id === currentId.value) ?? TAIL_DEVICES[0]!)
+const { devices, loading: devicesLoading, error: devicesError, ensureLoaded } = useTailDevices()
+
+const currentId = ref<number | null>(null)
+const currentDevice = computed(
+  () => devices.value.find(device => device.id === currentId.value) ?? devices.value[0] ?? null,
+)
+const deviceTip = computed(() => {
+  if (devicesLoading.value) return '设备加载中…'
+  return devicesError.value ? '设备加载失败' : '暂无设备'
+})
 
 const latest = ref<TailLatestReading | null>(null)
 const latestValues = computed<TailValues>(() => latest.value?.values ?? emptyTailValues())
@@ -160,7 +168,7 @@ const trendPoints = computed<FarmTrendPoint[]>(() => historyRows.value.map(row =
 
 const townGroups = computed(() => {
   const groups: Array<{ town: string; devices: TailDevice[] }> = []
-  for (const device of TAIL_DEVICES) {
+  for (const device of devices.value) {
     const group = groups.find(item => item.town === device.town)
     if (group) group.devices.push(device)
     else groups.push({ town: device.town, devices: [device] })
@@ -225,11 +233,18 @@ async function loadHistory(deviceId: number, from: Date, to: Date): Promise<void
   }
 }
 
-function toggleSelector(): void {
+async function toggleSelector(): Promise<void> {
+  if (!devices.value.length) {
+    await ensureLoaded()
+    selectorOpen.value = devices.value.length > 0
+    return
+  }
+  // 打开时静默刷新，平台新增设备无需刷新页面
+  void ensureLoaded()
   selectorOpen.value = !selectorOpen.value
 }
 
-function chooseDevice(device: TailDevice): void {
+function selectDevice(device: TailDevice): void {
   selectorOpen.value = false
   if (device.id === currentId.value) return
   currentId.value = device.id
@@ -243,11 +258,13 @@ function chooseDevice(device: TailDevice): void {
 /** 地图尾水点位点击 → 右侧页签切到该村站 */
 watch(
   () => tailWaterSelection.value?.nonce,
-  () => {
+  async () => {
     const id = tailWaterSelection.value?.deviceId
-    if (id === undefined || id === currentId.value) return
-    const device = TAIL_DEVICES.find(item => item.id === id)
-    if (device) chooseDevice(device)
+    if (id === undefined) return
+    await ensureLoaded()
+    if (id === currentId.value) return
+    const device = devices.value.find(item => item.id === id)
+    if (device) selectDevice(device)
   },
 )
 
@@ -256,12 +273,24 @@ function onDocumentClick(event: MouseEvent): void {
   if (siteRef.value && !siteRef.value.contains(event.target as Node)) selectorOpen.value = false
 }
 
+/** 首次进入：地图带过来的选中项优先，否则默认第一台 */
+async function initDevice(): Promise<void> {
+  await ensureLoaded()
+  const preferredId = tailWaterSelection.value?.deviceId
+  const target =
+    devices.value.find(item => item.id === preferredId) ?? devices.value[0] ?? null
+  if (!target) return
+  currentId.value = target.id
+  resetRange()
+  void loadLatest(target.id)
+  if (rangeStart.value && rangeEnd.value) {
+    void loadHistory(target.id, rangeStart.value, rangeEnd.value)
+  }
+}
+
 onMounted(() => {
   document.addEventListener('click', onDocumentClick)
-  void loadLatest(currentId.value)
-  if (rangeStart.value && rangeEnd.value) {
-    void loadHistory(currentId.value, rangeStart.value, rangeEnd.value)
-  }
+  void initDevice()
 })
 
 onBeforeUnmount(() => {
