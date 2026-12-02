@@ -6,6 +6,7 @@
 import type { HlsCamera } from '@/types/video'
 
 export const LAW_ENFORCEMENT_CAMERAS: HlsCamera[] = [
-  { code: '42900400981317433001', name: 'jwd' },
+  // { code: '42900400981317433001', name: 'jwd' },
+  { code: '42900400981317942001', name: 'jwd' },
   { code: '42900400981317433000', name: 'camera_digital_33' },
 ]

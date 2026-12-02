@@ -98,6 +98,7 @@
             :compact="embedded"
             :single-camera-index="embedded ? lawChannel : undefined"
             iot
+            enable-talk
             @summary="onLawSummary"
           />
         </div>

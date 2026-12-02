@@ -31,12 +31,78 @@
           </span>
           <span class="cp-ev-st" :class="stateOf(camera.code).phase">{{ statusText(stateOf(camera.code)) }}</span>
           <button
+            v-if="enableTalk"
+            type="button"
+            class="cp-ev-talk"
+            :class="{
+              on: talkingCode === camera.code && talkPhase === 'talking',
+              busy: talkingCode === camera.code && talkPhase === 'connecting',
+            }"
+            :disabled="talkingCode === camera.code && talkPhase === 'connecting'"
+            :aria-label="talkButtonTitle(camera)"
+            :title="talkButtonTitle(camera)"
+            @click.stop="toggleTalk(camera)"
+          >
+            <span v-if="talkingCode === camera.code && talkPhase === 'talking'" class="cp-ev-talk-wave" aria-hidden="true">
+              <i /><i /><i />
+            </span>
+            <span v-else-if="talkingCode === camera.code && talkPhase === 'connecting'" class="cp-ev-talk-spin" aria-hidden="true" />
+            <svg v-else class="cp-ev-talk-ico" viewBox="0 0 16 16" aria-hidden="true">
+              <path
+                d="M8 2.2a2.1 2.1 0 0 0-2.1 2.1v3.4a2.1 2.1 0 1 0 4.2 0V4.3A2.1 2.1 0 0 0 8 2.2Z"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+              />
+              <path
+                d="M4.3 7.5a3.7 3.7 0 0 0 7.4 0M8 11.2v2.4M5.8 13.6h4.4"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+              />
+            </svg>
+          </button>
+          <button
             type="button"
             class="cp-ev-zoom"
             :title="focusedCode === camera.code ? '退出全屏' : '全屏显示该画面'"
             @click="focusCamera(camera)"
           >{{ focusedCode === camera.code ? '✕' : '⛶' }}</button>
         </div>
+        <button
+          v-if="compact && enableTalk"
+          type="button"
+          class="cp-ev-talk cp-ev-talk-float"
+          :class="{
+            on: talkingCode === camera.code && talkPhase === 'talking',
+            busy: talkingCode === camera.code && talkPhase === 'connecting',
+          }"
+          :disabled="talkingCode === camera.code && talkPhase === 'connecting'"
+          :aria-label="talkButtonTitle(camera)"
+          :title="talkButtonTitle(camera)"
+          @click.stop="toggleTalk(camera)"
+        >
+          <span v-if="talkingCode === camera.code && talkPhase === 'talking'" class="cp-ev-talk-wave" aria-hidden="true">
+            <i /><i /><i />
+          </span>
+          <span v-else-if="talkingCode === camera.code && talkPhase === 'connecting'" class="cp-ev-talk-spin" aria-hidden="true" />
+          <svg v-else class="cp-ev-talk-ico" viewBox="0 0 16 16" aria-hidden="true">
+            <path
+              d="M8 2.2a2.1 2.1 0 0 0-2.1 2.1v3.4a2.1 2.1 0 1 0 4.2 0V4.3A2.1 2.1 0 0 0 8 2.2Z"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.45"
+            />
+            <path
+              d="M4.3 7.5a3.7 3.7 0 0 0 7.4 0M8 11.2v2.4M5.8 13.6h4.4"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.45"
+              stroke-linecap="round"
+            />
+          </svg>
+        </button>
         <div v-if="stateOf(camera.code).phase !== 'playing'" class="cp-ev-mask" role="status" :aria-label="maskText(stateOf(camera.code))">
           <span v-if="!compact || stateOf(camera.code).phase !== 'error'" class="cp-ev-mask-dot" :class="stateOf(camera.code).phase" />
           <span v-if="!compact" class="cp-ev-mask-text">{{ maskText(stateOf(camera.code)) }}</span>
@@ -58,7 +124,8 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import Hls from 'hls.js'
 import hlsWorkerUrl from 'hls.js/dist/hls.worker.js?url'
-import { fetchCameraPreview } from '@/api/video'
+import { fetchCameraPreview, fetchCameraTalkUrl } from '@/api/video'
+import { assertTalkSecureContext, startHikTalk, stopHikTalk } from '@/utils/hikTalk'
 import type { HlsCamera } from '@/types/video'
 
 type Layout = 1 | 2 | 4
@@ -85,6 +152,8 @@ const props = withDefaults(
     singleCameraIndex?: number
     /** 自动布局：默认单屏；受控 layout 优先 */
     autoLayout?: boolean
+    /** 是否启用海康语音对讲按钮（执法仪等支持对讲的设备） */
+    enableTalk?: boolean
   }>(),
   {
     title: '视频监控',
@@ -95,6 +164,7 @@ const props = withDefaults(
     showFullscreen: true,
     iot: false,
     autoLayout: false,
+    enableTalk: false,
   },
 )
 
@@ -404,7 +474,104 @@ async function toggleFullscreen() {
   }
 }
 
-watch(visible, syncPlayers)
+type TalkPhase = 'idle' | 'connecting' | 'talking'
+
+const talkingCode = ref('')
+const talkPhase = ref<TalkPhase>('idle')
+const talkLastError = reactive<Record<string, string>>({})
+let talkController: AbortController | null = null
+const mutedBeforeTalk = new Map<string, boolean>()
+
+function muteVideosForTalk() {
+  mutedBeforeTalk.clear()
+  for (const [code, video] of videoEls) {
+    mutedBeforeTalk.set(code, video.muted)
+    video.muted = true
+  }
+}
+
+function restoreVideosAfterTalk() {
+  for (const [code, wasMuted] of mutedBeforeTalk) {
+    const video = videoEls.get(code)
+    if (video) video.muted = wasMuted
+  }
+  mutedBeforeTalk.clear()
+}
+
+function talkButtonTitle(camera: HlsCamera): string {
+  if (talkingCode.value === camera.code) {
+    if (talkPhase.value === 'connecting') return `正在连接 ${camera.name} 语音对讲…`
+    if (talkPhase.value === 'talking') return `正在与 ${camera.name} 语音对讲，点击结束`
+  }
+  if (talkLastError[camera.code]) {
+    return `${camera.name} 语音对讲（上次失败：${talkLastError[camera.code]}）`
+  }
+  return `向 ${camera.name} 发起语音对讲`
+}
+
+async function stopTalk() {
+  talkController?.abort()
+  talkController = null
+  talkingCode.value = ''
+  talkPhase.value = 'idle'
+  restoreVideosAfterTalk()
+  await stopHikTalk()
+}
+
+async function toggleTalk(camera: HlsCamera) {
+  if (talkingCode.value === camera.code && talkPhase.value === 'talking') {
+    await stopTalk()
+    return
+  }
+  if (talkPhase.value !== 'idle') {
+    await stopTalk()
+  }
+
+  delete talkLastError[camera.code]
+  try {
+    assertTalkSecureContext()
+  } catch (error) {
+    const msg = error instanceof Error ? error.message : '当前页面无法调用麦克风'
+    talkLastError[camera.code] = msg
+    console.warn('[hik-talk]', msg)
+    return
+  }
+
+  const controller = new AbortController()
+  talkController = controller
+  talkingCode.value = camera.code
+  talkPhase.value = 'connecting'
+
+  try {
+    const talkUrl = await fetchCameraTalkUrl(camera.code, { signal: controller.signal })
+    if (controller.signal.aborted) return
+    muteVideosForTalk()
+    await startHikTalk(talkUrl)
+    if (controller.signal.aborted) {
+      await stopHikTalk()
+      restoreVideosAfterTalk()
+      return
+    }
+    talkPhase.value = 'talking'
+  } catch (error) {
+    if (controller.signal.aborted) return
+    talkingCode.value = ''
+    talkPhase.value = 'idle'
+    restoreVideosAfterTalk()
+    const msg = error instanceof Error ? error.message : '语音对讲启动失败'
+    talkLastError[camera.code] = msg
+    console.warn('[hik-talk]', msg)
+  } finally {
+    if (talkController === controller) talkController = null
+  }
+}
+
+watch(visible, () => {
+  if (talkingCode.value && !visible.value.some(item => item.code === talkingCode.value)) {
+    void stopTalk()
+  }
+  void syncPlayers()
+})
 watch(() => props.cameras, syncPlayers)
 /** 切换企业时布局回到默认单屏（自动模式、非受控）；同企业内手动切换不覆盖 */
 watch(
@@ -425,6 +592,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearInterval(clockTimer)
+  void stopTalk()
   document.removeEventListener('fullscreenchange', onFullscreenChange)
   for (const close of players.values()) close()
   players.clear()
@@ -737,6 +905,110 @@ onBeforeUnmount(() => {
   background: var(--media-control);
   color: var(--media-ink);
 }
+.cp-ev-talk {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 1px solid #3E7FB8;
+  border-radius: 50%;
+  background: rgba(10, 42, 82, .8);
+  color: #D8ECFF;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: background-color .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.cp-ev-talk-ico {
+  flex: none;
+  width: 13px;
+  height: 13px;
+}
+.cp-ev-talk:hover:not(:disabled) {
+  border-color: #63B5FF;
+  background: rgba(20, 73, 133, .92);
+}
+.cp-ev-talk:disabled {
+  cursor: wait;
+}
+.cp-ev-talk.on {
+  border-color: #4DA3FF;
+  background: linear-gradient(135deg, #2D8CFF, #1B63E6);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(45, 140, 255, .28);
+}
+.cp-ev-talk-spin {
+  width: 11px;
+  height: 11px;
+  border: 1.6px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: cp-ev-spin .75s linear infinite;
+}
+.cp-ev-talk-wave {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  height: 12px;
+}
+.cp-ev-talk-wave i {
+  display: block;
+  width: 2px;
+  height: 5px;
+  border-radius: 2px;
+  background: currentColor;
+  animation: cp-ev-wave .9s ease-in-out infinite;
+}
+.cp-ev-talk-wave i:nth-child(2) {
+  height: 10px;
+  animation-delay: .15s;
+}
+.cp-ev-talk-wave i:nth-child(3) {
+  height: 7px;
+  animation-delay: .3s;
+}
+@keyframes cp-ev-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes cp-ev-wave {
+  0%, 100% { transform: scaleY(.45); opacity: .75; }
+  50% { transform: scaleY(1); opacity: 1; }
+}
+/* 处置事件弹窗（compact 浅色系）：极简 AI 圆形图标按钮 */
+.cp-ev.is-compact .cp-ev-talk-float {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  width: 26px;
+  height: 26px;
+  border: 1px solid rgba(169, 210, 241, .9);
+  border-radius: 50%;
+  background: rgba(244, 250, 255, .86);
+  color: var(--media-ink, #164387);
+  box-shadow: 0 2px 6px rgba(22, 67, 135, .14);
+  backdrop-filter: blur(6px);
+}
+.cp-ev.is-compact .cp-ev-talk-float:hover:not(:disabled) {
+  border-color: #72b0f5;
+  background: #fff;
+  color: #2371f7;
+  transform: scale(1.04);
+}
+.cp-ev.is-compact .cp-ev-talk-float.on {
+  border-color: #2371f7;
+  background: linear-gradient(135deg, #3b8bff, #1f64eb);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(35, 113, 247, .22), 0 2px 8px rgba(31, 100, 235, .32);
+}
+.cp-ev.is-compact .cp-ev-talk-float.on:hover:not(:disabled) {
+  border-color: #1a5cd9;
+  background: linear-gradient(135deg, #2d7ef5, #1754cc);
+  color: #fff;
+}
 </style>
 
 <style>
@@ -753,5 +1025,22 @@ body.dark .cp-ev:not(.is-iot) {
   --ev-st-idle: #F5C451;
   --ev-st-online: #43D28C;
   --ev-st-error: #FF8A8A;
+}
+body.dark .cp-ev.is-compact .cp-ev-talk-float {
+  border-color: var(--media-line, #326395);
+  background: rgba(16, 46, 82, .86);
+  color: var(--media-ink, #d8ecff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+body.dark .cp-ev.is-compact .cp-ev-talk-float:hover:not(:disabled) {
+  border-color: #5ca2e6;
+  background: rgba(25, 67, 114, .94);
+  color: #fff;
+}
+body.dark .cp-ev.is-compact .cp-ev-talk-float.on {
+  border-color: #4da3ff;
+  background: linear-gradient(135deg, #2d8cff, #1b63e6);
+  color: #fff;
+  box-shadow: 0 0 0 3px rgba(77, 163, 255, .28);
 }
 </style>

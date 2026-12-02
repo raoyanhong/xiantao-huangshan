@@ -147,7 +147,8 @@
           {{ item.n }}
         </button>
       </div>
-      <div class="fd-timeline">
+      <TailWaterTab v-if="showFarmerTailWater" :fixed-device="ZHU_TAIL_WATER_SITE" />
+      <div v-else class="fd-timeline">
         <div
           v-for="(item, i) in farmerRowViews"
           :key="`${traceTab}-${i}`"
@@ -264,6 +265,7 @@ import type { FarmerSalesSummary, FarmerTraceRecord } from '../mock/farmerProfil
 import SalesDetailDialog from './SalesDetailDialog.vue';
 import ReportPreviewDialog from './ReportPreviewDialog.vue';
 import TraceListDialog from './TraceListDialog.vue';
+import TailWaterTab from './TailWaterTab.vue';
 import BlockTitle from '@/components/panel/BlockTitle.vue';
 import SidePanel from '@/components/panel/SidePanel.vue';
 import saleAmountIcon from '@/assets/image/farm/half-year-sales.png';
@@ -421,6 +423,9 @@ const TRACE_TABS: Array<{ k: TraceKey; n: string }> = [
 ];
 
 const traceTab = ref<TraceKey>('breed');
+/** 朱传宝户档与尾水平台设备按服务端 ID 绑定，避免同名或地图切站时串数据。 */
+const ZHU_TAIL_WATER_SITE = { id: 16142021, name: '张沟镇先锋村朱传宝' };
+const showFarmerTailWater = computed(() => traceTab.value === 'water' && farmer.value?.id === 'HS-M-285');
 const activeTrace = ref(0);
 
 /* ---------- 销售 / 溯源数据（真实接口优先，失败回退本地 mock） ---------- */
@@ -441,12 +446,12 @@ async function loadFarmerSales() {
 }
 
 async function loadFarmerTrace() {
+  const seq = ++traceSeq;
   const id = farmer.value?.id;
-  if (!id) {
+  if (!id || showFarmerTailWater.value) {
     farmerRows.value = [];
     return;
   }
-  const seq = ++traceSeq;
   const list = await fetchFarmerTrace(id, traceTab.value);
   if (seq === traceSeq) {
     farmerRows.value = list;
@@ -873,61 +878,60 @@ button.fd-stat:focus-visible {
   object-fit: contain;
 }
 
-/* ---------- 溯源页签：白卡分段 + 选中蓝渐变 + 底部黄条（对齐数据图页签） ---------- */
+/* 溯源页签：按文字分配宽度，长标签也能在同一行完整显示。 */
 .fd-tabs {
   display: flex;
-  gap: 4px;
-  padding: 0 0 5px;
-  overflow-x: auto;
-  scrollbar-width: none;
+  gap: 2px;
+  padding: 3px;
+  margin-bottom: 6px;
+  border-radius: 6px;
+  background: #cee5f7;
   container-type: inline-size;
-}
-/* 窄面板兜底：略微收紧字号与内边距，保证五个页签仍能一行完整显示，不触发横向滚动 */
-@container (max-width: 390px) {
-  .fd-tabs button {
-    font-size: 13px;
-    padding: 0 3px;
-  }
-}
-.fd-tabs::-webkit-scrollbar {
-  display: none;
 }
 .fd-tabs button {
   position: relative;
-  /* 按文字内容定宽：不拉伸、不压缩到比文字窄，「承诺达标合格证」这类长页签不会溢出 */
-  flex: 0 0 auto;
-  min-width: max-content;
+  flex: 1 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
-  padding: 0 5px;
-  border: 1px solid #EAF6FF;
-  background: linear-gradient(180deg, #FFFFFF 0%, #CBE5F8 100%);
-  font-size: 14px;
+  height: 34px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: #ffffff66;
+  font: inherit;
+  font-size: 13px;
   font-weight: 700;
   line-height: 1.2;
   color: #174387;
   white-space: nowrap;
   cursor: pointer;
 }
+@container (max-width: 344px) {
+  .fd-tabs button {
+    padding-inline: 2px;
+    font-size: 12px;
+  }
+}
+.fd-tabs button:focus-visible {
+  outline: 2px solid #075ba6;
+  outline-offset: -2px;
+}
 .fd-tabs button:hover {
   color: #2471f7;
   background: linear-gradient(180deg, #ffffff 0%, #dcefff 100%);
 }
 .fd-tabs button.on {
-  z-index: 1;
-  border-color: #EAF6FF;
-  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
+  background: linear-gradient(180deg, #347fe4 0%, #1d61c4 100%);
   color: #fff;
 }
 .fd-tabs button.on::after {
     content: '';
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -1px;
-    height: 3px;
+  left: 8px;
+  right: 8px;
+  bottom: 3px;
+  height: 2px;
     border-radius: 1px;
     background: #ffcf3f;
 }
@@ -1233,8 +1237,10 @@ body.dark #drawer .fd-link {
   background: #0d3a6b;
   box-shadow: none;
 }
+body.dark #drawer .fd-tabs {
+  background: #081e3e;
+}
 body.dark #drawer .fd-tabs button {
-  border-color: #1b5a93;
   background: linear-gradient(180deg, #0d3a6b, #0a2a52);
   color: #bfe7ff;
 }
@@ -1243,9 +1249,11 @@ body.dark #drawer .fd-tabs button:hover {
   background: linear-gradient(180deg, #12508b, #0d3a6b);
 }
 body.dark #drawer .fd-tabs button.on {
-  border-color: #7fdbff;
-  background: linear-gradient(#2e86d8, #0a4f8a);
+  background: linear-gradient(#2376bd, #0a4f8a);
   color: #fff;
+}
+body.dark #drawer .fd-tabs button:focus-visible {
+  outline-color: #7fdbff;
 }
 body.dark #drawer .fd-timeline {
   border: 0;

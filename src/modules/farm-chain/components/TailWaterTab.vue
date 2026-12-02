@@ -1,8 +1,10 @@
 <template>
-  <div class="twm">
+  <div class="twm" :class="{ 'twm-fixed': fixedDevice }">
     <div class="twm-meta">
       <div ref="siteRef" class="twm-site">
+        <b v-if="fixedDevice" class="twm-site-name">{{ fixedDevice.name }}</b>
         <button
+          v-else
           class="twm-select-btn"
           type="button"
           :aria-expanded="selectorOpen"
@@ -113,6 +115,8 @@ const DISPLAY: Record<TailMetricKey, { label: string; unit: string; tone: FarmTo
   ammoniaNitrogen: { label: '氨氮', unit: 'mg/l', tone: 'purple' },
   turbidity: { label: '浊度', unit: 'ntu', tone: 'orange' },
 }
+
+const props = defineProps<{ fixedDevice?: Pick<TailDevice, 'id' | 'name'> }>()
 
 const { devices, loading: devicesLoading, error: devicesError, ensureLoaded } = useTailDevices()
 
@@ -244,7 +248,7 @@ async function toggleSelector(): Promise<void> {
   selectorOpen.value = !selectorOpen.value
 }
 
-function selectDevice(device: TailDevice): void {
+function selectDevice(device: Pick<TailDevice, 'id'>): void {
   selectorOpen.value = false
   if (device.id === currentId.value) return
   currentId.value = device.id
@@ -260,7 +264,7 @@ watch(
   () => tailWaterSelection.value?.nonce,
   async () => {
     const id = tailWaterSelection.value?.deviceId
-    if (id === undefined) return
+    if (props.fixedDevice || id === undefined) return
     await ensureLoaded()
     if (id === currentId.value) return
     const device = devices.value.find(item => item.id === id)
@@ -289,6 +293,11 @@ async function initDevice(): Promise<void> {
 }
 
 onMounted(() => {
+  // 绑定养殖户时直接请求指定设备，跳过站点列表和地图选中状态。
+  if (props.fixedDevice) {
+    selectDevice(props.fixedDevice)
+    return
+  }
   document.addEventListener('click', onDocumentClick)
   void initDevice()
 })
@@ -336,6 +345,10 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 .twm-select-btn b { font-weight: 700; }
+.twm-site-name {
+  font-size: 18px;
+  color: #164387;
+}
 .twm-caret {
   width: 0;
   height: 0;
@@ -449,6 +462,12 @@ onBeforeUnmount(() => {
   overflow: hidden;
 }
 .twm-body.is-table { overflow: hidden; }
+/* 抽屉内容随纵向滚动，给图表和表格保留可计算的高度。 */
+.twm-fixed { height: auto; }
+.twm-fixed .twm-site { flex-wrap: wrap; }
+.twm-fixed .twm-body { flex: none; height: 220px; }
+.twm-fixed :deep(.farm-metric-value i) { display: block; margin-left: 0; }
+.twm-fixed :deep(.farm-metric-value b) { line-height: 22px; }
 .twm-state {
   box-sizing: border-box;
   height: 100%;
@@ -527,6 +546,7 @@ body.dark .twm-opt { color: #d7ecff; }
 body.dark .twm-opt:hover,
 body.dark .twm-opt.on { background: #12508b; }
 body.dark .twm-select-btn,
+body.dark .twm-site-name,
 body.dark .twm-hd > span,
 body.dark .twm-tr { color: #d8ecff; }
 body.dark .twm-updated,
