@@ -118,11 +118,19 @@ const DISPLAY: Record<TailMetricKey, { label: string; unit: string; tone: FarmTo
 
 const props = defineProps<{ fixedDevice?: Pick<TailDevice, 'id' | 'name'> }>()
 
+/** 下拉中隐藏的站点：仅影响站点选择，地图点位、养殖户详情和站点计数不变 */
+const HIDDEN_SITE_NAMES = new Set(['张沟镇先锋村朱传宝'])
+
 const { devices, loading: devicesLoading, error: devicesError, ensureLoaded } = useTailDevices()
+
+/** 可选站点：过滤隐藏站点后，「张沟镇」分组自然消失 */
+const selectableDevices = computed(() =>
+  devices.value.filter(device => !HIDDEN_SITE_NAMES.has(device.name.trim())),
+)
 
 const currentId = ref<number | null>(null)
 const currentDevice = computed(
-  () => devices.value.find(device => device.id === currentId.value) ?? devices.value[0] ?? null,
+  () => devices.value.find(device => device.id === currentId.value) ?? selectableDevices.value[0] ?? null,
 )
 const deviceTip = computed(() => {
   if (devicesLoading.value) return '设备加载中…'
@@ -178,7 +186,7 @@ const trendPoints = computed<FarmTrendPoint[]>(() => historyRows.value.map(row =
 
 const townGroups = computed(() => {
   const groups: Array<{ town: string; devices: TailDevice[] }> = []
-  for (const device of devices.value) {
+  for (const device of selectableDevices.value) {
     const group = groups.find(item => item.town === device.town)
     if (group) group.devices.push(device)
     else groups.push({ town: device.town, devices: [device] })
@@ -228,9 +236,9 @@ async function loadHistory(deviceId: number, from: Date, to: Date): Promise<void
 }
 
 async function toggleSelector(): Promise<void> {
-  if (!devices.value.length) {
+  if (!selectableDevices.value.length) {
     await ensureLoaded()
-    selectorOpen.value = devices.value.length > 0
+    selectorOpen.value = selectableDevices.value.length > 0
     return
   }
   // 打开时静默刷新，平台新增设备无需刷新页面
@@ -274,7 +282,7 @@ async function initDevice(): Promise<void> {
   await ensureLoaded()
   const preferredId = tailWaterSelection.value?.deviceId
   const target =
-    devices.value.find(item => item.id === preferredId) ?? devices.value[0] ?? null
+    devices.value.find(item => item.id === preferredId) ?? selectableDevices.value[0] ?? null
   if (!target) return
   selectDevice(target)
 }

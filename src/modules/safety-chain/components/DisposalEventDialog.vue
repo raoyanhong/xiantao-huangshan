@@ -231,7 +231,7 @@ const detail = computed<DisposalEventDetail | undefined>(() => {
     time: disposalTime(row.eventTime),
     party: [row.partyName, row.partyRole].filter(Boolean).join(' · ') || '—',
     location: row.checkLocation || row.district || '—',
-    unit: [row.checkUnit, row.inspector].filter(Boolean).join(' · ') || '—',
+    unit: row.district || '—',
     item: row.unqualifiedItem || '—',
   }
 })
