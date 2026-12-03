@@ -59,6 +59,7 @@ interface RuntimeMapConfig {
 interface RuntimeVideoConfig {
   uavLiveUrl?: unknown
   uavLiveProxy?: unknown
+  uavHistory?: { baseUrl?: unknown; account?: unknown; password?: unknown; clientId?: unknown }
   /** 视频监控服务根地址（不含 /api 前缀）；留空表示同域 */
   baseUrl?: unknown
   /** 摄像头目录树编号，取流固定 domainId=1 */
@@ -285,6 +286,12 @@ export const env = {
     uavLiveUrl: pickString(runtimeVideo.uavLiveUrl, DEFAULTS.video.uavLiveUrl),
     /** 同源反代前缀（如 /uav-live）：留空则直连；HTTPS 页面访问 HTTP 流时必须配置 */
     uavLiveProxy: pickString(runtimeVideo.uavLiveProxy, DEFAULTS.video.uavLiveProxy),
+    uavHistory: {
+      baseUrl: pickString(runtimeVideo.uavHistory?.baseUrl, ''),
+      account: pickString(runtimeVideo.uavHistory?.account, ''),
+      password: pickString(runtimeVideo.uavHistory?.password, ''),
+      clientId: pickString(runtimeVideo.uavHistory?.clientId, ''),
+    },
     /** 视频监控接口基址（AK/SK 在服务端签名，前端只取地址） */
     baseUrl: pickString(runtimeVideo.baseUrl, DEFAULTS.video.baseUrl),
     /** 摄像头目录树编号 */

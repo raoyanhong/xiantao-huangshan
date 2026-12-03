@@ -179,6 +179,14 @@ window.__APP_CONFIG__ = {
     uavLiveUrl:'https://www.threebluebird.com:6080/live/uav_1581F8HGX254M00A09SR.live.flv?vhost=__defaultVhost__',
     uavLiveProxy: '',
 
+    // 历史录像由浏览器直连青鸟云，这组配置随站点公开。
+    uavHistory: {
+      baseUrl: 'https://www.threebluebird.com:7100',
+      account: 'yizhangtu',
+      password: 'yizhangtu@2026',
+      clientId: 'e5cd7e4891bf95d1d19206ce24a7b32e',
+    },
+
     // ── 视频监控（企业详情 HLS 取流）────────────────────────────
     baseUrl: 'http://59.208.239.156:18018',
     treeCode: '0',
