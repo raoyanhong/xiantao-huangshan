@@ -52,6 +52,16 @@
           >
             执法仪
           </button>
+          <button
+            v-if="$slots.history"
+            type="button"
+            role="tab"
+            class="cp-video-tab"
+            :aria-selected="activeType === 'history'"
+            @click="switchType('history')"
+          >
+            历史视频
+          </button>
         </div>
         <button
           v-if="!embedded"
@@ -86,7 +96,10 @@
         </button>
       </div>
 
-      <div class="cp-video-body">
+      <div v-if="$slots.history" v-show="activeType === 'history'" class="cp-video-body cp-video-history">
+        <slot name="history" :active="activeType === 'history'" />
+      </div>
+      <div v-show="activeType !== 'history'" class="cp-video-body">
         <div v-if="activeType === 'law'" class="cp-law-hls">
           <HlsVideoWall
             ref="lawWall"
@@ -154,7 +167,7 @@ import '@/styles/embedded-media-tabs.css'
 const props = defineProps<{ embedded?: boolean }>()
 
 type LiveState = 'connecting' | 'playing' | 'stalled' | 'error' | 'blocked' | 'unsupported'
-type VideoType = 'drone' | 'law'
+type VideoType = 'drone' | 'law' | 'history'
 type MpegtsPlayer = ReturnType<typeof mpegts.createPlayer>
 
 /** 连接超时：超过该时长仍未出画面则判定失败 */
@@ -415,8 +428,8 @@ function switchType(type: VideoType) {
   // 弹窗只保留当前页签的直播连接，切回无人机时重新拉流。
   if (props.embedded) {
     activeType.value = type
-    if (type === 'law') destroyPlayer()
-    else startPlayback()
+    if (type === 'drone') startPlayback()
+    else destroyPlayer()
     return
   }
   if (type === 'law') pauseDrone()
@@ -531,6 +544,11 @@ onBeforeUnmount(() => {
   border-color: var(--media-line);
   border-radius: 4px;
   background: var(--media-idle);
+}
+.cp-video.is-embedded .cp-video-history {
+  display: flex;
+  border: 0;
+  background: transparent;
 }
 .cp-video.is-embedded.is-law .cp-video-body {
   border: 0;

@@ -1,5 +1,5 @@
 <template>
-  <div class="ded-video-carousel" role="tabpanel" aria-label="视频">
+  <div class="ded-video-carousel" role="tabpanel" :aria-label="label">
     <button class="ded-video-arrow" type="button" aria-label="向左切换视频" :disabled="!canTurn" @click="turn(-1)">
       <span aria-hidden="true">‹</span>
     </button>
@@ -8,11 +8,12 @@
         <figure v-for="{ video, position, slot, index } in visibleVideos" :key="position" class="ded-video-tile" :style="{ '--slot': slot }">
           <video
             :src="video.src"
-            :poster="video.poster"
-            :aria-label="`归档视频 ${index + 1}`"
+            :aria-label="`无人机历史视频 ${index + 1}`"
             controls
+            muted
+            autoplay
+            loop
             playsinline
-            preload="none"
           />
           <figcaption>
             <time v-if="video.date" :datetime="video.date">{{ formatDate(video.date) }}</time>
@@ -33,6 +34,7 @@ import type { DisposalVideo } from '../disposal-videos'
 
 const props = defineProps<{
   videos: readonly DisposalVideo[]
+  label: string
 }>()
 
 const firstPosition = ref(0)

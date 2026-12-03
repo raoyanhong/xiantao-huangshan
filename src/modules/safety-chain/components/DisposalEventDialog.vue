@@ -64,7 +64,11 @@
             <a v-if="reportUrl" class="ded-report-link" :href="reportUrl" target="_blank" rel="noopener noreferrer">查看检测报告</a>
           </div>
           <div class="ded-media-card">
-            <VideoWall v-if="open && showLiveMedia" embedded />
+            <VideoWall v-if="open && showLiveMedia" :key="event?.id" embedded>
+              <template v-if="eventStatus === '处理中'" #history="{ active }">
+                <DisposalHistoryVideos :active="active" label="历史视频" />
+              </template>
+            </VideoWall>
             <div v-else-if="open && eventStatus === '已办结'" class="ded-completed-media">
               <div class="cp-media-tabs" role="tablist" aria-label="归档媒体类型">
                 <button type="button" class="cp-video-tab" role="tab" :aria-selected="completedTab === 'photo'" @click="completedTab = 'photo'">图片</button>
@@ -74,7 +78,7 @@
                 <img v-for="(photo, index) in displayedPhotos" :key="photo" :src="photo" :alt="`已办结照片 ${index + 1}`" />
                 <p v-if="!displayedPhotos.length" class="ded-state">暂无图片</p>
               </div>
-              <DisposalVideoCarousel v-else :videos="completedVideos" />
+              <DisposalHistoryVideos :key="event?.id" :active="completedTab === 'video'" label="视频" />
             </div>
             <p v-else class="ded-state ded-media-placeholder">暂无影像资料</p>
           </div>
@@ -133,12 +137,11 @@ import { computed, nextTick, ref, toRaw, watch } from 'vue'
 import { HS_API_ENABLED, HsApiError } from '@/api/hs-api'
 import { getDisposal, getDisposalProcess, type DisposalDetail, type DisposalRow } from '@/api/modules/detection-disposals'
 import VideoWall from '@/modules/farm-chain/components/VideoWall.vue'
-import DisposalVideoCarousel from './DisposalVideoCarousel.vue'
+import DisposalHistoryVideos from './DisposalHistoryVideos.vue'
 import { SAFETY_FIGMA_DATA, type DisposalEventDetail } from '../figmaData'
 import { disposalTime } from '../disposal'
 import { buildDisposalFlow, disposalAttachmentLinks } from '../disposal-flow'
 import { pickCompletedPhotos } from '../disposal-photos'
-import { buildCompletedVideos } from '../disposal-videos'
 import DisposalCompletionForm from './DisposalCompletionForm.vue'
 import { useDisposalActions } from './useDisposalActions'
 import '@/styles/embedded-media-tabs.css'
@@ -242,7 +245,6 @@ const flow = computed(() => {
     unqualifiedItem: demoDetail.item,
   })
 })
-const completedVideos = computed(() => buildCompletedVideos(flow.value[0]?.time))
 const reportUrl = computed(() => {
   const raw = remoteDetail.value?.reportAttUrl?.trim()
   if (!raw) return

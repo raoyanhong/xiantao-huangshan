@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "serve:uav-history": "node --env-file-if-exists=.env.uav-history.local server/uav-history-server.mjs",
     "build": "vue-tsc -b && vite build",
     "preview": "vite preview"
   },

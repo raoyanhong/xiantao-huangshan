@@ -1,0 +1,251 @@
+.twm {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+/* 与水质监测 .wqs-meta 同款卡片：无边框/阴影、同渐变与圆角 */
+.twm-meta {
+  flex: none;
+  box-sizing: border-box;
+  padding: 10px 12px 12px;
+  border-radius: 4px;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+}
+.twm-site {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.twm-select-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font-family: inherit;
+  font-size: 18px;
+  color: #164387;
+  cursor: pointer;
+}
+.twm-select-btn b { font-weight: 700; }
+.twm-site-name {
+  font-size: 18px;
+  color: #164387;
+}
+.twm-caret {
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid #2371f7;
+}
+.twm-updated {
+  margin-left: auto;
+  font-size: 16px;
+  color: #4b83b4;
+  white-space: nowrap;
+}
+.twm-select {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 268px;
+  overflow: auto;
+  padding: 4px;
+  border: 1px solid #2e86d8;
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 0 6px 18px #0a4f8a33;
+}
+.twm-group + .twm-group {
+  margin-top: 3px;
+  padding-top: 3px;
+  border-top: 1px dashed #8fc7e8;
+}
+.twm-group > em {
+  display: block;
+  padding: 1px 4px;
+  font-style: normal;
+  font-size: 16px;
+  line-height: 22px;
+  color: #4b83b4;
+}
+.twm-opt {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  padding: 3px 6px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
+  text-align: left;
+  cursor: pointer;
+}
+.twm-opt:hover,
+.twm-opt.on { background: #d8eeff; }
+.twm-hd {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 6px;
+}
+.twm-bar {
+  flex: none;
+  width: 5px;
+  height: 20px;
+  border-radius: 2px;
+  background: #2371f7;
+}
+.twm-hd > span {
+  font-size: 18px;
+  font-weight: 700;
+  color: #164387;
+}
+.twm-views {
+  display: flex;
+  margin-left: auto;
+}
+.twm-views button {
+  position: relative;
+  border: 1px solid #8fc7e8;
+  background: #ffffffcc;
+  padding: 0 14px;
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 28px;
+  color: #164387;
+  cursor: pointer;
+}
+.twm-views button:first-child { border-radius: 4px 0 0 4px; }
+.twm-views button:last-child { border-radius: 0 4px 4px 0; margin-left: -1px; }
+.twm-views button.on {
+  border-color: #EAF6FF;
+  background: linear-gradient(180deg, #7AB7FF 0%, #2B76E8 100%);
+  color: #fff;
+}
+.twm-views button.on::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 1px;
+  background: #ffcf3f;
+}
+.twm-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+}
+/* 抽屉内容随纵向滚动，给图表和表格保留可计算的高度。 */
+.twm-fixed { height: auto; }
+.twm-fixed .twm-site { flex-wrap: wrap; }
+.twm-fixed .twm-body { flex: none; height: 220px; }
+.twm-fixed :deep(.farm-metric-value i) { display: block; margin-left: 0; }
+.twm-fixed :deep(.farm-metric-value b) { line-height: 22px; }
+.twm-state {
+  box-sizing: border-box;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  font-size: 16px;
+  color: #4b83b4;
+  border: 1px dashed #8fc7e8aa;
+  border-radius: 6px;
+}
+/* 数据表样式与水质监测 .wqs-table 同款：蓝框 + 无底色表头 + 渐变浅蓝数据区 + 深蓝字 */
+.twm-table {
+  box-sizing: border-box;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #8dceff;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.twm-tbody {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  background: linear-gradient(91.86deg, rgba(254, 254, 255, 0.88) -10.11%, rgba(220, 238, 255, 0.78) 107.13%);
+  scrollbar-width: thin;
+  scrollbar-color: #8fc7e855 transparent;
+}
+.twm-tbody::-webkit-scrollbar { width: 4px; }
+.twm-tbody::-webkit-scrollbar-thumb { background: #8fc7e855; border-radius: 2px; }
+.twm-tr {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(var(--twm-metric-cols), minmax(0, 1fr));
+  align-items: center;
+  min-height: 28px;
+  padding: 10px;
+  font-size: 16px;
+  line-height: 22px;
+  color: #164387;
+}
+.twm-tbody .twm-tr { border-bottom: 1px solid #eaf6ff; }
+.twm-tbody .twm-tr:last-child { border-bottom: 0; }
+.twm-tr span {
+  min-width: 0;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.twm-tr span:first-child { text-align: left; }
+.twm-tr span.on { color: #2371f7; font-weight: 700; }
+.twm-th {
+  flex: none;
+  border-bottom: 1px solid #8fc7e888;
+  font-weight: 700;
+}
+.twm-pager {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  height: 27px;
+  padding: 0 6px;
+  border-top: 1px solid #8fc7e888;
+  background: #eaf6ffb3;
+}
+.twm-pager em {
+  font-style: normal;
+  font-size: 16px;
+  color: #4b83b4;
+  white-space: nowrap;
+}
+body.dark .twm-select,
+body.dark .twm-state { background: #0b2e57; border-color: #7fdbff; }
+body.dark .twm-opt { color: #d7ecff; }
+body.dark .twm-opt:hover,
+body.dark .twm-opt.on { background: #12508b; }
+body.dark .twm-select-btn,
+body.dark .twm-site-name,
+body.dark .twm-hd > span,
+body.dark .twm-tr { color: #d8ecff; }
+body.dark .twm-updated,
+body.dark .twm-group > em,
+body.dark .twm-pager em { color: #8fbee4; }
+body.dark .twm-table { border-color: #1B5A93; }
+body.dark .twm-th {
+  background: linear-gradient(90deg, #0D3A6B, #123F6E);
+  border-bottom-color: #2F7FC2;
+}
+body.dark .twm-views button { background: #0a2a52cc; border-color: #1b5a93; color: #bfe7ff; }
+body.dark .twm-views button.on { background: linear-gradient(#2e86d8, #0a4f8a); color: #fff; }
+body.dark .twm-pager { background: #0a2a52cc; }

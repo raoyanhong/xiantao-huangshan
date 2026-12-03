@@ -173,6 +173,8 @@ export interface TailLatestReading {
   /** 最新一条数据的更新时间（平台本地时间 yyyy-MM-dd HH:mm:ss） */
   time: string;
   values: TailValues;
+  /** 最新回包中声明的通道，包含暂时缺测的指标 */
+  metricKeys: TailMetricKey[];
   /** 有效通道数（0 表示全部通道故障） */
   validCount: number;
   state: IotDeviceState;
@@ -186,6 +188,8 @@ export interface TailHistoryRow {
 export interface TailHistoryResult {
   /** 按时间升序 */
   rows: TailHistoryRow[];
+  /** 整个历史查询期间出现的通道，与分页无关 */
+  metricKeys: TailMetricKey[];
   /** 实际查询粒度（分钟） */
   interval: number;
 }
@@ -353,6 +357,7 @@ async function authedGet<T>(path: string, query?: Record<string, string | number
 /* ------------------------------------------------------------------ */
 
 function toMetricValue(key: TailMetricKey, raw: unknown): number | null {
+  if (raw == null || (typeof raw === 'string' && !raw.trim())) return null;
   const value = typeof raw === 'number' ? raw : Number(raw);
   if (!Number.isFinite(value)) return null;
   const meta = METRIC_INDEX.get(key);
@@ -373,11 +378,14 @@ function metricFromName(name: string | undefined): TailMetricKey | null {
   return null;
 }
 
-function valuesFromElements(elements: IotElementItem[]): TailValues {
+function valuesFromElements(elements: IotElementItem[], metricKeys: Set<TailMetricKey>): TailValues {
   const values = emptyTailValues();
   for (const element of elements) {
-    const key = metricFromName(element.eName) ?? (element.eKey ? KEY_TO_METRIC[element.eKey] : undefined);
+    const name = element.eName?.trim();
+    const key = name ? metricFromName(name) : KEY_TO_METRIC[element.eKey ?? ''];
     if (!key) continue;
+    // 通道存在与读数有效性分开判断，缺测或故障时仍保留已上报的通道。
+    metricKeys.add(key);
     values[key] = toMetricValue(key, element.eValue);
   }
   return values;
@@ -491,13 +499,15 @@ export async function fetchDeviceLatest(deviceId: number, retry = 1): Promise<Ta
   }
   const entity = data.entity ?? [];
   const time = entity.find(item => item.datetime)?.datetime ?? '';
-  const values = valuesFromElements(entity);
+  const metricKeys = new Set<TailMetricKey>();
+  const values = valuesFromElements(entity, metricKeys);
   const validCount = countValid(values);
   return {
     deviceId,
     name: data.deviceName || String(deviceId),
     time,
     values,
+    metricKeys: [...metricKeys],
     validCount,
     state: resolveDeviceState(time, validCount),
   };
@@ -529,6 +539,7 @@ export async function fetchDeviceHistory(
   const startTime = formatIotTime(start);
   const endTime = formatIotTime(end);
   const collected = new Map<string, TailHistoryRow>();
+  const metricKeys = new Set<TailMetricKey>();
   let total = 0;
   let pageNum = 1;
 
@@ -546,12 +557,12 @@ export async function fetchDeviceHistory(
     for (const item of list) {
       const time = item.datetime ?? '';
       if (!time) continue;
-      collected.set(time, { time, values: valuesFromElements(item.eleLists ?? []) });
+      collected.set(time, { time, values: valuesFromElements(item.eleLists ?? [], metricKeys) });
     }
     if (!list.length || collected.size >= total || pageNum >= MAX_PAGES) break;
     pageNum += 1;
   }
 
   const rows = [...collected.values()].sort((a, b) => parseIotTime(a.time) - parseIotTime(b.time));
-  return { rows, interval };
+  return { rows, metricKeys: [...metricKeys], interval };
 }
