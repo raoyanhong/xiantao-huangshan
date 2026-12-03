@@ -6,7 +6,7 @@ const STORAGE_KEY = 'eel:theme';
 
 export const useThemeStore = defineStore('theme', {
   state: () => ({
-    mode: (localStorage.getItem(STORAGE_KEY) as ThemeMode) || 'dark',
+    mode: (localStorage.getItem(STORAGE_KEY) as ThemeMode) || 'light',
   }),
   actions: {
     setTheme(mode: ThemeMode) {
