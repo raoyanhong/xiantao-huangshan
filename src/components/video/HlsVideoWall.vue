@@ -21,9 +21,21 @@
         :ref="el => setTileEl(el, camera.code)"
         :data-camera-code="camera.code"
         class="cp-ev-tile"
-        :class="{ 'is-focus-fallback': fallbackFocusCode === camera.code }"
+        :class="{
+          'is-focus-fallback': fallbackFocusCode === camera.code,
+          'is-focus': focusedCode === camera.code || fallbackFocusCode === camera.code,
+          'has-talk': compact && enableTalk,
+        }"
       >
-        <video :ref="el => setVideoEl(el, camera.code)" class="cp-ev-video" muted autoplay playsinline :controls="!compact || stateOf(camera.code).phase === 'playing'" />
+        <video
+          :ref="el => setVideoEl(el, camera.code)"
+          class="cp-ev-video"
+          muted
+          autoplay
+          playsinline
+          controlslist="nofullscreen"
+          :controls="!compact || stateOf(camera.code).phase === 'playing'"
+        />
         <div v-if="!compact" class="cp-ev-head">
           <span class="cp-ev-nm">
             <i class="cp-ev-dot" :class="stateOf(camera.code).phase" />
@@ -103,6 +115,14 @@
             />
           </svg>
         </button>
+        <button
+          v-if="compact"
+          type="button"
+          class="cp-ev-zoom cp-ev-zoom-float"
+          :title="focusedCode === camera.code ? '退出全屏' : '全屏显示该画面'"
+          :aria-label="focusedCode === camera.code ? '退出全屏' : '全屏显示该画面'"
+          @click.stop="focusCamera(camera)"
+        >{{ focusedCode === camera.code ? '✕' : '⛶' }}</button>
         <div v-if="stateOf(camera.code).phase !== 'playing'" class="cp-ev-mask" role="status" :aria-label="maskText(stateOf(camera.code))">
           <span v-if="!compact || stateOf(camera.code).phase !== 'error'" class="cp-ev-mask-dot" :class="stateOf(camera.code).phase" />
           <span v-if="!compact" class="cp-ev-mask-text">{{ maskText(stateOf(camera.code)) }}</span>
@@ -452,6 +472,17 @@ function retry(camera: HlsCamera) {
 function onFullscreenChange() {
   nativeFullscreen.value = document.fullscreenElement === root.value
   const element = document.fullscreenElement
+  // 视频元素自身进入原生全屏时，对讲按钮作为兄弟节点会被浏览器隐藏。
+  // 提升为格子全屏，保留对讲按钮等覆盖层。
+  if (element instanceof HTMLVideoElement && root.value?.contains(element)) {
+    const tile = element.closest<HTMLElement>('.cp-ev-tile')
+    if (tile?.dataset.cameraCode) {
+      void document.exitFullscreen()
+        .then(() => tile.requestFullscreen())
+        .catch(() => {})
+      return
+    }
+  }
   const code = element instanceof HTMLElement ? element.dataset.cameraCode ?? '' : ''
   if (code) {
     fallbackFocusCode.value = ''
@@ -1009,6 +1040,70 @@ onBeforeUnmount(() => {
   background: linear-gradient(135deg, #2d7ef5, #1754cc);
   color: #fff;
 }
+/* 弹窗紧凑模式：格子全屏入口，确保全屏后对讲按钮仍留在画面内 */
+.cp-ev.is-compact .cp-ev-zoom-float {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  box-sizing: border-box;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(169, 210, 241, .9);
+  border-radius: 50%;
+  background: rgba(244, 250, 255, .86);
+  color: var(--media-ink, #164387);
+  font-size: 13px;
+  line-height: 24px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(22, 67, 135, .14);
+  backdrop-filter: blur(6px);
+}
+.cp-ev.is-compact .cp-ev-tile.has-talk .cp-ev-zoom-float {
+  right: 39px;
+}
+.cp-ev.is-compact .cp-ev-zoom-float:hover {
+  border-color: #72b0f5;
+  background: #fff;
+  color: #2371f7;
+  transform: scale(1.04);
+}
+/* 全屏单画面：放大对讲与退出按钮，并留出边距 */
+.cp-ev-tile.is-focus .cp-ev-head .cp-ev-talk,
+.cp-ev-tile.is-focus .cp-ev-head .cp-ev-zoom {
+  width: 40px;
+  height: 40px;
+  border-width: 2px;
+  font-size: 20px;
+  line-height: 36px;
+}
+.cp-ev-tile.is-focus .cp-ev-head .cp-ev-talk-ico {
+  width: 24px;
+  height: 24px;
+}
+.cp-ev.is-compact .cp-ev-tile.is-focus .cp-ev-talk-float,
+.cp-ev.is-compact .cp-ev-tile.is-focus .cp-ev-zoom-float {
+  top: 18px;
+  width: 44px;
+  height: 44px;
+  border-width: 2px;
+  font-size: 21px;
+  line-height: 40px;
+}
+.cp-ev.is-compact .cp-ev-tile.is-focus .cp-ev-talk-float {
+  right: 18px;
+}
+.cp-ev.is-compact .cp-ev-tile.is-focus .cp-ev-zoom-float {
+  right: 18px;
+}
+.cp-ev.is-compact .cp-ev-tile.is-focus.has-talk .cp-ev-zoom-float {
+  right: 74px;
+}
+.cp-ev.is-compact .cp-ev-tile.is-focus .cp-ev-talk-ico {
+  width: 26px;
+  height: 26px;
+}
 </style>
 
 <style>
@@ -1042,5 +1137,16 @@ body.dark .cp-ev.is-compact .cp-ev-talk-float.on {
   background: linear-gradient(135deg, #2d8cff, #1b63e6);
   color: #fff;
   box-shadow: 0 0 0 3px rgba(77, 163, 255, .28);
+}
+body.dark .cp-ev.is-compact .cp-ev-zoom-float {
+  border-color: var(--media-line, #326395);
+  background: rgba(16, 46, 82, .86);
+  color: var(--media-ink, #d8ecff);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, .35);
+}
+body.dark .cp-ev.is-compact .cp-ev-zoom-float:hover {
+  border-color: #5ca2e6;
+  background: rgba(25, 67, 114, .94);
+  color: #fff;
 }
 </style>
