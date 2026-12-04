@@ -56,7 +56,7 @@
           <b class="tone-green">{{ areaText }}<i>亩</i></b>
         </div>
         <div class="fd-stat">
-          <span>网格数量</span>
+          <span>网箱数量</span>
           <b class="tone-orange">{{ cageText }}<i>个</i></b>
         </div>
       </div>
