@@ -90,8 +90,16 @@ interface RuntimeWeatherConfig {
   longitude?: unknown
 }
 
+interface RuntimeAuthConfig {
+  enabled?: unknown
+  loginUrl?: unknown
+  userApi?: unknown
+}
+
 interface RuntimeConfig {
   portalUrl?: unknown
+  /** 仙政通登录权限控制 */
+  auth?: unknown
   /** 黄鳝一张图（xthsyzt）只读 API 基址 */
   hsApiBaseUrl?: unknown
   /** 是否启用黄鳝一张图真实接口（仅可映射模块生效） */
@@ -112,6 +120,11 @@ const DEFAULTS = {
   // 真实业务数据优先：默认启用 xthsyzt 接口，失败时各模块自动回退本地数据
   useHsApi: true,
   portalUrl: 'http://59.208.239.156:18018/cockpit/',
+  auth: {
+    enabled: true,
+    loginUrl: 'http://59.208.239.156:18018/sso/?target=hssite',
+    userApi: '/sso/user',
+  },
   map: {
     token: 'tip-token-dba86ed9c647bedef0136dfd5a2ba371',
     imageryUrl:
@@ -267,6 +280,8 @@ const runtimeWeather: RuntimeWeatherConfig =
   runtime.weather && typeof runtime.weather === 'object'
     ? (runtime.weather as RuntimeWeatherConfig)
     : {}
+const runtimeAuth: RuntimeAuthConfig =
+  runtime.auth && typeof runtime.auth === 'object' ? (runtime.auth as RuntimeAuthConfig) : {}
 
 const wmtsUrl = pickString(runtimeMap.imageryUrl, DEFAULTS.map.imageryUrl)
 const xtWmtsUrl = pickString(runtimeMap.xtWmtsUrl, DEFAULTS.map.xtWmtsUrl)
@@ -281,6 +296,16 @@ export const env = {
   useHsApi: pickBoolean(runtime.useHsApi, DEFAULTS.useHsApi),
   /** 「回到首页」跳转地址：改 config.js 即可换环境，留空用默认值 */
   portalUrl: pickString(runtime.portalUrl, DEFAULTS.portalUrl),
+  /**
+   * 仙政通登录权限控制。
+   * enabled 仅在非 dev 构建下生效：dev 端口（5277）与 18018 不同源，无法携带 SSO Cookie，
+   * 强行开启会导致本地开发被重定向。生产构建部署到 18018 同源后自动启用。
+   */
+  auth: {
+    enabled: import.meta.env.DEV ? false : pickBoolean(runtimeAuth.enabled, DEFAULTS.auth.enabled),
+    loginUrl: pickString(runtimeAuth.loginUrl, DEFAULTS.auth.loginUrl),
+    userApi: pickString(runtimeAuth.userApi, DEFAULTS.auth.userApi),
+  },
   video: {
     /** 无人机 HTTP-FLV 实时流地址：绝对地址或同源路径 */
     uavLiveUrl: pickString(runtimeVideo.uavLiveUrl, DEFAULTS.video.uavLiveUrl),

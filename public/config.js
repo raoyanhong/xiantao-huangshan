@@ -17,6 +17,18 @@ window.__APP_CONFIG__ = {
   // 「回到首页」整页跳转地址（省门户）。
   portalUrl: 'http://59.208.239.156:18018/cockpit/',
 
+  /* ─────────── 一·二、仙政通登录权限控制 ─────────── */
+  auth: {
+    // 是否启用鉴权：部署到 18018 同源下必须为 true。
+    // 本地 dev 构建自动跳过（跨端口无法携带 SSO Cookie），无需改动此项。
+    enabled: true,
+    // 无权限时整页跳转的仙政通登录入口（target=hssite 为服务端已注册应用）。
+    loginUrl: 'http://59.208.239.156:18018/sso/?target=hssite',
+    // 权限判定接口（相对路径，须与页面同源）。200 + code=0 表示有权限；401 表示未登录。
+    // 登录态由服务端 HttpOnly Cookie XIANTAO_SSO_SESSION 承载，前端不读取、不存储。
+    userApi: '/sso/user',
+  },
+
   /* ─────────── 二、地图服务 ─────────── */
   map: {
     // 地图网关访问 token，自动拼接到瓦片请求。默认同下
