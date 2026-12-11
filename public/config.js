@@ -27,6 +27,8 @@ window.__APP_CONFIG__ = {
     // 权限判定接口（相对路径，须与页面同源）。200 + code=0 表示有权限；401 表示未登录。
     // 登录态由服务端 HttpOnly Cookie XIANTAO_SSO_SESSION 承载，前端不读取、不存储。
     userApi: '/sso/user',
+    // 退出登录：同域 POST，须带 X-SSO-Logout:1 请求头，后端销毁会话并删除 HttpOnly Cookie。
+    logoutUrl: '/sso/logout',
   },
 
   /* ─────────── 二、地图服务 ─────────── */
@@ -177,6 +179,12 @@ window.__APP_CONFIG__ = {
     vectorTileSize: 512,
     // 矢量瓦片矩阵层级偏移
     vectorMatrixOffset: 0,
+    /* ── 市域立体侧壁（与数智仙桃一张图同款屏幕空间台座）── */
+    // enabled：是否绘制渐变侧壁与青色市界描边；thickness：侧壁视觉厚度（屏幕像素，最大 80，正俯视时自动变薄）
+    plateau: {
+      enabled: true,
+      thickness: 24,
+    },
     /* ── 相机初始视角── */
     camera: {
       longitude: 113.4,

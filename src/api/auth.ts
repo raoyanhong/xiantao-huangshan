@@ -68,3 +68,21 @@ export async function checkSsoPermission(): Promise<AuthResult> {
 export function redirectToSsoLogin(): void {
   window.location.replace(env.auth.loginUrl);
 }
+
+/**
+ * 退出登录：同源 POST logoutUrl（须带 X-SSO-Logout:1）。
+ * 后端销毁本服务会话并删除 HttpOnly Cookie；不跳认证中心 / CAS。
+ * 返回是否成功，由调用方清理前端状态并决定后续跳转。
+ */
+export async function logoutSso(): Promise<boolean> {
+  try {
+    const response = await fetch(env.auth.logoutUrl, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-SSO-Logout': '1' },
+    });
+    return response.ok;
+  } catch {
+    return false;
+  }
+}

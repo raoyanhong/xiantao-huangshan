@@ -6,6 +6,7 @@ import { CATALOG_LAYERS, COMMUNITY_LAYER, TOWNSHIP_LAYER } from '@/modules/map-l
 import { useAdministrativeLayers } from './useAdministrativeLayers';
 import { applyBasemapMode, type BasemapMode } from './mapLayerGroups';
 import { createBoundaryMask } from './boundaryMask';
+import { createBasemapPlateau, type BasemapPlateau } from './basemapPlateau';
 import type { BoundaryArea } from './administrativeDivisions';
 import { flyToPoint, lookAtPoint, zoomAtAnchor, zoomByFactor } from './cameraView';
 
@@ -23,6 +24,10 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
   let v: MapViewer | undefined;
   /** 区划遮罩层，始终保持在影像层之上、注记之下 */
   let maskLayer: MapImageryLayer | undefined;
+  /** 屏幕空间立体侧壁（与市界共用几何），市界重绘时一并重建 */
+  let plateau: BasemapPlateau | undefined;
+  /** 业务侧可临时关闭装饰，默认开启；config.js 可全局关闭 */
+  const plateauVisible = ref(true);
   /** 市界白线实体（WFS 合并或本地兜底） */
   let boundaryEntities: unknown[] = [];
   /** 仙桃 0.5m 影像：不默认加载，按图层开关创建 */
@@ -132,6 +137,8 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
     if (maskLayer?.show) v.imageryLayers.raiseToTop(maskLayer);
     const annotation = annotationLayers[mode.value];
     if (annotation?.show) v.imageryLayers.raiseToTop(annotation);
+    // 影像层顺序变化后请求一次渲染，带动侧壁重新投影
+    plateau?.refresh();
   }
 
   function clearBoundary() {
@@ -141,6 +148,8 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
     }
     boundaryEntities = [];
     maskLayer = undefined;
+    plateau?.destroy();
+    plateau = undefined;
   }
 
   /**
@@ -170,6 +179,13 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
         }));
       });
     });
+    // 屏幕空间立体侧壁：与 cockpit 同款渐变侧壁 + 青色市界描边，不改地形与业务对象高程
+    if (env.map.plateau.enabled) {
+      plateau = createBasemapPlateau(sdk, target, areas, {
+        thickness: env.map.plateau.thickness,
+        enabled: () => env.map.plateau.enabled && plateauVisible.value,
+      });
+    }
     if (source === 'local') {
       console.warn('[map] WFS 乡镇区划不可达，市界已回退本地 GeoJSON；本地边界与真实市界可能存在偏移');
     }
@@ -244,6 +260,7 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
       xtEnabled.value = false;
     }
     syncXtVisibility();
+    plateau?.refresh();
     v?.scene.requestRender();
   }
 
@@ -283,6 +300,7 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
     catalogEnabled.value = { ...catalogEnabled.value, [id]: on };
     syncCatalogVisibility();
     if (on) raiseTopLayers();
+    plateau?.refresh();
     v?.scene.requestRender();
   }
 
@@ -458,6 +476,8 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
   onBeforeUnmount(() => {
     cleanupFns.forEach(fn => fn());
     resizeObserver?.disconnect();
+    plateau?.destroy();
+    plateau = undefined;
     if (v && !v.isDestroyed()) v.destroy();
     v = undefined;
     catalogLayers.clear();
@@ -511,5 +531,10 @@ export function useEelMap(container: Ref<HTMLElement | null>) {
   return {
     viewer, error, mode, switching, setMode, addPoint, flyTo, zoomBy, resetView,
     xtEnabled, setXtVisible, catalogEnabled, setCatalogVisible, applyBoundary, loadLocalBoundaryFallback,
+    plateauEnabled: plateauVisible,
+    setPlateauVisible(on: boolean) {
+      plateauVisible.value = on;
+      plateau?.refresh();
+    },
   };
 }

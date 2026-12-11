@@ -43,16 +43,18 @@
         <span>资源全景</span>
       </button>
       <el-dropdown trigger="click" placement="bottom-end">
-        <button class="header-button user-button" type="button" aria-label="管理用户">
+        <button class="header-button user-button" type="button" :aria-label="isLoggedIn ? '用户菜单' : '未登录'">
           <el-icon><UserFilled /></el-icon>
-          <span>管理用户</span>
+          <span>{{ userName }}</span>
           <el-icon class="dropdown-arrow"><ArrowDown /></el-icon>
         </button>
         <template #dropdown>
           <el-dropdown-menu>
-            <el-dropdown-item disabled>管理用户</el-dropdown-item>
             <el-dropdown-item>
               <button class="portal-link" type="button" @click="emit('portal')">返回综合门户</button>
+            </el-dropdown-item>
+            <el-dropdown-item v-if="isLoggedIn" divided>
+              <button class="portal-link logout-link" type="button" @click="logout">退出登录</button>
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>
@@ -66,6 +68,8 @@ import { computed, onBeforeUnmount, ref } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowDown, Back, Clock, Menu, Moon, Sunny, UserFilled } from '@element-plus/icons-vue';
 import { useThemeStore } from '@/stores/theme';
+import { useAuthStore } from '@/stores/auth';
+import { logoutSso } from '@/api/auth';
 import logoLight from '@/assets/image/home/header-logo.png';
 import logoDark from '@/assets/image/home/header-logo-dark.png';
 
@@ -78,8 +82,22 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const theme = useThemeStore();
+const auth = useAuthStore();
 const isDark = computed(() => theme.mode === 'dark');
 const logoUrl = computed(() => (isDark.value ? logoDark : logoLight));
+const userName = computed(() => auth.user?.name?.trim() || '未登录');
+/** 已登录判据：拿到有效用户信息。未登录时不提供退出入口。 */
+const isLoggedIn = computed(() => Boolean(auth.user?.name?.trim()));
+
+async function logout() {
+  const ok = await logoutSso();
+  if (!ok) {
+    window.alert('退出失败，请重试');
+    return;
+  }
+  // 本服务会话已清，刷新后由首屏鉴权判定（401 自动回登录页）；前端不跳认证中心。
+  window.location.reload();
+}
 
 const formatClock = () =>
   new Intl.DateTimeFormat('sv-SE', {
@@ -235,6 +253,14 @@ function toggleTheme() {
   color: inherit;
   font: inherit;
   cursor: pointer;
+}
+.user-button span {
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logout-link {
+  color: var(--el-color-danger);
 }
 
 /* 深色：保留同一张波浪图，叠加深色蒙层后再显示浅色前景 */

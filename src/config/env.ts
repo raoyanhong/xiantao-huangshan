@@ -37,8 +37,16 @@ export interface AdministrativeLayerItem {
   useMapToken: false
 }
 
+/** 市域立体侧壁（屏幕空间视觉台座） */
+interface RuntimePlateauConfig {
+  enabled?: unknown
+  thickness?: unknown
+}
+
 interface RuntimeMapConfig {
   token?: unknown
+  /** 立体侧壁开关与厚度，可由 config.js 覆盖 */
+  plateau?: unknown
   /** 图层管理「国土空间」分组：目录服务 WMTS 列表，来自 config.js */
   catalogLayers?: unknown
   administrativeLayers?: unknown
@@ -94,6 +102,7 @@ interface RuntimeAuthConfig {
   enabled?: unknown
   loginUrl?: unknown
   userApi?: unknown
+  logoutUrl?: unknown
 }
 
 interface RuntimeConfig {
@@ -124,6 +133,7 @@ const DEFAULTS = {
     enabled: true,
     loginUrl: 'http://59.208.239.156:18018/sso/?target=hssite',
     userApi: '/sso/user',
+    logoutUrl: '/sso/logout',
   },
   map: {
     token: 'tip-token-dba86ed9c647bedef0136dfd5a2ba371',
@@ -146,6 +156,8 @@ const DEFAULTS = {
     longitude: 113.4,
     latitude: 30.19,
     height: 130000,
+    // 与 cockpit 一致：默认 24 屏幕像素，乘观察倾角余弦
+    plateau: { enabled: true, thickness: 24 },
   },
   video: {
     uavLiveUrl:
@@ -266,6 +278,10 @@ const runtimeCamera: Record<string, unknown> =
   runtimeMap.camera && typeof runtimeMap.camera === 'object'
     ? (runtimeMap.camera as Record<string, unknown>)
     : {}
+const runtimePlateau: RuntimePlateauConfig =
+  runtimeMap.plateau && typeof runtimeMap.plateau === 'object'
+    ? (runtimeMap.plateau as RuntimePlateauConfig)
+    : {}
 const runtimeVideo: RuntimeVideoConfig =
   runtime.video && typeof runtime.video === 'object' ? (runtime.video as RuntimeVideoConfig) : {}
 const runtimeIot: RuntimeIotTailWaterConfig =
@@ -305,6 +321,7 @@ export const env = {
     enabled: import.meta.env.DEV ? false : pickBoolean(runtimeAuth.enabled, DEFAULTS.auth.enabled),
     loginUrl: pickString(runtimeAuth.loginUrl, DEFAULTS.auth.loginUrl),
     userApi: pickString(runtimeAuth.userApi, DEFAULTS.auth.userApi),
+    logoutUrl: pickString(runtimeAuth.logoutUrl, DEFAULTS.auth.logoutUrl),
   },
   video: {
     /** 无人机 HTTP-FLV 实时流地址：绝对地址或同源路径 */
@@ -395,5 +412,9 @@ export const env = {
     longitude: pickNumber(runtimeCamera.longitude, DEFAULTS.map.longitude),
     latitude: pickNumber(runtimeCamera.latitude, DEFAULTS.map.latitude),
     height: pickNumber(runtimeCamera.height, DEFAULTS.map.height),
+    plateau: {
+      enabled: pickBoolean(runtimePlateau.enabled, DEFAULTS.map.plateau.enabled),
+      thickness: pickNumber(runtimePlateau.thickness, DEFAULTS.map.plateau.thickness),
+    },
   },
 } as const
